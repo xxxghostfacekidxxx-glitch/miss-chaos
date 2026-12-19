@@ -83,7 +83,7 @@ The first extraction wave has now landed on main as individual, reviewable commi
 - Some imported backend tools still import additional Knightfall modules. Those dependency trees must be completed or replaced before those modules are enabled.
 - The legacy companion handler still contains Knightfall-era identity/workspace assumptions and must be refactored to the single-owner model before production use.
 - The independent runtime is a provider adapter, not a locally trained general-purpose LLM. The small native checkpoints are experiments, not replacements for a capable language model.
-- Textract's vendor build/test path needs the full pinned vendor asset bundle and provenance checks before it can be declared production-ready.
+- Textract's pinned vendor bundle, source commit provenance, license inventory, and vendor regression tests have passed. Android/browser acceptance is still required before production readiness.
 - No private archive, member records, credentials, secret values, or production database exports have been copied.
 
 ### CI
@@ -163,3 +163,7 @@ GitHub Actions migration-check run 50446570086 completed successfully:
 - 5 Textract regression tests passed.
 - TypeScript compilation and Vite production build passed.
 - No production deployment was performed.
+
+## Textract vendor build
+
+The dedicated GitHub Actions vendor workflow completed successfully and committed the complete same-origin OCR/PDF runtime to main. It fetched the pinned English tessdata_fast model, recursively checked out Tesseract.js Core v6.0.0 and its submodules, recorded SHA/provenance, assembled Tesseract.js, PDF.js, JSZip, WASM, CMaps, standard fonts, and license notices, and passed the vendor asset regression test. No external OCR CDN or paid OCR API is used. Physical Android/browser acceptance remains outstanding.

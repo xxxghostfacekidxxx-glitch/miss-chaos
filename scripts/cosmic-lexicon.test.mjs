@@ -130,23 +130,17 @@ test("the interpretive code does not network, track, or store raw birth records"
  assert.ok(summary.length<=1250);
  assert.doesNotMatch(summary,/latitude|longitude|UTC:|birth timestamp/);
 });
-test("Miss Chaos uses measured transit-to-natal aspects for its reading draft",()=>{
+test("Miss Chaos uses calculated transit readings without a member directory",()=>{
  const chat=read("public/miss-chaos.js");
- assert.match(chat,/KnightfallCosmicLexicon\?\.transitBrief\?\./);
- assert.match(chat,/transitMeanings/);
- assert.match(chat,/KnightfallCosmicLexicon\?\.synastryBrief\?\./);
- assert.match(chat,/kind:"synastry"/);
- assert.match(chat,/member\?\.birth_chart\?\.bodies/);
- assert.match(chat,/request\("\/api\/users\/"\+encodeURIComponent\(username\)\)/);
-
- assert.match(chat,/latestChartSubject==="member"/);
- assert.doesNotMatch(read("public/cosmic-lexicon.js"),/fetch\s*\(|new WebSocket/);
-});
-test("single-owner chat has no member directory or profile comparison handoff",()=>{
- const chat=read("public/miss-chaos.js");
- assert.match(chat,/request\\("\\/api\\/profile\\/birth-chart"\\)/);
- assert.match(chat,/request\\("\\/api\\/chaos\\/astrology\\/chart"/);
- assert.doesNotMatch(chat,/\\/api\\/users\\/|astro-compare|member-profile|knightfall:cosmic-compare-user/);
+ assert.ok(chat.includes("transitMeanings"));
+ assert.ok(chat.includes("transitBrief"));
+ assert.ok(chat.includes("/api/chaos/astrology/chart"));
+ assert.ok(chat.includes("/api/profile/birth-chart"));
+ assert.ok(!chat.includes("/api/users/"));
+ assert.ok(!chat.includes("astro-compare"));
+ assert.ok(!chat.includes("member-profile"));
+ assert.ok(!chat.includes("knightfall:cosmic-compare-user"));
+ assert.doesNotMatch(read("public/cosmic-lexicon.js"),/fetch\\s*\\(|new WebSocket/);
 });
 test("pages load lexicon before atlas and renderer",()=>{
  for(const path of ["index.html","public/miss-chaos.html"]){

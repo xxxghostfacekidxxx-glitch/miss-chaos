@@ -141,3 +141,7 @@ The legacy owner-only Moon Journal and Shadow Journal tables were checked. Both 
 - The destination now verifies at 10 conversations, 50 messages, and 2 saved memories. Moon Journal and Shadow Journal each contain zero entries.
 - The new US-jurisdiction R2 bucket miss-chaos-private exists with no public custom domain and currently contains zero objects. No general message attachments were copied because none were linked to the owner’s Miss Chaos message records.
 - The source MEMORY KV value, original D1 database, and all original R2 buckets remain intact as rollback sources.
+
+## Additional owner project-data checks
+
+The legacy owner-scoped code review, review-event, forge-artifact, artwork-archive, and image-usage tables were checked by owner ID. They contained no owner records to migrate. Shared research/knowledge tables and all non-owner member data remain in the preserved source database for separate licensing and scope review; they were not copied wholesale.

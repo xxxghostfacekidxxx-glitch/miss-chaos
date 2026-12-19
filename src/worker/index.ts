@@ -73,6 +73,7 @@ app.post("/api/chaos/astrology/chart", async (context) => {
     }
     let location: { latitude: number; longitude: number } | null = null;
     if (body.latitude != null || body.longitude != null) {
+      if (body.latitude == null || body.longitude == null) return jsonError(context, "Provide both latitude and longitude coordinates.", 400);
       const latitude = Number(body.latitude);
       const longitude = Number(body.longitude);
       if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {

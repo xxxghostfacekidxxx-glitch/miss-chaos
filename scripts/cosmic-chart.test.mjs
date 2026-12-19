@@ -74,15 +74,18 @@ test("synastry only compares supplied derived charts and reports grounded aspect
 test("standalone Miss Chaos chart UI is owner-only and has no cross-account profile surfaces",()=>{
   const index=file("index.html"),chaos=file("public/miss-chaos.html"),chaosJs=file("public/miss-chaos.js");
   for(const html of [index,chaos]){
-    assert.match(html,/cosmic-chart\\.js/);
-    assert.match(html,/cosmic-chart\\.css/);
-    assert.match(html,/cosmic-timezone\\.js/);
-    assert.match(html,/id="astro-time-unknown"/);
+    assert.ok(html.includes("cosmic-chart.js"));
+    assert.ok(html.includes("cosmic-chart.css"));
+    assert.ok(html.includes("cosmic-timezone.js"));
+    assert.ok(html.includes('id="astro-time-unknown"'));
   }
-  assert.match(chaosJs,/\\/api\\/profile\\/birth-chart/);
-  assert.match(chaosJs,/\\/api\\/chaos\\/astrology\\/chart/);
-  assert.match(chaosJs,/time_precision="unknown"/);
-  assert.doesNotMatch(chaosJs,/\\/api\\/users\\/|astro-compare|member-profile|knightfall:cosmic-compare-user/);
+  assert.ok(chaosJs.includes("/api/profile/birth-chart"));
+  assert.ok(chaosJs.includes("/api/chaos/astrology/chart"));
+  assert.ok(chaosJs.includes('time_precision="unknown"'));
+  assert.ok(!chaosJs.includes("/api/users/"));
+  assert.ok(!chaosJs.includes("astro-compare"));
+  assert.ok(!chaosJs.includes("member-profile"));
+  assert.ok(!chaosJs.includes("knightfall:cosmic-compare-user"));
   for(const js of ["public/cosmic-chart.js","public/cosmic-timezone.js","public/miss-chaos.js"])
     assert.doesNotThrow(()=>new Script(file(js),{filename:js}));
 });

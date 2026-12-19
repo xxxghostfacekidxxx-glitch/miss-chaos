@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "miss-chaos",
   "main": "./src/worker/index.ts",
-  "compatibility_date": "2025-10-08",
+  "compatibility_date": "2026-12-18",
   "compatibility_flags": [
     "nodejs_compat"
   ],
@@ -34,5 +34,6 @@
   ],
   "vars": {
     "DAILY_CHAT_LIMIT": "100"
-  }
+  },
+  "workers_dev": false
 }

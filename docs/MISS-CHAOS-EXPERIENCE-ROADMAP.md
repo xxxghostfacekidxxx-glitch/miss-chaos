@@ -41,7 +41,7 @@ Miss Chaos is an independent, owner-only AI platform. One human owner uses the p
 ### Moonology and reflection
 - Moon phase, astrology-inspired chart, Moon Journal, and Shadow Work modules migrated.
 - Journal APIs are owner-only and versioned.
-- Next: finish chart data routes and encrypted export/restore.
+- Owner-only natal chart and transit routes are now implemented. The owner can explicitly save a calculated chart to private D1 settings; no public profile or member comparison exists. Next: add encrypted export/restore and browser acceptance.
 
 ### Research and knowledge
 - Research-fleet plans, research-corps documentation, source licensing rules, and reviewed-knowledge workflow preserved.

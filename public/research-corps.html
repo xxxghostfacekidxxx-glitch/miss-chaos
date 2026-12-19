@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Owner-only Miss Chaos research roster browser.">
+<title>Research Corps | Miss Chaos</title>
+<link rel="stylesheet" href="/research-corps.css">
+</head>
+<body>
+<main class="research-shell">
+  <header class="research-header">
+    <a href="/" class="research-home">← Miss Chaos</a>
+    <p class="eyebrow">PRIVATE RESEARCH WORKSPACE</p>
+    <h1>Research Corps</h1>
+    <p class="intro">Browse the dedicated 66 specialist roles and the separate 100-role research fleet. These are organized research identities, not 166 independent language models.</p>
+  </header>
+  <section class="research-controls" aria-label="Roster controls">
+    <input id="research-filter" type="search" placeholder="Filter names, divisions, or topics…" autocomplete="off">
+    <div class="research-tabs">
+      <button type="button" id="research-tab-66" aria-pressed="true">The 66 Corps</button>
+      <button type="button" id="research-tab-100" aria-pressed="false">100-Role Fleet</button>
+    </div>
+    <p id="research-status" role="status">Loading owner-only roster…</p>
+  </section>
+  <section id="research-list" class="research-list" aria-live="polite"></section>
+  <footer>Source provenance and review rules remain in the Miss Chaos research documentation.</footer>
+</main>
+<script type="module" src="/research-corps.mjs"></script>
+</body>
+</html>

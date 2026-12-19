@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0e0b16">
-  <meta name="description" content="Knightfall's free private code editor, Prettier formatter, JavaScript, TypeScript, JSX, TSX and JSON inspector, and SVG flowchart builder.">
-  <title>Chaos Code Studio | Knightfall</title>
+  <meta name="description" content="Miss Chaos's private code editor, Prettier formatter, JavaScript, TypeScript, JSX, TSX and JSON inspector, and SVG flowchart builder.">
+  <title>Chaos Code Studio | Miss Chaos</title>
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/chaos-code-studio.css?v=20261119-candidate1">
   <script src="/nav.js" defer></script>
@@ -15,7 +15,7 @@
 <header class="kf-header"></header>
 <main class="chaos-code-shell" id="main-content">
   <nav class="studio-links" aria-label="Code Studio navigation">
-    <a href="/">Knightfall</a><span aria-hidden="true">/</span>
+    <a href="/">Miss Chaos</a><span aria-hidden="true">/</span>
     <a href="/miss-chaos.html">Miss Chaos</a><span aria-hidden="true">/</span>
     <span>Code Studio</span>
   </nav>
@@ -24,8 +24,8 @@
     <h1><span>CHAOS</span> CODE STUDIO <span aria-hidden="true">⚡</span></h1>
     <p>A proper workstation for your mischievous AI. Edit code, inspect syntax, format with free Prettier, turn steps into diagrams and download your results. No new paid coding service or subscription. Existing Cloudflare free-tier usage limits still apply.</p>
     <div class="studio-hero-links">
-      <a href="/devil-tools.html">Creator Foundry</a>
-      <a href="/chaos-forge.html">Chaos Forge</a>
+      <a href="/chaos-crucible.html">Crucible</a>
+      <a href="/chaos-crucible.html">Crucible</a>
       
     </div>
   </header>
@@ -33,10 +33,10 @@
   <div class="studio-grid">
     <section class="studio-panel" aria-labelledby="code-title">
       <div class="studio-panel-heading"><div><p class="eyebrow">01 / CODE WORKBENCH</p><h2 id="code-title">Source Surgery</h2></div><span class="studio-chip">LOCAL DRAFT</span></div>
-      <p class="studio-note">Editing, importing, copying and downloading stay on your device. Pressing Inspect or Format deliberately sends only the current code to Knightfall's existing authenticated API; it does not run or save that code.</p>
+      <p class="studio-note">Editing, importing, copying and downloading stay on your device. Pressing Inspect or Format deliberately sends only the current code to Miss Chaos's owner-authenticated API; it does not run or save that code.</p>
       <section class="studio-repository" aria-labelledby="studio-repository-title">
-        <h3 id="studio-repository-title">Knightfall Source Reader · Staff Only</h3>
-        <p class="studio-note">Isis, Osiris and authorized admins can inspect a bounded public-source excerpt from an <strong>exact verified main commit</strong>. Long lines are flagged and cannot become patch proposals. This is not a GitHub editor or automatic code deployment.</p>
+        <h3 id="studio-repository-title">Miss Chaos Source Reader · Owner Only</h3>
+        <p class="studio-note">The authenticated owner can inspect a bounded public-source excerpt from an <strong>exact verified main commit</strong>. Long lines are flagged and cannot become patch proposals. This is not a GitHub editor or automatic code deployment.</p>
         <div class="studio-repo-fields">
           <label for="studio-repo-dir">Discover source directory
             <select id="studio-repo-dir">
@@ -83,12 +83,12 @@
           <p class="studio-note">Read an allowlisted <strong>main</strong> file excerpt, copy it into the editor, edit, and stage a review packet. Miss Chaos records the exact commit SHA, rechecks that main has not changed, and creates a non-executing diff. If the entire small JS/TS/JSX/TSX/JSON file was captured, it also syntax-checks the proposed full file. <strong>Partial excerpts are not ready-to-apply patches.</strong> No uploaded code is executed. Full integration tests, authorized approval, and deployment remain separate steps.</p>
           <div class="studio-actions">
             <button type="button" id="studio-proposal-export" disabled>Download proposal for human review</button>
-            <button type="button" id="studio-proposal-handoff" disabled>Post review summary to Between the Flames</button>
+            <button type="button" id="studio-proposal-handoff" disabled>Save review summary locally</button>
             <a href="/eye-of-chaos.html">𓂀 Open Eye of Chaos approvals</a>
-            <a href="https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions" target="_blank" rel="noopener noreferrer">View actual GitHub Actions</a>
+            <a href="https://github.com/xxxghostfacekidxxx-glitch/miss-chaos/actions" target="_blank" rel="noopener noreferrer">View actual GitHub Actions</a>
           </div>
           <div class="studio-dev-submit">
-            <label for="studio-dev-review-summary">Describe the exact change for Osiris / Isis review
+            <label for="studio-dev-review-summary">Describe the exact change for owner review
               <input id="studio-dev-review-summary" type="text" minlength="12" maxlength="360" placeholder="What bug does this fix? How can it be checked?">
             </label>
             <button type="button" id="studio-dev-review-submit" disabled>Submit verified full-file proposal to Eye of Chaos</button>
@@ -96,13 +96,13 @@
           </div>
           <section class="studio-candidate-check" aria-labelledby="studio-candidate-heading">
             <h4 id="studio-candidate-heading">🧪 Isolated candidate checks · manual GitHub Actions</h4>
-            <p class="studio-note">For a verified <strong>complete small file</strong>, prepare a portable testing kit locally. GitHub checks the exact main commit and SHA-256 without making a repository commit. Optional pinned tests run only if you choose them in GitHub's workflow. A green result is candidate evidence, <strong>not</strong> Osiris/Isis approval or production deployment.</p>
+            <p class="studio-note">For a verified <strong>complete small file</strong>, prepare a portable testing kit locally. GitHub checks the exact main commit and SHA-256 without making a repository commit. Optional pinned tests run only if you choose them in GitHub's workflow. A green result is candidate evidence, <strong>not</strong> owner approval or production deployment.</p>
             <p class="studio-note">Only use public source code. GitHub Actions inputs and logs may be visible to repository collaborators. Never paste account credentials, private member data or secrets.</p>
             <div class="studio-actions">
               <button type="button" id="studio-candidate-build" disabled>Prepare manual test inputs</button>
               <button type="button" id="studio-candidate-download" disabled>Export test kit (.json)</button>
-              <a href="https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions/workflows/miss-chaos-candidate-check.yml" target="_blank" rel="noopener noreferrer">Open manual candidate test workflow</a>
-              <a href="https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions/workflows/miss-chaos-approved-integration.yml" target="_blank" rel="noopener noreferrer">Owner: test and apply exact candidate to main</a>
+              <a href="https://github.com/xxxghostfacekidxxx-glitch/miss-chaos/actions" target="_blank" rel="noopener noreferrer">Open manual candidate test workflow</a>
+              <a href="https://github.com/xxxghostfacekidxxx-glitch/miss-chaos/actions" target="_blank" rel="noopener noreferrer">Owner: test and apply exact candidate to main</a>
               <p class="studio-note">The repository owner can submit the four exact candidate inputs and type APPLY TO MAIN in the integration workflow. Pinned tests must pass before the isolated write job commits; unsupported paths remain manual. Check deployment separately.</p>
             </div>
             <div class="studio-candidate-fields">
@@ -154,7 +154,7 @@ function hello(name){return "Hello, "+name}
         <button type="button" id="studio-copy">Copy code</button>
         <button type="button" id="studio-save">Download code</button>
       </div>
-      <p class="studio-status" id="studio-code-status" role="status" aria-live="polite">Ready to edit. Inspect and Format require your Knightfall sign-in.</p>
+      <p class="studio-status" id="studio-code-status" role="status" aria-live="polite">Ready to edit. Server-side inspections require the verified owner session.</p>
       <h3>Inspection results</h3>
       <pre id="studio-code-results" class="studio-results" tabindex="0">No inspection yet.</pre>
     </section>
@@ -215,10 +215,10 @@ const valid=true;
         <button type="button" id="studio-schema-check">Validate JSON</button>
         <button type="button" id="studio-copy-json-data">Use current JSON editor content</button>
       </div>
-      <p id="studio-schema-status" class="studio-status" role="status" aria-live="polite">Only the data and schema you submit are sent to Knightfall's existing API.</p>
+      <p id="studio-schema-status" class="studio-status" role="status" aria-live="polite">Only the data and schema you submit are sent to the private Miss Chaos API.</p>
       <pre id="studio-schema-output" class="studio-results" tabindex="0">No validation yet.</pre>
     </section>
   </div>
-  <footer class="studio-footer">Built with pinned MIT-licensed Prettier and Knightfall's own no-cost diagram code. No paid accounts, paid code API, execution sandbox, or third-party source upload.</footer>
+  <footer class="studio-footer">Built with pinned MIT-licensed Prettier and Miss Chaos's own no-cost diagram code. No paid accounts, paid code API, execution sandbox, or third-party source upload.</footer>
 </main>
 </body></html>

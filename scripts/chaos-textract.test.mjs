@@ -27,17 +27,15 @@ test("Textract draft is bounded, labeled as untrusted source and never sent dire
  assert.match(draft,/END SOURCE/);
  assert.doesNotMatch(draft,/X{30000}/);
 });
-test("Textract is linked to all chat modes, floating console, Creator Foundry and navigation index",()=>{
+test("Textract is linked to the standalone Miss Chaos chat and document workflow",()=>{
  const page=read("public/chaos-textract.html");
  const controller=read("public/chaos-textract.mjs");
  const core=read("public/chaos-textract-core.mjs");
- const chat=read("public/miss-chaos.js");
+ const chat=read("public/miss-chaos.html");
+ const chatLogic=read("public/miss-chaos.js");
  const kit=read("public/miss-chaos-field-kit.mjs");
- const foundry=read("public/devil-tools.html");
- const index=read("backend/chaos-public-tools.mjs");
- for(const path of ["public/miss-chaos.html","public/samantha-chaos.html"])assert.match(read(path),/href="\/chaos-textract\.html"/);
- assert.match(foundry,/href="\/chaos-textract\.html"/);
- assert.match(index,/url:"\/chaos-textract\.html"/);
+ assert.match(chat,/href="\/chaos-textract\.html"/);
+ assert.doesNotMatch(chat,/samantha-chaos\.html|devil-tools\.html/);
  assert.match(kit,/chaos-textract\.html\?return=/);
  assert.match(page,/id="textract-file"/);
  assert.match(page,/id="textract-handoff"/);
@@ -46,7 +44,7 @@ test("Textract is linked to all chat modes, floating console, Creator Foundry an
  assert.match(controller,/Knightfall Scribe self-test passed/);
  assert.match(core,/readKnightfallUpstreamImage/);
  assert.match(controller,/sessionStorage\.setItem\("knightfall:textract-draft"/);
- assert.match(chat,/sessionStorage\.removeItem\("knightfall:textract-draft"/);
+ assert.match(chatLogic,/sessionStorage\.removeItem\("knightfall:textract-draft"/);
  assert.match(controller,/location\.assign\(returnToChat\(\)\)/);
  assert.doesNotMatch(core,/AWS_ACCESS|@aws-sdk|api\.ash-fall\.com|\bfetch\s*\(/);
  assert.doesNotMatch(controller,/\bfetch\s*\(|XMLHttpRequest|FormData/);

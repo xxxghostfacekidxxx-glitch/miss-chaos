@@ -34,7 +34,7 @@
     }
   ],
   "vars": {
-    "DAILY_CHAT_LIMIT": "100"
+    "DAILY_CHAT_LIMIT": "20"
   },
   "workers_dev": false
 }

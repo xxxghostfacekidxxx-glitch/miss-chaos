@@ -604,7 +604,7 @@
   const astroPreview=$("#astro-preview");
   function prepareCosmicReading(chart,message,subject="owner"){
     if(!chart?.bodies||!window.KnightfallCosmic)throw Error("Chart visualization is unavailable. Refresh the page.");
-    latestSavedChart=chart;latestTransitChart=null;latestChartSubject=subject;
+    latestSavedChart=chart;latestTransitChart=null;latestChartSubject=subject;$("#astro-save-chart").disabled=false;
     $("#astro-overlay").hidden=true;$("#astro-transit-only").hidden=true;$("#astro-natal-back").hidden=true;
     moodSelect.value="astrology";moodSelect.dispatchEvent(new Event("change"));
     astroPreview.hidden=false;window.KnightfallCosmic.render(astroPreview,chart);
@@ -613,12 +613,23 @@
     $("#astro-chart-status").textContent=message;
     input.focus();
   }
-    $("#astro-saved-chart").addEventListener("click",async event=>{
+    $("#astro-save-chart").addEventListener("click",async event=>{
+    const button=event.currentTarget;
+    if(!latestSavedChart)return;
+    button.disabled=true;
+    $("#astro-chart-status").textContent="Saving your chart to your private workspace…";
+    try{
+      const result=await request("/api/profile/birth-chart",{method:"PUT",body:JSON.stringify({chart:latestSavedChart})});
+      $("#astro-chart-status").textContent=result.saved?"Your birth chart is saved privately in this owner-only workspace.":"The chart was not saved.";
+    }catch(error){$("#astro-chart-status").textContent=error.message||"Couldn't save your chart.";}
+    finally{button.disabled=false;}
+  });
+  $("#astro-saved-chart").addEventListener("click",async event=>{
     const button=event.currentTarget;button.disabled=true;
     $("#astro-chart-status").textContent="Loading your saved chart…";
     try{
       const data=await request("/api/profile/birth-chart");
-      if(!data.chart)throw Error("No saved profile chart yet. Create one in Profile Studio.");
+      if(!data.chart)throw Error("No saved chart yet. Calculate your chart first, then save it privately here.");
       latestNatalUtc=null;
       prepareCosmicReading(data.chart,"Your "+(data.visible?"published":"private")+" profile chart is ready. Review the interpretation draft before sending.");
     }catch(error){$("#astro-chart-status").textContent=error.message;}

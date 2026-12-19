@@ -18,3 +18,15 @@ test("the dedicated specialist corps remains six divisions of eleven", () => {
   for (const group of groups) assert.equal(group.members.length, 11, group.divisionName);
   assert.equal(new Set(RESEARCH_CORPS_66.map((x) => x.name)).size, 66);
 });
+
+test("research rosters are exposed only through the owner-gated Worker and standalone UI", () => {
+  const worker = readFileSync(new URL("../src/worker/index.ts", import.meta.url), "utf8");
+  const page = readFileSync(new URL("../public/research-corps.html", import.meta.url), "utf8");
+  const ui = readFileSync(new URL("../public/research-corps.mjs", import.meta.url), "utf8");
+  assert.ok(worker.includes('app.get("/api/research/rosters"'));
+  assert.ok(worker.includes("RESEARCH_CORPS_66"));
+  assert.ok(worker.includes("RESEARCH_FLEET"));
+  assert.ok(page.includes('src="/research-corps.mjs"'));
+  assert.ok(ui.includes('fetch("/api/research/rosters"'));
+  assert.ok(!ui.includes("http://") && !ui.includes("https://"));
+});

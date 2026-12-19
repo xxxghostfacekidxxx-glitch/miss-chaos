@@ -111,7 +111,7 @@ A separate US-jurisdiction D1 database, miss-chaos-private, has been created for
 Owner data was selected from the legacy D1 database using the verified owner user ID only, then copied into the new database:
 - Conversations: 10 source / 10 destination.
 - Messages: 50 source / 50 destination.
-- Saved memories: 1 source / 1 destination.
+- D1 saved memories: 1 source / 1 destination.
 - Orphan message references: 0.
 - Conversation IDs: all 10 pass the UUID-format check.
 - Message roles: user and assistant only.
@@ -132,4 +132,12 @@ An R2 bucket named miss-chaos-private was created in the US jurisdiction. No leg
 
 ## Journal migration
 
-The legacy owner-only Moon Journal and Shadow Journal tables were checked. Both contained zero owner entries, so there was no journal text to export. The new private D1 schema now includes both journal tables, and the Worker exposes same-origin owner-gated list/read/save/delete routes with per-entry version checks. Moonology and Shadow Work were updated to use the new same-origin API; they no longer call api.ash-fall.com or require the old Knightfall login.
+The legacy owner-only Moon Journal and Shadow Journal tables were checked. Both contained zero owner entries, so there was no journal text to export. The new private D1 schema now includes both journal tables, and the Worker exposes same-origin owner-gated list/read/save/delete routes with per-entry version checks. Moonology and Shadow Work were updated to use the new same-origin API; they no longer call api.ash-fall.com or require the old Knightfall login. Both old owner journal tables contained zero entries, and both new journal tables currently contain zero entries.
+
+## Additional private memory and file storage
+
+- The production MEMORY KV namespace contained one owner-scoped record at key user:user1. Its content differed from the D1 memory row, so that one item was copied into the new private D1 memory table without printing the content.
+- MEMORY_preview contained zero keys and was not migrated.
+- The destination now verifies at 10 conversations, 50 messages, and 2 saved memories. Moon Journal and Shadow Journal each contain zero entries.
+- The new US-jurisdiction R2 bucket miss-chaos-private exists with no public custom domain and currently contains zero objects. No general message attachments were copied because none were linked to the owner’s Miss Chaos message records.
+- The source MEMORY KV value, original D1 database, and all original R2 buckets remain intact as rollback sources.

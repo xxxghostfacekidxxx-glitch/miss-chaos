@@ -365,7 +365,7 @@ app.post("/api/chaos/chat", async (context) => {
     const conversation = await db.prepare("SELECT id FROM conversations WHERE id=? AND deleted_at IS NULL").bind(conversationId).first();
     if (!conversation) return jsonError(context, "Conversation not found.", 404);
 
-    const dailyLimit = Math.max(1, Math.min(500, Number(context.env.DAILY_CHAT_LIMIT || 100) || 100));
+    const dailyLimit = Math.max(1, Math.min(500, Number(context.env.DAILY_CHAT_LIMIT || 20) || 20));
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const usage = await db.prepare("SELECT COUNT(*) AS total FROM audit_events WHERE action='chat.reply' AND created_at>=?").bind(since).first<{ total: number }>();
     if (Number(usage?.total || 0) >= dailyLimit) return jsonError(context, "Daily AI request limit reached. Try again after the rolling 24-hour window.", 429);

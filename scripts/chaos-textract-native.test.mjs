@@ -1,0 +1,163 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {deflateRawSync} from "node:zlib";
+import {listKnightfallZipEntries,openKnightfallZip} from "../public/chaos-textract-native-zip.mjs";
+import {extractKnightfallPdfOperators,readKnightfallPdf} from "../public/chaos-textract-native-pdf.mjs";
+import {otsuThreshold,adaptiveInkMask,normalizeGlyph,classifyGlyph,decodeGlyphMask,rotateKnightfallGrey} from "../public/chaos-textract-native-ocr.mjs";
+import {extractTextract,TEXTRACT_ENGINE} from "../public/chaos-textract-core.mjs";
+import {readFileSync} from "node:fs";
+
+function zipStored(name,source,method=0){
+ const encoder=new TextEncoder(),filename=encoder.encode(name),data=encoder.encode(source);
+ const packed=method===8?deflateRawSync(data):data;
+ const local=new Uint8Array(30+filename.length+packed.length);
+ const view=new DataView(local.buffer);
+ view.setUint32(0,0x04034b50,true);view.setUint16(4,20,true);view.setUint16(8,method,true);
+ view.setUint32(18,packed.length,true);view.setUint32(22,data.length,true);
+ view.setUint16(26,filename.length,true);local.set(filename,30);local.set(packed,30+filename.length);
+ const center=new Uint8Array(46+filename.length),c=new DataView(center.buffer);
+ c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);
+ c.setUint16(10,method,true);c.setUint32(20,packed.length,true);c.setUint32(24,data.length,true);
+ c.setUint16(28,filename.length,true);center.set(filename,46);
+ const footer=new Uint8Array(22),e=new DataView(footer.buffer);
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,1,true);e.setUint16(10,1,true);
+ e.setUint32(12,center.length,true);e.setUint32(16,local.length,true);
+ const combined=new Uint8Array(local.length+center.length+footer.length);
+ combined.set(local);combined.set(center,local.length);combined.set(footer,local.length+center.length);
+ return combined;
+}
+test("Knightfall native ZIP reads stored files and detects corruption",async()=>{
+ const buffer=zipStored("word/document.xml","<w:document>KNIGHTFALL</w:document>");
+ const index=listKnightfallZipEntries(buffer);
+ assert.equal(index.size,1);
+ const zip=await openKnightfallZip(buffer);
+ assert.equal(await zip.read("word/document.xml"),"<w:document>KNIGHTFALL</w:document>");
+ assert.throws(()=>listKnightfallZipEntries(new Uint8Array(22)),/directory not found/);
+});
+test("Knightfall native ZIP decompresses deflate without third-party library",async()=>{
+ const buffer=zipStored("word/document.xml","hello native office engine",8);
+ const zip=await openKnightfallZip(buffer);
+ assert.equal(await zip.read("word/document.xml"),"hello native office engine");
+});
+test("original PDF parser reads text operators and a standard uncompressed page",async()=>{
+ assert.match(extractKnightfallPdfOperators("BT (Hello Knightfall) Tj ET"),/Hello Knightfall/);
+ assert.match(extractKnightfallPdfOperators("BT <00480069> Tj ET"),/Hi/);
+ const stream="BT /F1 12 Tf 72 72 Td (Hello Knightfall) Tj ET";
+ const pdf="%PDF-1.4\n1 0 obj\n<< /Type /Page /Contents 2 0 R >>\nendobj\n"+
+  "2 0 obj\n<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream\nendobj\n%%EOF";
+ const data=new TextEncoder().encode(pdf);
+ const result=await readKnightfallPdf({arrayBuffer:async()=>data.buffer});
+ assert.match(result,/Page 1/);assert.match(result,/Hello Knightfall/);
+});
+test("original pattern OCR components are deterministic and support synthetic glyphs",()=>{
+ const sample=new Uint8Array([0,0,0,0,0,255,255,0,0,255,255,0]);
+ const threshold=otsuThreshold(sample);
+ assert.ok(threshold>=0&&threshold<=255);
+ const mask=Uint8Array.from([0,1,0,1,1,1,0,1,0]);
+ const template={letter:"A",ratio:1,grid:normalizeGlyph(mask,3,3)};
+ const match=classifyGlyph(mask,3,3,[template]);
+ assert.equal(match.letter,"A");assert.ok(match.confidence>.8);
+ const recognized=decodeGlyphMask(mask,3,3,[template]);
+ assert.ok(typeof recognized.text==="string");
+});
+test("Textract text dispatch remains local and independent of OCR engine downloads",async()=>{
+ const result=await extractTextract({name:"notes.txt",size:8,text:async()=>"Hello native chaos!"});
+ assert.equal(result.text,"Hello native chaos!");
+ assert.equal(result.engine,TEXTRACT_ENGINE);
+ for(const path of ["public/chaos-textract-core.mjs","public/chaos-textract-native-zip.mjs",
+  "public/chaos-textract-native-pdf.mjs","public/chaos-textract-native-ocr.mjs"]){
+  const content=readFileSync(new URL("../"+path,import.meta.url),"utf8");
+  assert.doesNotMatch(content,/\b(?:fetch|importScripts|XMLHttpRequest)\s*\(/);
+  if(path!=="public/chaos-textract-core.mjs")assert.doesNotMatch(content,/pdfjs|tesseract(?:\.js)?|jszip|cdn\./i);
+ }
+});
+
+
+test("original OCR separates touching printed glyphs and preserves larger word gaps",()=>{
+ const shapes={
+  F:["111111","100000","111110","100000","100000","100000"],
+  A:["011110","100001","100001","111111","100001","100001"]
+ };
+ const masks=Object.fromEntries(Object.entries(shapes).map(([name,rows])=>
+  [name,Uint8Array.from(rows.join("").split("").map(Number))]));
+ const templates=Object.entries(masks).map(([letter,mask])=>
+  ({letter,ratio:1,grid:normalizeGlyph(mask,6,6)}));
+ const width=33,height=6,joined=new Uint8Array(width*height);
+ for(let y=0;y<height;y++)for(let x=0;x<6;x++){
+  joined[y*width+x]=masks.F[y*6+x];
+  joined[y*width+x+6]=masks.A[y*6+x];
+  joined[y*width+x+21]=masks.F[y*6+x];
+  joined[y*width+x+27]=masks.A[y*6+x];
+ }
+ const result=decodeGlyphMask(joined,width,height,templates);
+ assert.equal(result.text,"FA FA");
+ assert.ok(result.confidence>.9);
+});
+
+
+test("offline OCR separates three touching letters without removing the real space",()=>{
+ const shapes={W:["100001","100001","100001","101101","110011","100001"],
+  M:["100001","110011","101101","100001","100001","100001"]};
+ const masks=Object.fromEntries(Object.entries(shapes).map(([key,lines])=>
+  [key,Uint8Array.from(lines.join("").split("").map(Number))]));
+ const templates=Object.entries(masks).map(([letter,mask])=>({letter,ratio:1,grid:normalizeGlyph(mask,6,6)}));
+ const width=47,height=6,joined=new Uint8Array(width*height);
+ for(let y=0;y<height;y++)for(let x=0;x<6;x++)for(let n=0;n<3;n++){
+  joined[y*width+n*6+x]=masks.W[y*6+x];
+  joined[y*width+29+n*6+x]=masks.M[y*6+x];
+ }
+ const result=decodeGlyphMask(joined,width,height,templates);
+ assert.equal(result.text,"WWW MMM");
+ assert.ok(result.confidence>.9);
+});
+
+test("local adaptive OCR threshold keeps printed strokes across uneven photo lighting",()=>{
+ const width=64,height=40,grey=new Uint8Array(width*height);
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const background=95+Math.round(2*x);
+  const stroke=y>=10&&y<30&&((x>=16&&x<=18)||(x>=44&&x<=46));
+  grey[y*width+x]=background-(stroke?72:0);
+ }
+ const mask=adaptiveInkMask(grey,width,height,{radius:9});
+ assert.equal(mask[15*width+17],1,"dark stroke in the shadowed half");
+ assert.equal(mask[15*width+45],1,"dark stroke in the bright half");
+ assert.equal(mask[5*width+17],0,"shadow background stays clean");
+ assert.equal(mask[5*width+45],0,"bright background stays clean");
+ const inverted=Uint8Array.from(grey,value=>255-value);
+ const light=adaptiveInkMask(inverted,width,height,{radius:9,lightText:true});
+ assert.equal(light[15*width+17],1,"light lettering on a dark image");
+ assert.equal(light[5*width+17],0,"dark image background is not text");
+ assert.throws(()=>adaptiveInkMask(new Uint8Array(8),width,height),/Invalid image dimensions/);
+});
+
+
+test("local OCR rotates sideways and upside-down photo pixels without losing characters",()=>{
+ const src=Uint8Array.of(1,2,3,4,5,6);
+ const ninety=rotateKnightfallGrey(src,3,2,90);
+ assert.equal(ninety.width,2);assert.equal(ninety.height,3);
+ assert.deepEqual([...ninety.grey],[4,1,5,2,6,3]);
+ const oneEighty=rotateKnightfallGrey(src,3,2,180);
+ assert.deepEqual([...oneEighty.grey],[6,5,4,3,2,1]);
+ const twoSeventy=rotateKnightfallGrey(src,3,2,270);
+ assert.deepEqual([...twoSeventy.grey],[3,6,2,5,1,4]);
+ assert.deepEqual([...rotateKnightfallGrey(ninety.grey,2,3,270).grey],[...src]);
+ assert.equal(rotateKnightfallGrey(src,3,2,0).grey,src);
+ assert.throws(()=>rotateKnightfallGrey(src,3,2,45),/Invalid local OCR rotation/);
+ assert.throws(()=>rotateKnightfallGrey(src,3,3,90),/Invalid local OCR rotation/);
+ assert.throws(()=>rotateKnightfallGrey(src,1.5,4,90),/Invalid local OCR rotation/);
+});
+test("photo orientation selector is exposed only to image extraction and rejects stale previews",()=>{
+ const html=readFileSync(new URL("../public/chaos-textract.html",import.meta.url),"utf8");
+ const ui=readFileSync(new URL("../public/chaos-textract.mjs",import.meta.url),"utf8");
+ const core=readFileSync(new URL("../public/chaos-textract-core.mjs",import.meta.url),"utf8");
+ assert.match(html,/id="textract-photo-rotation"/);
+ assert.match(html,/id="textract-photo-orientation" hidden/);
+ assert.match(html,/value="auto"/);assert.match(html,/value="270"/);
+ assert.match(ui,/imageRotation:rotationControl\.value/);
+ assert.match(ui,/rotationControl\.addEventListener\("change"/);
+ assert.match(ui,/rotationSection\.hidden/);
+ assert.match(ui,/rotationSection\.hidden=true;rotationControl\.value="auto"/);
+ assert.match(ui,/compareStatus\.textContent="The photo orientation changed/);
+ assert.match(ui,/compareToken\+\+;compareBusy=false;secondFile=null/);
+ assert.match(core,/rotation:imageRotation/);
+});

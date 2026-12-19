@@ -65,3 +65,12 @@ test("Textract uses Miss Chaos-native readers and honest capabilities",()=>{
  assert.equal(manifest.dependencies["pdfjs-dist"],"4.10.38");
  assert.equal(manifest.dependencies.jszip,"3.10.1");
 });
+
+test("legacy bounded Textract readers resolve their standalone module imports",async()=>{
+ const pdf=await import("../public/chaos-textract-native-pdf.mjs");
+ const zip=await import("../public/chaos-textract-native-zip.mjs");
+ const ocr=await import("../public/chaos-textract-native-ocr.mjs");
+ assert.equal(typeof pdf.readMissChaosPdf,"function");
+ assert.equal(typeof zip.readMissChaosOffice,"function");
+ assert.equal(typeof ocr.readMissChaosImageOcr,"function");
+});

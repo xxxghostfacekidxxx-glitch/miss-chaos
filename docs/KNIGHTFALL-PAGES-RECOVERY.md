@@ -35,3 +35,12 @@ To restore the old Knightfall Pages site later, recreate the Pages project named
 The Pages project and its deployments are being removed to close the direct knightfall.pages.dev public entry point. This removes Pages deployment artifacts/history and project settings, but does not delete the GitHub source repository, DNS zone, D1 databases, KV namespaces, R2 buckets, or the separate maintenance Worker. The ash-fall.com zone remains pointed at the maintenance Worker routes.
 
 Do not recreate or reconnect the Pages project during the private Miss Chaos migration.
+
+## DNS record recovery snapshot
+
+Before the public HTTP records were removed:
+- apex ash-fall.com CNAME -> knightfall.pages.dev (proxied)
+- www.ash-fall.com CNAME -> knightfall.pages.dev (proxied)
+- api.ash-fall.com AAAA -> 100:: (proxied)
+
+Those three web/API records were removed to make the old hostnames fail DNS resolution rather than serve even a maintenance page. MX, SPF, DKIM, DMARC, Resend, and other mail-verification records were left intact. The Worker routes remain installed as defense-in-depth if web records are recreated by mistake.

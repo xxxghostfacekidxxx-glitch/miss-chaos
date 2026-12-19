@@ -155,3 +155,11 @@ The legacy owner-scoped code review, review-event, forge-artifact, artwork-archi
 - The maintenance Worker routes remain installed as defense-in-depth, but the old web/API hostnames no longer have web DNS records.
 - MX, SPF, DKIM, DMARC, and mail provider records were preserved.
 - Configuration read-back confirms the only remaining ash-fall.com apex records are mail-related. External DNS propagation and browser access could not be independently probed from this environment.
+
+## Verification checkpoint
+
+GitHub Actions migration-check run 50446570086 completed successfully:
+- 17 core tests passed, including inference routing, native-model bounds, standalone shell checks, owner JWT verification, and same-origin journal routing.
+- 5 Textract regression tests passed.
+- TypeScript compilation and Vite production build passed.
+- No production deployment was performed.

@@ -1,0 +1,82 @@
+name: Build self-hosted Textract engines
+on:
+  push:
+    branches: [main]
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "scripts/build-textract-vendor.mjs"
+      - ".github/workflows/textract-vendor.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: textract-vendor-main
+  cancel-in-progress: false
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned upstream packages
+        run: npm install --no-audit --no-fund
+      - name: Fetch exact source tree for compiled OCR license inventory
+        run: |
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git clone --branch v6.0.0 --depth 1 https://github.com/naptha/tesseract.js-core.git /tmp/tesseract.js-core
+          git -C /tmp/tesseract.js-core submodule update --init --recursive --depth 1
+          {
+            echo "Source: https://github.com/naptha/tesseract.js-core/tree/v6.0.0"
+            echo "Core commit: $(git -C /tmp/tesseract.js-core rev-parse HEAD)"
+            echo "Submodule revisions:"
+            git -C /tmp/tesseract.js-core submodule status --recursive
+          } > /tmp/tesseract.js-core/PROVENANCE.txt
+          echo "CORE_SOURCE_DIR=/tmp/tesseract.js-core" >> "$GITHUB_ENV"
+      - name: Fetch pinned official English OCR model and license
+        run: |
+          TESSDATA_COMMIT=87416418657359cb625c412a48b6e1d6d41c29bd
+          mkdir -p /tmp/tessdata_fast
+          curl --fail --location --retry 4 --retry-delay 2 \
+            "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/$TESSDATA_COMMIT/eng.traineddata" \
+            --output /tmp/tessdata_fast/eng.traineddata
+          curl --fail --location --retry 4 --retry-delay 2 \
+            "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/$TESSDATA_COMMIT/LICENSE" \
+            --output /tmp/tessdata_fast/LICENSE
+          echo "TESSDATA_DIR=/tmp/tessdata_fast" >> "$GITHUB_ENV"
+          echo "TESSDATA_COMMIT=$TESSDATA_COMMIT" >> "$GITHUB_ENV"
+      - name: Fetch exact Emscripten runtime license used by Tesseract.js Core
+        run: |
+          mkdir -p /tmp/emscripten
+          curl --fail --location --retry 4 --retry-delay 2 \
+            https://raw.githubusercontent.com/emscripten-core/emscripten/3.1.38/LICENSE \
+            --output /tmp/emscripten/LICENSE
+          echo "EMSCRIPTEN_LICENSE=/tmp/emscripten/LICENSE" >> "$GITHUB_ENV"
+      - name: Build self-hosted browser assets
+        run: npm run build:textract-vendor
+      - name: Commit generated runtime assets to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json public/vendor/textract
+          if git diff --cached --quiet; then
+            echo "Vendor assets already current."
+          else
+            git commit -m "Vendor self-hosted Textract OCR and PDF engines"
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "main moved during vendor publication; retrying ($attempt/5)"
+              sleep 2
+            done
+            echo "Could not publish Textract assets after five fast-forward retries."
+            exit 1
+          fi

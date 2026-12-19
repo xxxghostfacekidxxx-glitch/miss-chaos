@@ -62,7 +62,7 @@ Miss Chaos is being extracted from Knightfall into an independent application. K
 - Destination: xxxghostfacekidxxx-glitch/miss-chaos.
 - The destination's GitHub visibility was last observed as PUBLIC. Do not put secrets or private data here until visibility is changed and rechecked.
 - ash-fall.com/* and *.ash-fall.com/* are routed to the existing offline Worker.
-- The Pages project knightfall and its knightfall.pages.dev host remain deployed and require a separate access restriction or shutdown decision.
+- The Cloudflare Pages project knightfall was deleted after preserving its recovery configuration. Its Pages deployment artifacts and direct knightfall.pages.dev entry point were removed.
 - No production database, KV namespace, R2 bucket, or existing secret has been deleted or rotated.
 - This is a source-code migration in progress, not a completed production cutover.
 ## Wave 1 import ledger
@@ -89,3 +89,8 @@ The first extraction wave has now landed on main as individual, reviewable commi
 ### CI
 
 The new GitHub Actions migration-check workflow was created and its first run was observed starting. Its final result has not yet been confirmed.
+
+
+## Public shutdown verification
+
+Cloudflare API read-back confirms there are no remaining Pages projects in the account, the two maintenance routes are still active for ash-fall.com and *.ash-fall.com, and the apex/www/API DNS records remain proxied so requests reach the maintenance Worker. The DNS zone and mail records were left intact. External HTTP verification could not be completed from this execution environment, so the verification is configuration/read-back based rather than a successful live browser request.

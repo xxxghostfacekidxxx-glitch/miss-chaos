@@ -44,7 +44,7 @@ Miss Chaos is an independent, owner-only AI platform. One human owner uses the p
 - Owner-only natal chart and transit routes are now implemented. The owner can explicitly save a calculated chart to private D1 settings; no public profile or member comparison exists. Next: add encrypted export/restore and browser acceptance.
 
 ### Research and knowledge
-- Research-fleet plans, research-corps documentation, source licensing rules, and reviewed-knowledge workflow preserved.
+- The dedicated 66-role corps and separate 100-role deterministic fleet are now structured as independent static rosters. Research-fleet plans, source licensing rules, and reviewed-knowledge workflow are preserved.
 - Next: isolate the useful research collector from Knightfall-specific dependencies, retain source provenance, and require human review before any learning import.
 
 ### External tools

@@ -71,23 +71,18 @@ test("synastry only compares supplied derived charts and reports grounded aspect
   assert.ok(links.every(a=>a.orb<=4));
   assert.ok(links.length>0);
 });
-test("Cosmic UI is wired to public and private profile surfaces with no automatic send",()=>{
-  const profile=file("public/profile.html"),editor=file("public/profile-edit.html"),chaos=file("public/miss-chaos.html");
-  const profileJs=file("public/profile.js"),chaosJs=file("public/miss-chaos.js");
-  for(const html of [profile,editor,chaos]){
-    assert.match(html,/cosmic-chart\.js/);
-    assert.match(html,/cosmic-chart\.css/);
+test("standalone Miss Chaos chart UI is owner-only and has no cross-account profile surfaces",()=>{
+  const index=file("index.html"),chaos=file("public/miss-chaos.html"),chaosJs=file("public/miss-chaos.js");
+  for(const html of [index,chaos]){
+    assert.match(html,/cosmic-chart\\.js/);
+    assert.match(html,/cosmic-chart\\.css/);
+    assert.match(html,/cosmic-timezone\\.js/);
+    assert.match(html,/id="astro-time-unknown"/);
   }
-  for(const html of [editor,chaos])assert.match(html,/cosmic-timezone\.js/);
-  assert.match(profileJs,/KnightfallCosmic\.render/);
-  assert.match(editor,/showBirthChart\(result\.chart\)/);
-  assert.match(chaosJs,/\/api\/profile\/birth-chart/);
-  assert.match(chaosJs,/astro-city-search/);
-  assert.match(chaosJs,/Review the interpretation draft before sending/);
-  assert.match(editor,/id="birth-chart-time-unknown"/);
-  assert.match(chaos,/id="astro-time-unknown"/);
-  assert.match(editor,/time_unknown:true/);
+  assert.match(chaosJs,/\\/api\\/profile\\/birth-chart/);
+  assert.match(chaosJs,/\\/api\\/chaos\\/astrology\\/chart/);
   assert.match(chaosJs,/time_precision="unknown"/);
-  for(const js of ["public/cosmic-chart.js","public/cosmic-timezone.js","public/profile.js","public/miss-chaos.js"])
+  assert.doesNotMatch(chaosJs,/\\/api\\/users\\/|astro-compare|member-profile|knightfall:cosmic-compare-user/);
+  for(const js of ["public/cosmic-chart.js","public/cosmic-timezone.js","public/miss-chaos.js"])
     assert.doesNotThrow(()=>new Script(file(js),{filename:js}));
 });

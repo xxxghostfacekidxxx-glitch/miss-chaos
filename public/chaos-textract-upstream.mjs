@@ -1,5 +1,5 @@
 /**
- * Self-hosted upstream engines for Knightfall Scribe.
+ * Self-hosted upstream engines for Miss Chaos Scribe.
  * Runtime assets are built from pinned npm distributions and the official
  * tesseract-ocr/tessdata_fast English model, then served from this origin.
  * Original documents are never uploaded or sent to a remote OCR service.
@@ -25,7 +25,7 @@ async function tesseractWorker(notify=()=>{}){
  }
  return workerPromise;
 }
-export async function readKnightfallUpstreamImage(file,{notify=()=>{},cancelled=()=>false,rotation=0}={}){
+export async function readMissChaosUpstreamImage(file,{notify=()=>{},cancelled=()=>false,rotation=0}={}){
  if(![0,90,180,270].includes(rotation))throw Error("Unsupported photo orientation.");
  if(cancelled())throw Error("OCR cancelled.");
  let input=file;
@@ -54,12 +54,12 @@ export async function readKnightfallUpstreamImage(file,{notify=()=>{},cancelled=
  return {text,confidence:Number.isFinite(result.data.confidence)?result.data.confidence/100:null,
   method:"tesseract-local",rotation};
 }
-export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()=>{},maxPages=24}={}){
+export async function readMissChaosUpstreamPdf(file,{notify=()=>{},cancelled=()=>{},maxPages=24}={}){
  // Node regression tests have no same-origin browser URL space or public vendor tree.
  // Keep those tests deterministic with the bounded native parser; production browsers use PDF.js below.
  if(typeof window==="undefined"){
-  const {readKnightfallPdf}=await import("./chaos-textract-native-pdf.mjs");
-  return readKnightfallPdf(file,{notify,cancelled});
+  const {readMiss ChaosPdf}=await import("./chaos-textract-native-pdf.mjs");
+  return readMiss ChaosPdf(file,{notify,cancelled});
  }
  notify("Loading locally hosted PDF.js…");
  const pdfjs=await import(BASE+"/pdfjs/pdf.mjs");
@@ -108,11 +108,11 @@ export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()
  if(pdf.numPages>pages)parts.push("[Notice: Only "+pages+" of "+pdf.numPages+" PDF pages were processed. Split the document to extract the remainder.]");
  return parts.join("\n\n");
 }
-export async function readKnightfallUpstreamOffice(file,extension,{notify=()=>{},cancelled=()=>false}={}){
- const {readKnightfallOffice}=await import("./chaos-textract-native-zip.mjs");
+export async function readMissChaosUpstreamOffice(file,extension,{notify=()=>{},cancelled=()=>false}={}){
+ const {readMiss ChaosOffice}=await import("./chaos-textract-native-zip.mjs");
  // Node regression tests run without a browser origin or generated public vendor
  // tree; production browsers always validate the package with self-hosted JSZip.
- if(typeof window==="undefined")return readKnightfallOffice(file,extension,{notify,cancelled});
+ if(typeof window==="undefined")return readMiss ChaosOffice(file,extension,{notify,cancelled});
  await import(BASE+"/jszip/jszip.min.js");
  const JSZip=globalThis.JSZip;
  if(!JSZip)throw Error("The locally hosted JSZip runtime did not initialize.");
@@ -120,5 +120,5 @@ export async function readKnightfallUpstreamOffice(file,extension,{notify=()=>{}
  // the existing bounded semantic reader extracts its document relationships.
  notify("Validating Office package with locally hosted JSZip…");
  await JSZip.loadAsync(file,{checkCRC32:true,createFolders:false});
- return readKnightfallOffice(file,extension,{notify});
+ return readMiss ChaosOffice(file,extension,{notify});
 }

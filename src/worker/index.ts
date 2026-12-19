@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { requireOwner } from "./owner-access.mjs";
 import { createChaosInference } from "../../backend/chaos-independent-runtime.mjs";
+import { calculateAstrology, calculateTransits } from "../../backend/astrology.mjs";
 
 type Statement = {
   bind(...values: unknown[]): Statement;
@@ -47,6 +48,44 @@ app.get("/api/health", (context) => context.json({
 app.get("/api/auth/me", (context) => context.json({
   user: { id: "owner", username: "owner", display_name: "Owner", role: "owner", status: "active" },
 }));
+
+app.get("/api/profile/birth-chart", async (context) => {
+  try {
+    const saved = await dbFor(context).prepare("SELECT value FROM owner_settings WHERE key='birth_chart_json'").first<{ value: string }>();
+    if (!saved?.value) return context.json({ chart: null, visible: false });
+    let chart: unknown;
+    try { chart = JSON.parse(saved.value); } catch { return jsonError(context, "Saved birth chart data is invalid.", 500); }
+    return context.json({ chart, visible: false });
+  } catch {
+    return jsonError(context, "Saved chart storage is unavailable.", 503);
+  }
+});
+
+app.post("/api/chaos/astrology/chart", async (context) => {
+  const body = await context.req.json().catch(() => null);
+  if (!body || typeof body !== "object") return jsonError(context, "Invalid chart request.", 400);
+  const utc = typeof body.utc === "string" ? body.utc : "";
+  if (!utc || !Number.isFinite(Date.parse(utc))) return jsonError(context, "Provide a valid UTC date and time.", 400);
+  try {
+    if (typeof body.natal_utc === "string" && body.natal_utc) {
+      if (!Number.isFinite(Date.parse(body.natal_utc))) return jsonError(context, "Provide a valid natal UTC date and time.", 400);
+      return context.json(calculateTransits(body.natal_utc, utc));
+    }
+    let location: { latitude: number; longitude: number } | null = null;
+    if (body.latitude !== undefined || body.longitude !== undefined) {
+      const latitude = Number(body.latitude);
+      const longitude = Number(body.longitude);
+      if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+        return jsonError(context, "Provide valid latitude and longitude coordinates.", 400);
+      }
+      location = { latitude, longitude };
+    }
+    const houseSystem = typeof body.house_system === "string" ? body.house_system.slice(0, 24) : "whole_sign";
+    return context.json(calculateAstrology(utc, location, houseSystem));
+  } catch {
+    return jsonError(context, "The chart could not be calculated from those details.", 422);
+  }
+});
 
 app.get("/api/chaos/companion", (context) => context.json({
   role: "owner",

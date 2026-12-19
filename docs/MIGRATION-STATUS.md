@@ -103,3 +103,29 @@ Cloudflare API read-back confirms there are no remaining Pages projects in the a
 - Updated Wrangler static-assets configuration to run the Worker first for every request, preventing direct asset responses from bypassing the owner gate.
 - Added owner Access setup and production verification instructions.
 - These controls are code-level safeguards only until the Worker is deployed with the correct Access application and environment variables. No production Miss Chaos deployment has been made.
+
+## Private data migration wave 1
+
+A separate US-jurisdiction D1 database, miss-chaos-private, has been created for the standalone platform. Its schema is limited to owner conversations, messages, memories, owner settings, audit events, and schema migrations. The new database is not bound to a production Worker yet.
+
+Owner data was selected from the legacy D1 database using the verified owner user ID only, then copied into the new database:
+- Conversations: 10 source / 10 destination.
+- Messages: 50 source / 50 destination.
+- Saved memories: 1 source / 1 destination.
+- Orphan message references: 0.
+- Conversation IDs: all 10 pass the UUID-format check.
+- Message roles: user and assistant only.
+- The import was verified by destination row counts. Conversation and memory text was not printed into the migration log.
+
+An R2 bucket named miss-chaos-private was created in the US jurisdiction. No legacy attachments were copied: the three owner-uploaded records in the general attachment table did not link to the Miss Chaos message table. A temporary verification copy was deleted, leaving no unrelated attachment in the new bucket.
+
+## Standalone API integration wave
+
+- The root index now serves the migrated Miss Chaos chat interface.
+- The legacy API hostname was removed from the chat client; it now uses the current origin.
+- Owner mode is the default interface mode.
+- The new Worker now includes owner-gated endpoints for identity, companion scope, conversation listing/creation/rename/restore/soft-delete, message history, memory CRUD, and chat replies.
+- Chat requests use the independent inference adapter, load only the new owner's memory rows, and enforce a rolling daily request cap (default 100).
+- Image analysis and streaming are intentionally not enabled in this first API wave; streaming falls back to a bounded non-stream response. The UI reports image analysis as unavailable rather than pretending it worked.
+- Wrangler now declares the private D1, private R2, and Workers AI bindings, disables workers.dev publication, and routes every static asset through the owner gate.
+- The Worker has not been deployed. Access team domain, audience, and owner subject must be configured as Worker variables before deployment; without them the app denies all requests.

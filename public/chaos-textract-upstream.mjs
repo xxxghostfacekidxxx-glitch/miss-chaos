@@ -58,8 +58,8 @@ export async function readMissChaosUpstreamPdf(file,{notify=()=>{},cancelled=()=
  // Node regression tests have no same-origin browser URL space or public vendor tree.
  // Keep those tests deterministic with the bounded native parser; production browsers use PDF.js below.
  if(typeof window==="undefined"){
-  const {readMiss ChaosPdf}=await import("./chaos-textract-native-pdf.mjs");
-  return readMiss ChaosPdf(file,{notify,cancelled});
+  const {readMissChaosPdf}=await import("./chaos-textract-native-pdf.mjs");
+  return readMissChaosPdf(file,{notify,cancelled});
  }
  notify("Loading locally hosted PDF.js…");
  const pdfjs=await import(BASE+"/pdfjs/pdf.mjs");
@@ -109,10 +109,10 @@ export async function readMissChaosUpstreamPdf(file,{notify=()=>{},cancelled=()=
  return parts.join("\n\n");
 }
 export async function readMissChaosUpstreamOffice(file,extension,{notify=()=>{},cancelled=()=>false}={}){
- const {readMiss ChaosOffice}=await import("./chaos-textract-native-zip.mjs");
+ const {readMissChaosOffice}=await import("./chaos-textract-native-zip.mjs");
  // Node regression tests run without a browser origin or generated public vendor
  // tree; production browsers always validate the package with self-hosted JSZip.
- if(typeof window==="undefined")return readMiss ChaosOffice(file,extension,{notify,cancelled});
+ if(typeof window==="undefined")return readMissChaosOffice(file,extension,{notify,cancelled});
  await import(BASE+"/jszip/jszip.min.js");
  const JSZip=globalThis.JSZip;
  if(!JSZip)throw Error("The locally hosted JSZip runtime did not initialize.");
@@ -120,5 +120,5 @@ export async function readMissChaosUpstreamOffice(file,extension,{notify=()=>{},
  // the existing bounded semantic reader extracts its document relationships.
  notify("Validating Office package with locally hosted JSZip…");
  await JSZip.loadAsync(file,{checkCRC32:true,createFolders:false});
- return readMiss ChaosOffice(file,extension,{notify});
+ return readMissChaosOffice(file,extension,{notify});
 }

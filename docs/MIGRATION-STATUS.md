@@ -61,7 +61,7 @@ Miss Chaos is being extracted from Knightfall into an independent application. K
 - Source repository: xxxghostfacekidxxx-glitch/Knightfall (preserved).
 - Destination: xxxghostfacekidxxx-glitch/miss-chaos.
 - The destination's GitHub visibility was last observed as PUBLIC. Do not put secrets or private data here until visibility is changed and rechecked.
-- ash-fall.com/* and *.ash-fall.com/* are routed to the existing offline Worker.
+- The apex and www web DNS records have been removed, and the api.ash-fall.com Worker custom domain has been detached. Only mail-related DNS records remain.
 - The Cloudflare Pages project knightfall was deleted after preserving its recovery configuration. Its Pages deployment artifacts and direct knightfall.pages.dev entry point were removed.
 - No production database, KV namespace, R2 bucket, or existing secret has been deleted or rotated.
 - This is a source-code migration in progress, not a completed production cutover.
@@ -145,3 +145,13 @@ The legacy owner-only Moon Journal and Shadow Journal tables were checked. Both 
 ## Additional owner project-data checks
 
 The legacy owner-scoped code review, review-event, forge-artifact, artwork-archive, and image-usage tables were checked by owner ID. They contained no owner records to migrate. Shared research/knowledge tables and all non-owner member data remain in the preserved source database for separate licensing and scope review; they were not copied wholesale.
+
+## Final public URL shutdown
+
+- Cloudflare Pages project knightfall and its production/preview deployments were deleted after preserving the recovery configuration.
+- The apex ash-fall.com and www.ash-fall.com CNAME records were removed.
+- The api.ash-fall.com Worker custom domain was detached; its Cloudflare-managed AAAA record is gone.
+- All existing Knightfall Worker workers.dev subdomains and preview URLs are disabled.
+- The maintenance Worker routes remain installed as defense-in-depth, but the old web/API hostnames no longer have web DNS records.
+- MX, SPF, DKIM, DMARC, and mail provider records were preserved.
+- Configuration read-back confirms the only remaining ash-fall.com apex records are mail-related. External DNS propagation and browser access could not be independently probed from this environment.

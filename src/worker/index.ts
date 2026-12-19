@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { requireOwner } from "./owner-access.mjs";
 import { createChaosInference } from "../../backend/chaos-independent-runtime.mjs";
 import { calculateAstrology, calculateTransits } from "../../backend/astrology.mjs";
+import { RESEARCH_FLEET } from "../../research/research-fleet.mjs";
+import { RESEARCH_CORPS_66 } from "../../research/research-corps-66.mjs";
 
 type Statement = {
   bind(...values: unknown[]): Statement;
@@ -47,6 +49,12 @@ app.get("/api/health", (context) => context.json({
 
 app.get("/api/auth/me", (context) => context.json({
   user: { id: "owner", username: "owner", display_name: "Owner", role: "owner", status: "active" },
+}));
+
+app.get("/api/research/rosters", (context) => context.json({
+  corps66: RESEARCH_CORPS_66,
+  fleet: RESEARCH_FLEET,
+  notice: "Role and topic definitions only. These are not independently trained LLMs or autonomous accounts."
 }));
 
 app.get("/api/profile/birth-chart", async (context) => {

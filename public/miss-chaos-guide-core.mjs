@@ -46,7 +46,7 @@ export const GUIDE_AREAS = Object.freeze([
     id: "research", icon: "🔎", title: "Research & knowledge",
     detail: "The research-fleet plans, 66 research-corps documentation, reviewed-source workflow, and licensing notes are preserved. A research roster is not 66 independently trained language models.",
     prompt: "Research this topic using reliable sources. Separate verified facts, disputed claims, and unanswered questions. Include source links and licensing notes.",
-    route: "/miss-chaos.html", routeLabel: "Return to chat",
+    route: "/research-corps.html", routeLabel: "Browse Research Corps",
     capabilities: ["research", "sources"]
   })
 ]);

@@ -1,0 +1,25 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+
+test("standalone entrypoint uses Miss Chaos assets and no Knightfall shell", () => {
+  const html = read("index.html");
+  assert.match(html, /<title>Miss Chaos \| Independent AI<\/title>/);
+  assert.match(html, /miss-chaos\.js/);
+  assert.match(html, /miss-chaos\.css/);
+  assert.match(html, /chaos-textract\.html/);
+  assert.match(html, /chaos-code-studio\.html/);
+  assert.doesNotMatch(html, /Knightfall|Ash-Fall|Samantha|devil-tools\.html|nav\.js|theme\.css/);
+});
+
+test("Worker authorizes before serving static assets", () => {
+  const worker = read("src/worker/index.ts");
+  const config = JSON.parse(read("wrangler.json"));
+  assert.match(worker, /requireOwner\(context\.req\.raw, context\.env\)/);
+  assert.match(worker, /app\.use\("\*"/);
+  assert.match(worker, /context\.env\.ASSETS\.fetch/);
+  assert.equal(config.assets.binding, "ASSETS");
+  assert.equal(config.assets.run_worker_first, true);
+});

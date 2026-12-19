@@ -65,3 +65,27 @@ Miss Chaos is being extracted from Knightfall into an independent application. K
 - The Pages project knightfall and its knightfall.pages.dev host remain deployed and require a separate access restriction or shutdown decision.
 - No production database, KV namespace, R2 bucket, or existing secret has been deleted or rotated.
 - This is a source-code migration in progress, not a completed production cutover.
+## Wave 1 import ledger
+
+The first extraction wave has now landed on main as individual, reviewable commits. It includes:
+
+- Miss Chaos chat page, dock, radar, presence, chat formatting, guide page, guide CSS, lessons, and field-kit modules.
+- Main chat JavaScript, experience CSS, base Miss Chaos CSS, radar CSS, chat image-picker module and CSS, avatar and icon assets.
+- Textract page, controller, core, upstream OCR/PDF adapter, lab core, vendor build script, vendor tests, regression tests, and third-party notices.
+- Independent inference runtime and tests, companion handler, integration dispatch, standalone utilities, native reasoning, local research adapter, local model module, and forge/project tool modules.
+- Native model v3, its test and audit scripts, training corpus, model checkpoint, and experimental checkpoint/runtime support.
+- Research/capability/architecture documentation, owner-only security policy, migration ledger, and a migration CI workflow.
+- Root package metadata updated with pinned Textract dependencies and explicit test/build scripts.
+
+### Important integration gaps
+
+- This is a source import, not a completed runnable standalone app. The old chat page still references Knightfall shared theme/navigation, astrology, and route assets.
+- Some imported backend tools still import additional Knightfall modules. Those dependency trees must be completed or replaced before those modules are enabled.
+- The legacy companion handler still contains Knightfall-era identity/workspace assumptions and must be refactored to the single-owner model before production use.
+- The independent runtime is a provider adapter, not a locally trained general-purpose LLM. The small native checkpoints are experiments, not replacements for a capable language model.
+- Textract's vendor build/test path needs the full pinned vendor asset bundle and provenance checks before it can be declared production-ready.
+- No private archive, member records, credentials, secret values, or production database exports have been copied.
+
+### CI
+
+The new GitHub Actions migration-check workflow was created and its first run was observed starting. Its final result has not yet been confirmed.

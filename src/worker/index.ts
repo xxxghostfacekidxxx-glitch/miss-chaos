@@ -184,6 +184,109 @@ app.delete("/api/chaos/memories/:id", async (context) => {
   }
 });
 
+
+const validDay = (value: string) => {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T12:00:00Z");
+  return Number.isFinite(+date) && date.toISOString().slice(0, 10) === value;
+};
+
+function mountJournalRoutes(prefix: "moon" | "shadow", table: "moon_journal" | "shadow_journal") {
+  const base = "/api/" + prefix + "-journal";
+
+  app.get(base, async (context) => {
+    try {
+      const before = context.req.query("before") || "";
+      if (before && !validDay(before)) return jsonError(context, "Invalid journal date cursor.", 400);
+      const sql = "SELECT * FROM " + table + " WHERE deleted_at IS NULL" +
+        (before ? " AND entry_date < ?" : "") + " ORDER BY entry_date DESC LIMIT 31";
+      const statement = before ? dbFor(context).prepare(sql).bind(before) : dbFor(context).prepare(sql);
+      const result = await statement.all();
+      const rows = result.results || [];
+      const entries = rows.slice(0, 30);
+      return context.json({ entries, next: rows.length > 30 ? entries[entries.length - 1]?.entry_date || null : null });
+    } catch {
+      return jsonError(context, "Journal storage is temporarily unavailable.", 503);
+    }
+  });
+
+  app.get(base + "/:day", async (context) => {
+    const day = context.req.param("day");
+    if (!validDay(day)) return jsonError(context, "Invalid journal date.", 400);
+    try {
+      const entry = await dbFor(context).prepare("SELECT * FROM " + table + " WHERE entry_date=? AND deleted_at IS NULL").bind(day).first();
+      return context.json({ entry: entry || null });
+    } catch {
+      return jsonError(context, "Couldn't load this journal entry.", 503);
+    }
+  });
+
+  app.put(base + "/:day", async (context) => {
+    const day = context.req.param("day");
+    if (!validDay(day)) return jsonError(context, "Invalid journal date.", 400);
+    const body = await context.req.json().catch(() => null);
+    if (!body || typeof body !== "object") return jsonError(context, "Invalid journal entry.", 400);
+    const title = typeof body.title === "string" ? body.title.trim() : "";
+    const text = typeof body.body === "string" ? body.body : "";
+    if (title.length > 120 || text.length > 10000 || (!title && !text.trim())) {
+      return jsonError(context, "A journal entry needs a title or body and must stay within the size limit.", 400);
+    }
+    const now = new Date().toISOString();
+    const version = crypto.randomUUID();
+    try {
+      const db = dbFor(context);
+      const existing = await db.prepare("SELECT * FROM " + table + " WHERE entry_date=?").bind(day).first<any>();
+      const suppliedVersion = typeof body.version === "string" ? body.version : null;
+      if (existing && !existing.deleted_at && existing.version !== suppliedVersion) {
+        return jsonError(context, "This entry changed in another tab. Reload it before saving.", 409);
+      }
+      if (!existing && suppliedVersion) return jsonError(context, "This entry no longer exists. Reload before saving.", 409);
+      if (existing?.deleted_at && suppliedVersion && existing.version !== suppliedVersion) {
+        return jsonError(context, "This entry was deleted or changed. Reload before saving.", 409);
+      }
+      const createdAt = existing?.created_at || now;
+      if (table === "moon_journal") {
+        const phaseAt = typeof body.phase_at === "string" && Number.isFinite(Date.parse(body.phase_at)) ? body.phase_at : null;
+        const timeZone = typeof body.time_zone === "string" ? body.time_zone.slice(0, 80) : null;
+        const promptText = typeof body.prompt_text === "string" ? body.prompt_text.slice(0, 500) : null;
+        const phaseIndex = Number.isInteger(body.phase_index) && body.phase_index >= 0 && body.phase_index <= 7 ? body.phase_index : null;
+        await db.prepare("INSERT INTO moon_journal(entry_date,phase_index,phase_at,time_zone,title,body,created_at,updated_at,version,deleted_at,prompt_text) VALUES(?,?,?,?,?,?,?,?,?,NULL,?) ON CONFLICT(entry_date) DO UPDATE SET phase_index=excluded.phase_index,phase_at=excluded.phase_at,time_zone=excluded.time_zone,title=excluded.title,body=excluded.body,updated_at=excluded.updated_at,version=excluded.version,deleted_at=NULL,prompt_text=excluded.prompt_text")
+          .bind(day, phaseIndex, phaseAt, timeZone, title, text, createdAt, now, version, promptText).run();
+      } else {
+        const promptKey = typeof body.prompt_key === "string" ? body.prompt_key.slice(0, 80) : null;
+        await db.prepare("INSERT INTO shadow_journal(entry_date,prompt_key,title,body,created_at,updated_at,version,deleted_at) VALUES(?,?,?,?,?,?,?,NULL) ON CONFLICT(entry_date) DO UPDATE SET prompt_key=excluded.prompt_key,title=excluded.title,body=excluded.body,updated_at=excluded.updated_at,version=excluded.version,deleted_at=NULL")
+          .bind(day, promptKey, title, text, createdAt, now, version).run();
+      }
+      const entry = await db.prepare("SELECT * FROM " + table + " WHERE entry_date=? AND deleted_at IS NULL").bind(day).first();
+      return context.json({ entry });
+    } catch {
+      return jsonError(context, "Couldn't save this journal entry.", 503);
+    }
+  });
+
+  app.delete(base + "/:day", async (context) => {
+    const day = context.req.param("day");
+    if (!validDay(day)) return jsonError(context, "Invalid journal date.", 400);
+    const body = await context.req.json().catch(() => ({}));
+    try {
+      const db = dbFor(context);
+      const existing = await db.prepare("SELECT version,deleted_at FROM " + table + " WHERE entry_date=?").bind(day).first<any>();
+      if (!existing || existing.deleted_at) return context.json({ entry: null });
+      if (typeof body?.version !== "string" || body.version !== existing.version) {
+        return jsonError(context, "This entry changed in another tab. Reload it before deleting.", 409);
+      }
+      await db.prepare("UPDATE " + table + " SET deleted_at=?,updated_at=?,version=? WHERE entry_date=?")
+        .bind(new Date().toISOString(), new Date().toISOString(), crypto.randomUUID(), day).run();
+      return context.json({ entry: null });
+    } catch {
+      return jsonError(context, "Couldn't delete this journal entry.", 503);
+    }
+  });
+}
+
+mountJournalRoutes("moon", "moon_journal");
+mountJournalRoutes("shadow", "shadow_journal");
+
 app.post("/api/chaos/chat", async (context) => {
   const body = await context.req.json().catch(() => null);
   if (!body || typeof body !== "object") return jsonError(context, "Invalid chat request.", 400);

@@ -1,0 +1,4 @@
+/* Standalone shell overrides: no Knightfall site header or shared theme is loaded. */
+:root { --kf-header-height: 0px; }
+.chaos-shell { min-height: 100vh; }
+.chat-panel { min-height: calc(100vh - 2.4rem); }

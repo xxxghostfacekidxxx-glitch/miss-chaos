@@ -1385,10 +1385,10 @@ export const RESEARCH_FLEET = Object.freeze([
   }
 ]);
 export const RESEARCH_FLEET_COUNT = RESEARCH_FLEET.length;
-export function listResearchCorps() {
+export function listResearchFleetRoles() {
   return RESEARCH_FLEET.map((entry) => ({ ...entry, topics: [...entry.topics], sources: [...entry.sources] }));
 }
-export function researchCorpsByDivision() {
+export function researchFleetByDivision() {
   const groups = new Map();
   for (const entry of RESEARCH_FLEET) {
     const current = groups.get(entry.division) || { division: entry.division, divisionName: entry.divisionName, members: [] };

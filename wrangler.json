@@ -15,5 +15,24 @@
     "not_found_handling": "single-page-application",
     "binding": "ASSETS",
     "run_worker_first": true
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "d1_databases": [
+    {
+      "binding": "CHAOS_DB",
+      "database_name": "miss-chaos-private",
+      "database_id": "e0a030d3-f22b-47ca-b884-ea58631de641"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "CHAOS_FILES",
+      "bucket_name": "miss-chaos-private"
+    }
+  ],
+  "vars": {
+    "DAILY_CHAT_LIMIT": "100"
   }
 }

@@ -175,3 +175,7 @@ The dedicated GitHub Actions vendor workflow completed successfully and committe
 - The old profile birth-chart table contained zero owner records, so there was no saved chart to transfer.
 - The old member directory and chart-comparison handoff have been removed from the standalone interface.
 - A chart is stored only after the owner explicitly clicks **Save chart privately**. The saved JSON is stored in the owner_settings table with visibility forced to false; no public profile or member lookup exists.
+
+## Latest verification note
+
+The prior migration checkpoint passed 17 core tests, 5 Textract regression tests, and the production build. The astrology expansion added more tests and the first run exposed a malformed regular expression in one new test (not an application failure). That test was corrected; a fresh CI result for the corrected revision has not yet been observed. Do not treat the latest astrology changes as fully verified until the next run completes.

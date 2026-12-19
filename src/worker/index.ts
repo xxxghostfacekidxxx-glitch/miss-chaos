@@ -6,7 +6,7 @@ type Statement = {
   bind(...values: unknown[]): Statement;
   all<T = Record<string, unknown>>(): Promise<{ results: T[] }>;
   first<T = Record<string, unknown>>(): Promise<T | null>;
-  run(): Promise<unknown>;
+  run(): Promise<{ meta?: { changes?: number; last_row_id?: number } }>;
 };
 type D1 = { prepare(sql: string): Statement; batch(statements: Statement[]): Promise<unknown> };
 type AI = { run(model: string, options: unknown): Promise<{ response?: string }> };

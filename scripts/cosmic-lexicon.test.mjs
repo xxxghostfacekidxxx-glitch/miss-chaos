@@ -140,7 +140,7 @@ test("Miss Chaos uses calculated transit readings without a member directory",()
  assert.ok(!chat.includes("astro-compare"));
  assert.ok(!chat.includes("member-profile"));
  assert.ok(!chat.includes("knightfall:cosmic-compare-user"));
- assert.doesNotMatch(read("public/cosmic-lexicon.js"),/fetch\\s*\\(|new WebSocket/);
+ assert.doesNotMatch(read("public/cosmic-lexicon.js"),/fetch\s*\(|new WebSocket/);
 });
 test("pages load lexicon before atlas and renderer",()=>{
  for(const path of ["index.html","public/miss-chaos.html"]){

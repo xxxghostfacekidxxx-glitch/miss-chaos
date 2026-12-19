@@ -22,7 +22,7 @@ function requireRange(bytes,offset,length,label){
  if(!Number.isSafeInteger(offset)||!Number.isSafeInteger(length)||offset<0||length<0||offset+length>bytes.length)
   throw Error("Invalid ZIP: "+label+" outside file bounds.");
 }
-export function listKnightfallZipEntries(bytes){
+export function listMissChaosZipEntries(bytes){
  if(!(bytes instanceof Uint8Array))throw Error("Expected ZIP bytes.");
  const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
  let footer=-1;
@@ -78,10 +78,10 @@ async function inflateDeflate(data,format="deflate-raw"){
   return output;
  }catch(e){throw Error("ZIP decompression failed: "+String(e?.message||e));}
 }
-export async function openKnightfallZip(file){
+export async function openMissChaosZip(file){
  const bytes=file instanceof Uint8Array?file:new Uint8Array(await file.arrayBuffer());
  if(bytes.length>18*1024*1024)throw Error("Document exceeds the 18 MB limit.");
- const entries=listKnightfallZipEntries(bytes);
+ const entries=listMissChaosZipEntries(bytes);
  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
  let expandedRead=0;
  return Object.freeze({
@@ -127,7 +127,7 @@ function attrsFrom(source){
 }
 // Original bounded forward-only XML tokenizer. It reads OOXML text and metadata
 // without external libraries; DTD and user-defined entities are rejected.
-export function parseKnightfallXml(raw){
+export function parseMissChaosXml(raw){
  if(!raw)return [];
  if(raw.length>MAX_SECTION)throw Error("Document XML exceeds 4 MB.");
  if(/<!DOCTYPE|<!ENTITY/i.test(raw))throw Error("Unsafe XML document type or custom entity.");
@@ -151,7 +151,7 @@ export function parseKnightfallXml(raw){
  return tokens;
 }
 function xmlText(raw,{paragraph="p",textTag="t",includeRows=false}={}){
- const tokens=parseKnightfallXml(raw),pieces=[];
+ const tokens=parseMissChaosXml(raw),pieces=[];
  let textDepth=0,skip=0,lastCell=false,cellDepth=0,cellParagraphs=0;
  const space=()=>{const prev=pieces.at(-1);if(prev&&prev!=="\n"&&prev!=="\t")pieces.push("\n");};
  for(const token of tokens){
@@ -182,7 +182,7 @@ function xmlText(raw,{paragraph="p",textTag="t",includeRows=false}={}){
 }
 function sharedStrings(raw){
  const entries=[];let inside=false,depth=0,value="",reading=false;
- for(const token of parseKnightfallXml(raw)){
+ for(const token of parseMissChaosXml(raw)){
   if(token.type==="start"&&token.name==="si"){inside=true;depth++;value="";continue;}
   if(token.type==="end"&&token.name==="si"){if(inside){entries.push(value);inside=false;depth=Math.max(0,depth-1);}continue;}
   if(!inside)continue;
@@ -194,7 +194,7 @@ function sharedStrings(raw){
 }
 function excelDateStyles(raw){
  const custom=new Map(),styles=[];let inCellXfs=false;
- for(const token of parseKnightfallXml(raw)){
+ for(const token of parseMissChaosXml(raw)){
   if(token.type==="start"&&token.name==="numFmt"){
    const id=Number(token.attrs.numFmtId);
    if(Number.isInteger(id))custom.set(id,token.attrs.formatCode||"");
@@ -245,7 +245,7 @@ function worksheetRows(raw,strings,styles=[],date1904=false){
   }
   row=null;
  };
- for(const t of parseKnightfallXml(raw)){
+ for(const t of parseMissChaosXml(raw)){
   if(t.type==="start"){
    if(t.name==="row"){finishRow();row=[];}
    else if(t.name==="c"&&row){finishCell();cell={ref:t.attrs.r||"",type:t.attrs.t||"",style:Number(t.attrs.s||0),value:"",inline:"",formula:""};}
@@ -266,14 +266,14 @@ function worksheetRows(raw,strings,styles=[],date1904=false){
 }
 function workbookSheetDefinitions(raw){
  const definitions=[];
- for(const token of parseKnightfallXml(raw))
+ for(const token of parseMissChaosXml(raw))
   if(token.type==="start"&&token.name==="sheet")
    definitions.push({name:token.attrs.name||"",id:token.attrs["r:id"]||""});
  return definitions;
 }
 function worksheetRelationships(raw){
  const relationships=new Map();
- for(const token of parseKnightfallXml(raw)){
+ for(const token of parseMissChaosXml(raw)){
   if(token.type!=="start"||token.name!=="Relationship")continue;
   const {Id,Target,Type,TargetMode}=token.attrs;
   if(!Id||!Target||TargetMode==="External"||!/\/worksheet$/.test(Type||""))continue;
@@ -293,7 +293,7 @@ function worksheetRelationships(raw){
 function presentationSlideOrder(presentation,references,available){
  if(!presentation||!references)return available;
  const relationships=new Map();
- for(const token of parseKnightfallXml(references)){
+ for(const token of parseMissChaosXml(references)){
   if(token.type!=="start"||token.name!=="Relationship")continue;
   const {Id,Target,Type,TargetMode}=token.attrs;
   if(!Id||!Target||TargetMode==="External"||!/\/slide$/.test(Type||""))continue;
@@ -308,7 +308,7 @@ function presentationSlideOrder(presentation,references,available){
   const path=base.join("/");
   if(safe&&/^ppt\/slides\/slide\d+\.xml$/.test(path))relationships.set(Id,path);
  }
- const ids=parseKnightfallXml(presentation)
+ const ids=parseMissChaosXml(presentation)
   .filter(x=>x.type==="start"&&x.name==="sldId")
   .map(x=>x.attrs["r:id"]).filter(Boolean);
  if(!ids.length)return available;
@@ -318,7 +318,7 @@ function presentationSlideOrder(presentation,references,available){
  return ordered;
 }
 export async function readMissChaosOffice(file,extension,{notify=()=>{},cancelled=()=>false}={}){
- const zip=await openKnightfallZip(file);
+ const zip=await openMissChaosZip(file);
  const read=path=>zip.read(path);
  const names=zip.names();
  const check=()=>{if(cancelled())throw Error("Extraction cancelled.");};
@@ -359,7 +359,7 @@ export async function readMissChaosOffice(file,extension,{notify=()=>{},cancelle
  const strings=sharedStrings(await read("xl/sharedStrings.xml"));
  const workbookXml=await read("xl/workbook.xml");
  const definitions=workbookSheetDefinitions(workbookXml);
- const date1904=parseKnightfallXml(workbookXml).some(x=>x.type==="start"&&x.name==="workbookPr"&&["1","true"].includes(x.attrs.date1904));
+ const date1904=parseMissChaosXml(workbookXml).some(x=>x.type==="start"&&x.name==="workbookPr"&&["1","true"].includes(x.attrs.date1904));
  const styles=excelDateStyles(await read("xl/styles.xml"));
  const relationshipsXml=await read("xl/_rels/workbook.xml.rels");
  const rels=worksheetRelationships(relationshipsXml);

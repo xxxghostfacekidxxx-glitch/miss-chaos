@@ -4,6 +4,8 @@ Generated from package-lock.json. Package license expressions are reproduced fro
 
 - @napi-rs/canvas@0.1.100 — MIT — npm-dependencies/@napi-rs/canvas/LICENSE
 - @napi-rs/canvas-linux-x64-gnu@0.1.100 — MIT — no separate license text file in installed package; package metadata recorded
+- @napi-rs/canvas-linux-x64-musl@0.1.100 — MIT — no separate license text file in installed package; package metadata recorded
+- astronomy-engine@2.1.19 — MIT — no separate license text file in installed package; package metadata recorded
 - bmp-js@0.1.0 — MIT — npm-dependencies/bmp-js/LICENSE
 - core-util-is@1.0.3 — MIT — npm-dependencies/core-util-is/LICENSE
 - hono@4.11.1 — MIT — npm-dependencies/hono/LICENSE

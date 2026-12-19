@@ -4,9 +4,9 @@ Generated from package-lock.json. Package license expressions are reproduced fro
 
 - @napi-rs/canvas@0.1.100 — MIT — npm-dependencies/@napi-rs/canvas/LICENSE
 - @napi-rs/canvas-linux-x64-gnu@0.1.100 — MIT — no separate license text file in installed package; package metadata recorded
-- @napi-rs/canvas-linux-x64-musl@0.1.100 — MIT — no separate license text file in installed package; package metadata recorded
 - bmp-js@0.1.0 — MIT — npm-dependencies/bmp-js/LICENSE
 - core-util-is@1.0.3 — MIT — npm-dependencies/core-util-is/LICENSE
+- hono@4.11.1 — MIT — npm-dependencies/hono/LICENSE
 - idb-keyval@6.3.0 — Apache-2.0 — npm-dependencies/idb-keyval/LICENCE
 - immediate@3.0.6 — MIT — npm-dependencies/immediate/LICENSE.txt
 - inherits@2.0.4 — ISC — npm-dependencies/inherits/LICENSE
@@ -19,9 +19,12 @@ Generated from package-lock.json. Package license expressions are reproduced fro
 - pako@1.0.11 — (MIT AND Zlib) — npm-dependencies/pako/LICENSE, npm-dependencies/pako/zlib-LICENSE.txt
 - pdfjs-dist@4.10.38 — Apache-2.0 — npm-dependencies/pdfjs-dist/LICENSE
 - process-nextick-args@2.0.1 — MIT — npm-dependencies/process-nextick-args/license.md
+- react@19.2.1 — MIT — npm-dependencies/react/LICENSE
+- react-dom@19.2.1 — MIT — npm-dependencies/react-dom/LICENSE
 - readable-stream@2.3.8 — MIT — npm-dependencies/readable-stream/LICENSE
 - regenerator-runtime@0.13.11 — MIT — npm-dependencies/regenerator-runtime/LICENSE
 - safe-buffer@5.1.2 — MIT — npm-dependencies/safe-buffer/LICENSE
+- scheduler@0.27.0 — MIT — npm-dependencies/scheduler/LICENSE
 - setimmediate@1.0.5 — MIT — npm-dependencies/setimmediate/LICENSE.txt
 - string_decoder@1.1.1 — MIT — npm-dependencies/string_decoder/LICENSE
 - tesseract.js@6.0.1 — Apache-2.0 — npm-dependencies/tesseract.js/LICENSE.md

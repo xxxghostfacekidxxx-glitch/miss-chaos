@@ -1,0 +1,40 @@
+# Miss Chaos owner-only security model
+
+This document is the current access-control authority for the standalone Miss Chaos platform. It supersedes historical Knightfall role and Osiris/Isis workspace designs.
+
+## Principals
+- Exactly one human owner: Ronnie.
+- Miss Chaos is the application agent, not a second human administrator.
+- No public visitors, member accounts, staff accounts, partner accounts, Isis/Samantha account, or shared workspaces.
+
+## Authentication and authorization
+- Require owner authentication for every application page, API route, file, memory operation, and tool.
+- Deny by default. An unauthenticated request receives no application data.
+- Enforce authorization server-side on every request; hiding controls in the UI is not security.
+- Use a strong owner identity provider with MFA/passkeys where supported. Store only identity subject identifiers and minimum session metadata.
+- Use secure, HttpOnly, SameSite cookies, short-lived sessions, CSRF protection for state-changing browser requests, and session revocation.
+- Do not hardcode owner email, passwords, tokens, or provider credentials in source.
+- Do not treat a URL, query parameter, client-supplied role, or local-storage flag as proof of identity.
+
+## Agent and tool permissions
+- Miss Chaos may read only resources explicitly granted to her.
+- Tools are registered through a capability allowlist with per-tool scopes, input validation, rate limits, audit records, and clear side-effect labels.
+- Read-only tools are preferred. Writes, external messages, purchases, destructive actions, credential changes, and deployments require owner confirmation.
+- Generated code runs in an isolated environment with bounded CPU, memory, filesystem, and network access.
+- Miss Chaos cannot grant herself capabilities, change the owner identity, read secret values, disable audit logging, or deploy arbitrary code.
+- Every action records the owner session, tool, requested operation, timestamp, outcome, and relevant resource identifier. Never log secret values or full private content unnecessarily.
+
+## Data boundaries
+- Separate owner memory, project files, uploaded documents, research corpus, and model checkpoints by explicit data class.
+- Private archives and personal conversations are not training data by default.
+- Research imports retain source URL, license, retrieval date, and review status.
+- Backups are encrypted and restore-tested. Migration is copy-verify-cutover, never delete-first.
+- Keep production credentials in Cloudflare secrets or an approved secret manager, never Git.
+
+## Release requirements
+1. Owner-only authentication tests pass for pages and APIs.
+2. Negative tests confirm anonymous and non-owner requests are denied.
+3. Tool permission and audit tests pass.
+4. No secret or private data is present in Git history or build artifacts.
+5. Build, unit, integration, and security checks pass.
+6. Owner approves the production deployment and rollback plan.

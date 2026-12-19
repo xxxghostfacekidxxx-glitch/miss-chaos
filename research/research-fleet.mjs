@@ -1411,7 +1411,7 @@ async function readLimited(response){if(!response.ok)throw Object.assign(Error("
 const runtimeFetch=(...args)=>globalThis.fetch(...args);
 const SAFE_TRANSPORT_CODES=new Set(["ECONNRESET","ECONNREFUSED","ENOTFOUND","EAI_AGAIN","ETIMEDOUT","UND_ERR_CONNECT_TIMEOUT","UND_ERR_SOCKET","CERT_HAS_EXPIRED","UNABLE_TO_VERIFY_LEAF_SIGNATURE"]);
 
-export const RESEARCH_CORPS_COUNT = RESEARCH_FLEET.length;
+export const RESEARCH_FLEET_COUNT = RESEARCH_FLEET.length;
 export function listResearchCorps() {
   return RESEARCH_FLEET.map((entry) => ({ ...entry, topics: [...entry.topics], sources: [...entry.sources] }));
 }

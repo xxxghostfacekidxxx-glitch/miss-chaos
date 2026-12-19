@@ -94,3 +94,12 @@ The new GitHub Actions migration-check workflow was created and its first run wa
 ## Public shutdown verification
 
 Cloudflare API read-back confirms there are no remaining Pages projects in the account, the two maintenance routes are still active for ash-fall.com and *.ash-fall.com, and the apex/www/API DNS records remain proxied so requests reach the maintenance Worker. The DNS zone and mail records were left intact. External HTTP verification could not be completed from this execution environment, so the verification is configuration/read-back based rather than a successful live browser request.
+
+## Owner-only application shell
+
+- Added a Cloudflare Access JWT verifier that checks the signature, issuer, audience, expiry, and exact owner subject.
+- Added a fail-closed authorization gate. Missing Access configuration or an invalid assertion returns 401.
+- Updated the Worker entry point to run owner authorization before every route and asset.
+- Updated Wrangler static-assets configuration to run the Worker first for every request, preventing direct asset responses from bypassing the owner gate.
+- Added owner Access setup and production verification instructions.
+- These controls are code-level safeguards only until the Worker is deployed with the correct Access application and environment variables. No production Miss Chaos deployment has been made.

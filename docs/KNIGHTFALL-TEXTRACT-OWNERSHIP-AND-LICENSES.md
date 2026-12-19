@@ -1,14 +1,14 @@
-# Knightfall Scribe: ownership, provenance, and licenses
+# Miss Chaos Scribe: ownership, provenance, and licenses
 
 ## Product identity
 
-**Knightfall Scribe** is Knightfall's document-reading workbench, integration, and user experience. The legacy internal module and route identifiers retain `textract` for compatibility; that is not the public product name. The public product name is Knightfall Scribe, distinct from the existing Amazon Textract document-analysis service; Knightfall Scribe does not use that AWS service and is not affiliated with Amazon. It is designed and maintained as part of the Knightfall project. Miss Chaos is its assistant persona.
+**Miss Chaos Scribe** is Miss Chaos's document-reading workbench, integration, and user experience. The legacy internal module and route identifiers retain `textract` for compatibility; that is not the public product name. The public product name is Miss Chaos Scribe, distinct from the existing Amazon Textract document-analysis service; Miss Chaos Scribe does not use that AWS service and is not affiliated with Amazon. It is designed and maintained as part of the Miss Chaos project. Miss Chaos is its assistant persona.
 
-The Knightfall-authored portions include the workbench UI, file intake and safety limits, document dispatch, local processing orchestration, PDF/Office extraction workflow, output review and handoff, tests, build automation, and Knightfall-specific documentation. Those portions are distinct from the upstream engines listed below. Copyright in original Knightfall contributions remains with their respective authors; this notice does not invent a new owner or silently place the whole Knightfall repository under a license.
+The Miss Chaos-authored portions include the workbench UI, file intake and safety limits, document dispatch, local processing orchestration, PDF/Office extraction workflow, output review and handoff, tests, build automation, and Miss Chaos-specific documentation. Those portions are distinct from the upstream engines listed below. Copyright in original Miss Chaos contributions remains with their respective authors; this notice does not invent a new owner or silently place the whole Miss Chaos repository under a license.
 
 ## Third-party engines and bundled data
 
-Knightfall Scribe redistributes these separately licensed components. Their names are used only to identify the software actually included; Knightfall is not affiliated with or endorsed by their maintainers.
+Miss Chaos Scribe redistributes these separately licensed components. Their names are used only to identify the software actually included; Miss Chaos is not affiliated with or endorsed by their maintainers.
 
 | Component | Pinned version | License | Upstream |
 |---|---:|---|---|
@@ -23,17 +23,17 @@ The JavaScript packages, the `tessdata_fast` model, and the Tesseract.js Core so
 
 ## Compiled WebAssembly notices
 
-The Tesseract.js Core v6.0.0 source declares these build dependencies in `.gitmodules` and says they are included in the core build: Tesseract fork (Apache-2.0), Leptonica (BSD-2-Clause), IJG libjpeg (Independent JPEG Group license), giflib (MIT), libpng (PNG Reference Library License), libtiff (Sam Leffler / Silicon Graphics permissive license), libwebp (BSD-3-Clause), zlib (zlib license), and OpenLibm (mixed MIT / ISC / BSD-derived notices). The vendor workflow checks out the exact v6.0.0 source tree and its pinned submodule gitlinks recursively, then copies the legal/notice files found in each component into `public/vendor/textract/licenses/tesseract-core/`. The generated `INDEX.txt` records the legal files included; `PROVENANCE.txt` records the exact Core commit and every recursive submodule SHA. The upstream core README documents modifications to its Tesseract fork; Knightfall redistributes the published core package unchanged and does not claim those upstream modifications.
+The Tesseract.js Core v6.0.0 source declares these build dependencies in `.gitmodules` and says they are included in the core build: Tesseract fork (Apache-2.0), Leptonica (BSD-2-Clause), IJG libjpeg (Independent JPEG Group license), giflib (MIT), libpng (PNG Reference Library License), libtiff (Sam Leffler / Silicon Graphics permissive license), libwebp (BSD-3-Clause), zlib (zlib license), and OpenLibm (mixed MIT / ISC / BSD-derived notices). The vendor workflow checks out the exact v6.0.0 source tree and its pinned submodule gitlinks recursively, then copies the legal/notice files found in each component into `public/vendor/textract/licenses/tesseract-core/`. The generated `INDEX.txt` records the legal files included; `PROVENANCE.txt` records the exact Core commit and every recursive submodule SHA. The upstream core README documents modifications to its Tesseract fork; Miss Chaos redistributes the published core package unchanged and does not claim those upstream modifications.
 
 ## PDF.js fonts and CMaps
 
 The PDF.js distribution's `standard_fonts/` directory contains separate `LICENSE_LIBERATION` (SIL Open Font License 1.1) and `LICENSE_FOXIT` (BSD-style) notices. Its `cmaps/` directory contains Adobe's separate CMap license. The vendor build copies these directories intact, including their license files. The Emscripten 3.1.38 dual-license text is also copied because the Tesseract.js Core v6.0.0 build scripts identify that Emscripten release.
 
-## What Knightfall may claim
+## What Miss Chaos may claim
 
-Knightfall may identify Scribe as its own product/workbench and may own and license its original integration, interface, orchestration, tests, documentation, and original features, subject to any applicable contributor agreements and repository terms.
+Miss Chaos may identify Scribe as its own product/workbench and may own and license its original integration, interface, orchestration, tests, documentation, and original features, subject to any applicable contributor agreements and repository terms.
 
-Knightfall must not claim authorship or exclusive ownership of Tesseract, Tesseract.js, tesseract.js-core, PDF.js, JSZip, their bundled dependencies, or the English OCR model. Their project names, copyright notices, license texts, and applicable attribution must remain intact. Apache-2.0 redistribution also requires preserving notices and marking modified upstream files when modifications are made. The current vendor build copies upstream distribution assets without patching their contents.
+Miss Chaos must not claim authorship or exclusive ownership of Tesseract, Tesseract.js, tesseract.js-core, PDF.js, JSZip, their bundled dependencies, or the English OCR model. Their project names, copyright notices, license texts, and applicable attribution must remain intact. Apache-2.0 redistribution also requires preserving notices and marking modified upstream files when modifications are made. The current vendor build copies upstream distribution assets without patching their contents.
 
 ## User-facing disclosure
 
@@ -41,4 +41,4 @@ The Scribe workbench should link to the generated third-party notice and make cl
 
 ## License scope
 
-This document is a provenance summary, not legal advice and not a substitute for the complete license texts shipped with the vendor assets. No blanket open-source or proprietary license for the entire Knightfall repository is declared here. Do not add a repository-wide license without an explicit project decision.
+This document is a provenance summary, not legal advice and not a substitute for the complete license texts shipped with the vendor assets. No blanket open-source or proprietary license for the entire Miss Chaos repository is declared here. Do not add a repository-wide license without an explicit project decision.

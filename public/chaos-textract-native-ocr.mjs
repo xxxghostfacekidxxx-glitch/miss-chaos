@@ -227,7 +227,7 @@ export function decodeGlyphMask(mask,width,height,templates,{notify=()=>{},cance
   confidences.reduce((a,b)=>a+b,0)/confidences.length:0,lines:lines.length};
 }
 /** Clockwise grayscale rotation, bounded to the same pixel budget as OCR. */
-export function rotateKnightfallGrey(grey,width,height,angle){
+export function rotateMissChaosGrey(grey,width,height,angle){
  if(!(grey instanceof Uint8Array)||!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||width<1||height<1||width*height!==grey.length||
    grey.length>MAX_IMAGE_PIXELS||![0,90,180,270].includes(angle))
   throw Error("Invalid local OCR rotation.");
@@ -304,7 +304,7 @@ export async function readMissChaosImageOcr(file,{notify=()=>{},cancelled=()=>fa
    throw Error("Unsupported OCR photo orientation.");
   const templates=fontTemplates();
   let chosen=rotation==="auto"?0:rotation;
-  let rotated=rotateKnightfallGrey(greys,w,h,chosen);
+  let rotated=rotateMissChaosGrey(greys,w,h,chosen);
   let scan=scanKnightfallGrey(rotated.grey,rotated.width,rotated.height,templates,{notify,cancelled});
   if(rotation==="auto"){
    const letters=(scan.result.text.match(/[A-Za-z0-9]/g)||[]).length;
@@ -313,7 +313,7 @@ export async function readMissChaosImageOcr(file,{notify=()=>{},cancelled=()=>fa
     notify("Checking photo orientation locally…");
     for(const angle of fragmented?[270,90,180]:[180,90,270]){
      if(cancelled())throw Error("OCR cancelled.");
-     rotated=rotateKnightfallGrey(greys,w,h,angle);
+     rotated=rotateMissChaosGrey(greys,w,h,angle);
      const trial=scanKnightfallGrey(rotated.grey,rotated.width,rotated.height,templates,{notify,cancelled});
      const count=(trial.result.text.match(/[A-Za-z0-9]/g)||[]).length;
      if(count>=4&&trial.score>scan.score+.12){scan=trial;chosen=angle;}

@@ -4,10 +4,11 @@ import { readFileSync } from "node:fs";
 
 const worker = readFileSync(new URL("../src/worker/index.ts", import.meta.url), "utf8");
 
-test("astrology calculation is owner-gated and has no member profile lookup", () => {
-  assert.match(worker, /app\.post\("\/api\/chaos\/astrology\/chart"/);
-  assert.match(worker, /calculateAstrology\(/);
-  assert.match(worker, /calculateTransits\(/);
-  assert.match(worker, /app\.get\("\/api\/profile\/birth-chart"/);
-  assert.doesNotMatch(worker, /\/api\/users\//);
+test("natal chart and transit endpoints are protected by the global owner gate", () => {
+  assert.ok(worker.includes('app.use("*"'));
+  assert.ok(worker.includes('app.post("/api/chaos/astrology/chart"'));
+  assert.ok(worker.includes("calculateAstrology("));
+  assert.ok(worker.includes("calculateTransits("));
+  assert.ok(worker.includes('app.get("/api/profile/birth-chart"'));
+  assert.ok(!worker.includes("/api/users/"));
 });

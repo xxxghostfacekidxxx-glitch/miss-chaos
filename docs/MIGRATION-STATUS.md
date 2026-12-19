@@ -125,7 +125,7 @@ An R2 bucket named miss-chaos-private was created in the US jurisdiction. No leg
 - The legacy API hostname was removed from the chat client; it now uses the current origin.
 - Owner mode is the default interface mode.
 - The new Worker now includes owner-gated endpoints for identity, companion scope, conversation listing/creation/rename/restore/soft-delete, message history, memory CRUD, and chat replies.
-- Chat requests use the independent inference adapter, load only the new owner's memory rows, and enforce a rolling daily request cap (default 100).
+- Chat requests use the independent inference adapter, load only the new owner's memory rows, and enforce a rolling daily request cap (default 20).
 - Image analysis and streaming are intentionally not enabled in this first API wave; streaming falls back to a bounded non-stream response. The UI reports image analysis as unavailable rather than pretending it worked.
 - Wrangler now declares the private D1, private R2, and Workers AI bindings, disables workers.dev publication, and routes every static asset through the owner gate.
 - The Worker has not been deployed. Access team domain, audience, and owner subject must be configured as Worker variables before deployment; without them the app denies all requests.

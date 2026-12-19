@@ -167,3 +167,11 @@ GitHub Actions migration-check run 50446570086 completed successfully:
 ## Textract vendor build
 
 The dedicated GitHub Actions vendor workflow completed successfully and committed the complete same-origin OCR/PDF runtime to main. It fetched the pinned English tessdata_fast model, recursively checked out Tesseract.js Core v6.0.0 and its submodules, recorded SHA/provenance, assembled Tesseract.js, PDF.js, JSZip, WASM, CMaps, standard fonts, and license notices, and passed the vendor asset regression test. No external OCR CDN or paid OCR API is used. Physical Android/browser acceptance remains outstanding.
+
+## Owner-only astrology migration
+
+- The pinned Astronomy Engine dependency and existing natal/transit calculation module have been migrated into the standalone Worker.
+- Owner-only natal chart and transit calculations now use the same-origin API.
+- The old profile birth-chart table contained zero owner records, so there was no saved chart to transfer.
+- The old member directory and chart-comparison handoff have been removed from the standalone interface.
+- A chart is stored only after the owner explicitly clicks **Save chart privately**. The saved JSON is stored in the owner_settings table with visibility forced to false; no public profile or member lookup exists.

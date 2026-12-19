@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100b14">
+<meta name="description" content="Knightfall Scribe by Miss Chaos: private, local document reading, image OCR, PDF and Office text extraction.">
+<title>𓂀 Knightfall Scribe | Miss Chaos · Knightfall</title>
+<link rel="stylesheet" href="/theme.css">
+<script src="/nav.js" defer></script>
+<style>
+:root{color-scheme:dark;--ink:#0d0b12;--panel:#17131c;--line:#806a61;--gold:#dfb768;--coral:#f08b81;--copy:#d9cad5}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 70% 0%,#3c242c,#0b0b10 50%);color:#f5ece8;font-family:system-ui,-apple-system,sans-serif;min-height:100vh}
+main{width:min(1060px,94vw);margin:2rem auto 5rem}
+.breadcrumb{display:flex;flex-wrap:wrap;gap:.5rem;color:#cebeac;font-size:.85rem}
+a{color:#e8c482}
+header.textract-hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(1.25rem,4vw,2rem);margin:1.2rem 0 1rem;border:1px solid #aa834b;border-radius:19px;background:linear-gradient(102deg,#111310fc,#151710ef 66%,#19120cd4),url('/assets/knightfall/black-sun-hero-illustration.webp') center/cover no-repeat;box-shadow:0 18px 45px #0007}
+.textract-hero:before{content:"𓂀";position:absolute;right:-1rem;top:-.75rem;color:#dfb76815;font-size:9rem;pointer-events:none;z-index:0}
+.textract-hero>*{position:relative;z-index:1}
+.eyebrow{font-weight:800;letter-spacing:.18em;color:var(--gold);font-size:.72rem}
+h1{font-size:clamp(2.3rem,8vw,4.8rem);margin:.35rem 0;line-height:1}
+h1 span{color:#e6bc78}
+.textract-hero p{max-width:640px;line-height:1.55;color:#eadfd1}
+.textract-hero .notice{margin:.8rem 0 0}
+.textract-hero details{margin-top:.6rem;color:#e6d7bc;font-size:.85rem}
+.textract-hero summary{cursor:pointer;color:#f2d19a;font-weight:750}
+.textract-hero details p{margin:.5rem 0 0;font-size:.85rem}
+@media(max-width:560px){header.textract-hero{background:linear-gradient(105deg,#111310fa,#171512ec),url('/assets/knightfall/black-sun-hero-illustration.webp') center/cover no-repeat}.textract-hero:before{font-size:6rem;opacity:.45}}
+.notice{border-left:3px solid var(--gold);padding:.7rem 1rem;background:#3428237c;border-radius:3px 10px 10px 3px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.panel{border:1px solid #8d706266;background:linear-gradient(160deg,#211722ee,#110e17ee);border-radius:16px;padding:1.1rem;min-width:0}
+.panel h2{font-size:1.2rem;margin:.15rem 0 1rem;color:#f3dfc4}
+.field{display:flex;flex-direction:column;gap:.45rem;margin:.8rem 0}
+#textract-photo-orientation[hidden]{display:none!important}
+#textract-photo-orientation small{font-size:.82rem;color:#c6b8ab;line-height:1.45}
+label{font-weight:700;color:#e9d7c8}
+input[type=file]{max-width:100%;font:inherit;font-size:.92rem;color:#ead6cd}
+select,textarea{width:100%;font:inherit;color:#f5ece8;background:#0f1116;border:1px solid #987d6b;border-radius:10px;padding:.72rem}
+textarea{min-height:335px;resize:vertical;line-height:1.55;white-space:pre-wrap}
+.drop{cursor:pointer;border:2px dashed #987d6b;border-radius:12px;padding:1.5rem 1rem;text-align:center;background:#130f18;outline-offset:3px;transition:background .16s}
+.drop.drag,.drop:focus-visible{background:#30202b;border-color:#ecc378}
+.drop strong{font-size:1.1rem}.drop small{display:block;color:#c4b6bd;margin-top:.45rem}
+.filename{color:#f3cf9a;overflow-wrap:anywhere;font-size:.84rem}
+.controls{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+button{cursor:pointer;background:#261923;color:#ffede3;border:1px solid #9d7c70;border-radius:10px;padding:.72rem 1rem;font:inherit;font-weight:750}
+button.primary{background:linear-gradient(110deg,#dfb768,#f08b81);color:#171016;border:0}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffe5aa;outline-offset:3px}
+.check{display:flex;gap:.5rem;align-items:flex-start;line-height:1.5;font-size:.9rem;font-weight:500}
+.help{font-size:.85rem;color:#c3b9bd;line-height:1.6}
+#textract-status{min-height:2.7rem;margin-top:.9rem;padding:.8rem;background:#15131c;border:1px solid #6c635d;border-radius:10px;color:#d5ddcd}
+#textract-status[data-error=true]{color:#ffaaaa;border-color:#b85f60}
+#textract-stats{font-size:.8rem;color:#d9bd94}
+footer{margin-top:1rem;color:#c0b0b9;font-size:.86rem;line-height:1.6}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.textract-hero{padding:1.3rem}.panel{padding:.9rem}main{margin-top:1rem}textarea{min-height:240px}}
+
+.tools-grid{margin-top:1rem}
+#textract-search-results{max-height:225px;overflow:auto;padding-left:1.6rem;line-height:1.5}
+#textract-search-results li{margin:.5rem 0;overflow-wrap:anywhere}
+#textract-fields{white-space:pre-wrap;overflow-wrap:anywhere;max-height:225px;overflow:auto;background:#100e14;border-radius:10px;border:1px solid #725f59;padding:.9rem;line-height:1.55;font-size:.84rem}
+#textract-compare-output{min-height:220px}
+.tool-stats{color:#e3bf91;font-weight:650}
+.tools-grid .panel p{line-height:1.5}
+</style>
+<script type="module" src="/chaos-textract.mjs"></script>
+</head>
+<body class="textract-page">
+<header class="kf-header"></header>
+<main id="main-content">
+<nav class="breadcrumb" data-mc-keep-clear aria-label="Breadcrumb"><a href="/">Knightfall</a><span>/</span><a href="/devil-tools.html">Creator Foundry</a><span>/</span>Knightfall Scribe</nav>
+<header class="textract-hero">
+<div class="eyebrow">𓂀 MISS CHAOS · THE SCRIBE'S CHAMBER</div>
+<h1>KNIGHTFALL <span>SCRIBE</span></h1>
+<p>Feed the little demon a document. She'll turn its readable words into text you can inspect, copy, save, or explicitly hand to Miss Chaos for analysis.</p>
+<p class="notice"><strong>Private and free:</strong> files are processed in your browser. Text-layer PDFs and Office documents are supported. Photographs and scanned PDF pages use locally hosted Tesseract OCR. PDF pages are rendered with PDF.js. Always verify important numbers.</p>
+<details><summary>Which documents can Scribe read?</summary>
+<p>Selectable-text PDFs, DOCX, XLSX, PPTX and plain text work locally. PDF.js renders scanned pages for local Tesseract OCR. Tesseract.js, PDF.js, JSZip, the OCR worker, WebAssembly engine and English language model are self-hosted by Knightfall. Files stay in your browser; no paid OCR API or external document upload is used.</p>
+</details>
+</header>
+<div class="grid">
+<section class="panel" aria-labelledby="source-title">
+<h2 id="source-title">01 · Offer the document</h2>
+<div id="textract-drop" class="drop" role="button" tabindex="0" aria-label="Choose or drop a document">
+<strong>✣ Choose or drop a document</strong><small>PDF · DOCX · XLSX · PPTX · JPG · PNG · WebP · GIF · TXT · CSV · Markdown and more</small>
+</div>
+<div class="field"><label for="textract-file">Browse Photos or Files</label><input id="textract-file" type="file" accept=".pdf,.docx,.xlsx,.pptx,.txt,.md,.csv,.tsv,.json,.xml,.html,.htm,.log,.css,.js,.mjs,.ts,.svg,image/*"></div>
+<div class="filename" id="textract-filename">No file selected</div>
+<div class="field" id="textract-photo-orientation" hidden>
+<label for="textract-photo-rotation">Photo orientation (JPG, PNG, WebP, GIF)</label>
+<select id="textract-photo-rotation">
+<option value="auto">Keep saved orientation (0°)</option>
+<option value="0">Keep upright (0°)</option>
+<option value="90">Rotate clockwise 90°</option>
+<option value="180">Rotate 180°</option>
+<option value="270">Rotate clockwise 270°</option>
+</select>
+<small>Local only. Choose a rotation if your phone saved text sideways or upside-down. This affects individual images, not PDFs.</small>
+</div>
+<div class="controls"><button type="button" id="textract-self-test">Run reader self-test</button></div>
+<p id="textract-ocr-availability" class="help" role="status">Checking on-device image recognition…</p>
+<p class="help">18 MB maximum. PDF.js renders scanned pages locally for Tesseract OCR, and selectable PDF text is extracted directly. Up to 24 pages are processed per file. OCR quality depends on scan clarity, language data, layout and device performance. Google Photos cloud-only images may need saving to Files.</p>
+<p class="help">𓂀 Tesseract OCR runs locally using Knightfall-hosted WebAssembly and English traineddata. PDF.js handles PDF page rendering. Handwriting and poor-quality scans may still need manual correction. Verify extracted names, numbers, and dates.</p>
+<div class="controls"><button id="textract-extract" class="primary" disabled type="button">𓂀 Extract text</button><button id="textract-stop" type="button" hidden>Stop</button><button id="textract-clear" type="button">Clear</button></div>
+<div id="textract-status" role="status" aria-live="polite">Choose a file to begin.</div>
+</section>
+<section class="panel" aria-labelledby="output-title">
+<h2 id="output-title">02 · Inspect the transcription</h2>
+<label class="field" for="textract-output">Extracted text, editable before sharing</label>
+<textarea id="textract-output" spellcheck="false" placeholder="Readable text appears here. Check names, numbers, handwriting and tables carefully."></textarea>
+<p id="textract-stats" aria-live="polite"></p>
+<div class="controls"><button type="button" id="textract-copy" disabled>Copy text</button><button type="button" id="textract-download" disabled>Download .txt</button></div>
+<div class="field"><label for="textract-task">03 · What should Miss Chaos do?</label>
+<select id="textract-task">
+<option>Summarize this document and explain its key points.</option>
+<option>List important facts, dates, figures, and uncertainties found in the document.</option>
+<option>Clean up the extracted text, correcting obvious OCR errors while flagging guesses.</option>
+<option>Help me understand the code or technical details in this document.</option>
+<option>Turn this document into actionable steps and a checklist.</option>
+</select></div>
+<button class="primary" id="textract-handoff" type="button" disabled>⚡ Stage draft for Miss Chaos</button>
+<p class="help">This stages a short excerpt in the chat composer. You must review it and press Send before Miss Chaos receives anything. Long documents can be downloaded and broken into excerpts.</p>
+</section>
+</div>
+<div class="grid tools-grid" aria-label="Advanced Textract document tools">
+<section class="panel" aria-labelledby="inspect-title">
+<h2 id="inspect-title">04 · Document intelligence</h2>
+<p>Explore readable text and export structured results. All inspection happens on your device.</p>
+<p class="tool-stats" id="textract-intelligence-stats">Extract a document to unlock statistics.</p>
+<div class="field">
+<label for="textract-search">Find a phrase in the extracted text</label>
+<input id="textract-search" type="search" placeholder="Search names, dates, amounts, or keywords" autocomplete="off">
+</div>
+<p class="help" id="textract-search-count" aria-live="polite"></p>
+<ol id="textract-search-results" aria-label="Text search matches"></ol>
+<h3>Detected key-value pairs</h3>
+<pre id="textract-fields" aria-label="Key value extraction preview">No document loaded.</pre>
+<p class="help">Tables and key-value pairs are best-effort, not guaranteed. Scan errors can affect labels, numbers, and columns.</p>
+<div class="controls">
+<button id="textract-export-json" type="button" disabled>Download structured JSON</button>
+<button id="textract-export-csv" type="button" disabled>Download lines CSV</button>
+<button id="textract-export-fields" type="button" disabled>Download fields CSV</button>
+<button id="textract-export-tables" type="button" disabled>Download tables CSV</button>
+</div>
+</section>
+<section class="panel" aria-labelledby="compare-title">
+<h2 id="compare-title">05 · Compare two documents</h2>
+<p>Extract the original above, then choose a second version to find added or removed text. Neither file is uploaded.</p>
+<div class="field"><label for="textract-compare-file">Second document or revision</label>
+<input id="textract-compare-file" type="file" accept=".pdf,.docx,.xlsx,.pptx,.txt,.md,.csv,.tsv,.json,.xml,.html,.htm,.log,.css,.js,.mjs,.ts,.svg,image/*"></div>
+<div class="controls">
+<button id="textract-compare" class="primary" type="button" disabled>Compare with original</button>
+<button id="textract-compare-stop" type="button" hidden>Stop comparison</button>
+<button id="textract-export-diff" type="button" disabled>Download changes</button>
+</div>
+<p id="textract-compare-status" class="help" role="status" aria-live="polite">Choose and extract the first file, then select another.</p>
+<label class="field" for="textract-compare-output">Detected text differences (editable for copying)</label>
+<textarea id="textract-compare-output" spellcheck="false" readonly placeholder="Differences between two extracted documents appear here."></textarea>
+<p class="help">This compares extracted lines, not visual layout. It may show an edited line as one removed line and one added line; rearranged or unreadable content requires manual checking.</p>
+</section>
+</div>
+<footer>⚠ OCR can misread handwriting, low-resolution images, columns, and numbers. Do not rely on it without checking against the original. Knightfall Scribe is Knightfall's document workbench and local-processing integration. OCR and PDF rendering are powered by separately licensed open-source Tesseract.js and PDF.js; Office archive validation uses JSZip. Their original authors retain their respective rights. Document processing runs locally in your browser. No extracted text is stored in Knightfall until you choose to send it in chat. <a href="/vendor/textract/THIRD-PARTY-NOTICES.md">Third-party licenses and notices</a> · <a href="/textract-ownership.html">About Scribe ownership</a>.</footer>
+</main>
+</body></html>

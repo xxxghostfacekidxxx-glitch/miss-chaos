@@ -78,6 +78,8 @@ test("standalone Miss Chaos chart UI is owner-only and has no cross-account prof
     assert.ok(html.includes("cosmic-chart.css"));
     assert.ok(html.includes("cosmic-timezone.js"));
     assert.ok(html.includes('id="astro-time-unknown"'));
+    assert.ok(html.includes('id="astro-save-chart"'));
+    assert.ok(html.includes("Save chart privately"));
   }
   assert.ok(chaosJs.includes("/api/profile/birth-chart"));
   assert.ok(chaosJs.includes("/api/chaos/astrology/chart"));

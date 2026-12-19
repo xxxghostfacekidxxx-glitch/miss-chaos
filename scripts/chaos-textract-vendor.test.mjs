@@ -71,9 +71,9 @@ test("JSZip local browser bundle initializes and opens an OOXML ZIP archive",asy
  await import(pathToFileURL(await required("jszip/jszip.min.js",10000)));
  const JSZip=globalThis.JSZip;
  assert.equal(typeof JSZip?.loadAsync,"function");
- const zip=new JSZip();zip.file("word/document.xml","<w:document>KNIGHTFALL</w:document>");
+ const zip=new JSZip();zip.file("word/document.xml","<w:document>MISS CHAOS</w:document>");
  const bytes=await zip.generateAsync({type:"uint8array"});
  const loaded=await JSZip.loadAsync(bytes,{checkCRC32:true});
- assert.match(await loaded.file("word/document.xml").async("string"),/KNIGHTFALL/);
+ assert.match(await loaded.file("word/document.xml").async("string"),/MISS CHAOS/);
 });
 import {pathToFileURL} from "node:url";

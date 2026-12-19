@@ -11,6 +11,7 @@ Migration is in progress. The original Knightfall repository remains preserved a
 Start with:
 - docs/MIGRATION-STATUS.md
 - docs/OWNER-ONLY-SECURITY-MODEL.md
+- docs/OWNER-ACCESS-SETUP.md
 - docs/MISS-CHAOS-INDEPENDENT-CORE.md
 - docs/MISS-CHAOS-EXPERIENCE-ROADMAP.md
 - docs/MISS-CHAOS-TEXTRACT.md

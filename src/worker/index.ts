@@ -72,7 +72,7 @@ app.post("/api/chaos/astrology/chart", async (context) => {
       return context.json(calculateTransits(body.natal_utc, utc));
     }
     let location: { latitude: number; longitude: number } | null = null;
-    if (body.latitude !== undefined || body.longitude !== undefined) {
+    if (body.latitude != null || body.longitude != null) {
       const latitude = Number(body.latitude);
       const longitude = Number(body.longitude);
       if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
@@ -80,7 +80,7 @@ app.post("/api/chaos/astrology/chart", async (context) => {
       }
       location = { latitude, longitude };
     }
-    const houseSystem = typeof body.house_system === "string" ? body.house_system.slice(0, 24) : "whole_sign";
+    const houseSystem = typeof body.house_system === "string" ? body.house_system.slice(0, 24) : "equal";
     return context.json(calculateAstrology(utc, location, houseSystem));
   } catch {
     return jsonError(context, "The chart could not be calculated from those details.", 422);

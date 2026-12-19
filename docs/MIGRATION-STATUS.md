@@ -129,3 +129,7 @@ An R2 bucket named miss-chaos-private was created in the US jurisdiction. No leg
 - Image analysis and streaming are intentionally not enabled in this first API wave; streaming falls back to a bounded non-stream response. The UI reports image analysis as unavailable rather than pretending it worked.
 - Wrangler now declares the private D1, private R2, and Workers AI bindings, disables workers.dev publication, and routes every static asset through the owner gate.
 - The Worker has not been deployed. Access team domain, audience, and owner subject must be configured as Worker variables before deployment; without them the app denies all requests.
+
+## Journal migration
+
+The legacy owner-only Moon Journal and Shadow Journal tables were checked. Both contained zero owner entries, so there was no journal text to export. The new private D1 schema now includes both journal tables, and the Worker exposes same-origin owner-gated list/read/save/delete routes with per-entry version checks. Moonology and Shadow Work were updated to use the new same-origin API; they no longer call api.ash-fall.com or require the old Knightfall login.

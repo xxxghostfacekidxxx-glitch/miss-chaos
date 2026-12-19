@@ -59,6 +59,8 @@ jobs:
           echo "EMSCRIPTEN_LICENSE=/tmp/emscripten/LICENSE" >> "$GITHUB_ENV"
       - name: Build self-hosted browser assets
         run: npm run build:textract-vendor
+      - name: Verify complete self-hosted runtime and legal notices
+        run: node --test scripts/chaos-textract-vendor.test.mjs
       - name: Commit generated runtime assets to main
         run: |
           git config user.name "github-actions[bot]"

@@ -41,19 +41,19 @@ test("Textract is linked to the standalone Miss Chaos chat and document workflow
  assert.match(page,/id="textract-handoff"/);
  assert.match(page,/id="textract-self-test"/);
  assert.match(page,/id="textract-ocr-availability"/);
- assert.match(controller,/Knightfall Scribe self-test passed/);
- assert.match(core,/readKnightfallUpstreamImage/);
+ assert.match(controller,/Miss Chaos Scribe self-test passed/);
+ assert.match(core,/readMissChaosUpstreamImage/);
  assert.match(controller,/sessionStorage\.setItem\("knightfall:textract-draft"/);
  assert.match(chatLogic,/sessionStorage\.removeItem\("knightfall:textract-draft"/);
  assert.match(controller,/location\.assign\(returnToChat\(\)\)/);
  assert.doesNotMatch(core,/AWS_ACCESS|@aws-sdk|api\.ash-fall\.com|\bfetch\s*\(/);
  assert.doesNotMatch(controller,/\bfetch\s*\(|XMLHttpRequest|FormData/);
 });
-test("Textract uses Knightfall-native readers and honest capabilities",()=>{
+test("Textract uses Miss Chaos-native readers and honest capabilities",()=>{
  const core=read("public/chaos-textract-core.mjs");
  assert.match(core,/TEXTRACT_ENGINE="tesseract-6-pdfjs-4-jszip-3-local"/);
- assert.match(core,/readKnightfallUpstreamPdf/);
- assert.match(core,/readKnightfallUpstreamOffice/);
+ assert.match(core,/readMissChaosUpstreamPdf/);
+ assert.match(core,/readMissChaosUpstreamOffice/);
  const upstream=read("public/chaos-textract-upstream.mjs");
  assert.match(upstream,/\/vendor\/textract/);
  assert.match(upstream,/tesseract\.esm\.min\.js/);

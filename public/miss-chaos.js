@@ -561,7 +561,7 @@
         if(transfer){
           sessionStorage.removeItem("knightfall:cosmic-reading");
           const payload=JSON.parse(transfer),chart=payload?.chart;
-          if(chart?.bodies)prepareCosmicReading(chart,payload?.from==="member-profile"?"Published member chart loaded. Review the draft before sending.":"Your profile chart loaded. Review the draft before sending.",payload?.from==="member-profile"?"member":"me");
+          if(chart?.bodies)prepareCosmicReading(chart,"Your saved chart loaded. Review the draft before sending.","owner");
         }
       }catch(error){console.warn("Cosmic chart transfer unavailable",error);}
 
@@ -590,7 +590,7 @@
   moodSelect.value = [...moodSelect.options].some(option => option.value === savedMood) ? savedMood : "default";
   updateAstrologyTools();
   moodSelect.addEventListener("change", () => { localStorage.setItem("missChaosMood", moodSelect.value); updateAstrologyTools(); });
-  let latestNatalUtc = null,latestSavedChart=null,latestTransitChart=null,latestChartSubject="me",astroCityVersion=0;
+  let latestNatalUtc = null,latestSavedChart=null,latestTransitChart=null,latestChartSubject="owner",astroCityVersion=0;
   const astroUnknown=$("#astro-time-unknown"),astroDateOnly=$("#astro-date-only");
   const syncUnknownAstroTime=()=>{
     $("#astro-date-only-label").hidden=!astroUnknown.checked;
@@ -602,7 +602,7 @@
   syncUnknownAstroTime();
   window.KnightfallBirthTime?.populate("astro-timezone");
   const astroPreview=$("#astro-preview");
-  function prepareCosmicReading(chart,message,subject="me"){
+  function prepareCosmicReading(chart,message,subject="owner"){
     if(!chart?.bodies||!window.KnightfallCosmic)throw Error("Chart visualization is unavailable. Refresh the page.");
     latestSavedChart=chart;latestTransitChart=null;latestChartSubject=subject;
     $("#astro-overlay").hidden=true;$("#astro-transit-only").hidden=true;$("#astro-natal-back").hidden=true;

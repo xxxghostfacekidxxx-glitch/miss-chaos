@@ -31,7 +31,7 @@ export function mountDateJournal({
   let journalReady = false;
 
   async function journalRequest(path = '', options = {}) {
-    const response = await fetch('https://api.ash-fall.com/api/' + prefix + '-journal' + path, {
+    const response = await fetch(location.origin + '/api/' + prefix + '-journal' + path, {
       credentials: 'include', cache: 'no-store', ...options
     });
     const data = await response.json().catch(() => ({}));
@@ -43,7 +43,7 @@ export function mountDateJournal({
 
   function journalFailure(error) {
     journalStatus.textContent = error.message;
-    if (error.status === 401) byId('sign-in').hidden = false;
+    if (error.status === 401) journalStatus.textContent = 'Owner session expired. Refresh and authenticate again.';
   }
 
   function setEditingEnabled(enabled) {
@@ -169,8 +169,7 @@ export function mountDateJournal({
   older.addEventListener('click', () => loadHistory(true).catch(() => {}));
   retry.addEventListener('click', () => journalReady ? openDay(editingDay) : startJournal());
 
-  if (['ash-fall.com', 'www.ash-fall.com'].includes(location.hostname)) startJournal();
-  else journalStatus.textContent = `Open Ash-Fall to use your ${name}.`;
+  startJournal();
 
   return {
     openDay,

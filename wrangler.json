@@ -23,7 +23,8 @@
     {
       "binding": "CHAOS_DB",
       "database_name": "miss-chaos-private",
-      "database_id": "e0a030d3-f22b-47ca-b884-ea58631de641"
+      "database_id": "e0a030d3-f22b-47ca-b884-ea58631de641",
+      "migrations_dir": "migrations"
     }
   ],
   "r2_buckets": [

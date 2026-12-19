@@ -6,9 +6,7 @@
   <meta name="theme-color" content="#0e0b16">
   <meta name="description" content="Miss Chaos's private code editor, Prettier formatter, JavaScript, TypeScript, JSX, TSX and JSON inspector, and SVG flowchart builder.">
   <title>Chaos Code Studio | Miss Chaos</title>
-  <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/chaos-code-studio.css?v=20261119-candidate1">
-  <script src="/nav.js" defer></script>
   <script type="module" src="/chaos-code-studio.js?v=20261128-intake1"></script>
 </head>
 <body class="chaos-code-page">
@@ -121,12 +119,12 @@
             </div>
             <p id="studio-candidate-status" class="studio-status" role="status" aria-live="polite">Waiting for a source-verified full-file proposal. No external testing starts automatically.</p>
           </section>
-          <p id="studio-proposal-status" class="studio-status" role="status" aria-live="polite">Nothing staged. Source inspection is limited to verified staff; sharing a summary requires your own accepted Between the Flames access.</p>
+          <p id="studio-proposal-status" class="studio-status" role="status" aria-live="polite">Nothing staged. Source inspection is limited to the authenticated owner. External repository intake remains disabled until the private GitHub integration is verified.</p>
           <pre id="studio-proposal-output" class="studio-results" tabindex="0">No proposal staged yet.</pre>
         </div>
       </section>
       <section class="studio-repository" id="studio-intake" hidden aria-labelledby="studio-intake-title">
-        <h3 id="studio-intake-title">External Repository Intake · Osiris</h3>
+        <h3 id="studio-intake-title">External Repository Intake · Owner</h3>
         <p class="studio-note">Inspect a public GitHub project, pin its revision, review its license and select source to adapt. Nothing is installed or executed. Export the exact intake record for integration review.</p>
         <label for="studio-intake-repo">Public repository (owner/name or GitHub URL)</label><input id="studio-intake-repo" maxlength="220" placeholder="owner/repository" autocomplete="off" spellcheck="false">
         <div class="studio-actions"><button type="button" id="studio-intake-scan">Inspect repository</button></div>

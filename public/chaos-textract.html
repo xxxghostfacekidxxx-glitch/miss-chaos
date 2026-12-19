@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#100b14">
-<meta name="description" content="Knightfall Scribe by Miss Chaos: private, local document reading, image OCR, PDF and Office text extraction.">
-<title>𓂀 Knightfall Scribe | Miss Chaos · Knightfall</title>
+<meta name="description" content="Miss Chaos Scribe: private, local document reading, image OCR, PDF and Office text extraction.">
+<title>𓂀 Miss Chaos Scribe | Document Reader & OCR</title>
 <link rel="stylesheet" href="/theme.css">
 <script src="/nav.js" defer></script>
 <style>
@@ -68,14 +68,14 @@ footer{margin-top:1rem;color:#c0b0b9;font-size:.86rem;line-height:1.6}
 <body class="textract-page">
 <header class="kf-header"></header>
 <main id="main-content">
-<nav class="breadcrumb" data-mc-keep-clear aria-label="Breadcrumb"><a href="/">Knightfall</a><span>/</span><a href="/devil-tools.html">Creator Foundry</a><span>/</span>Knightfall Scribe</nav>
+<nav class="breadcrumb" data-mc-keep-clear aria-label="Breadcrumb"><a href="/">Miss Chaos</a><span>/</span><a href="/chaos-code-studio.html">Code Studio</a><span>/</span>Miss Chaos Scribe</nav>
 <header class="textract-hero">
 <div class="eyebrow">𓂀 MISS CHAOS · THE SCRIBE'S CHAMBER</div>
 <h1>KNIGHTFALL <span>SCRIBE</span></h1>
 <p>Feed the little demon a document. She'll turn its readable words into text you can inspect, copy, save, or explicitly hand to Miss Chaos for analysis.</p>
 <p class="notice"><strong>Private and free:</strong> files are processed in your browser. Text-layer PDFs and Office documents are supported. Photographs and scanned PDF pages use locally hosted Tesseract OCR. PDF pages are rendered with PDF.js. Always verify important numbers.</p>
 <details><summary>Which documents can Scribe read?</summary>
-<p>Selectable-text PDFs, DOCX, XLSX, PPTX and plain text work locally. PDF.js renders scanned pages for local Tesseract OCR. Tesseract.js, PDF.js, JSZip, the OCR worker, WebAssembly engine and English language model are self-hosted by Knightfall. Files stay in your browser; no paid OCR API or external document upload is used.</p>
+<p>Selectable-text PDFs, DOCX, XLSX, PPTX and plain text work locally. PDF.js renders scanned pages for local Tesseract OCR. Tesseract.js, PDF.js, JSZip, the OCR worker, WebAssembly engine and English language model are self-hosted with the Miss Chaos application. Files stay in your browser; no paid OCR API or external document upload is used.</p>
 </details>
 </header>
 <div class="grid">
@@ -100,7 +100,7 @@ footer{margin-top:1rem;color:#c0b0b9;font-size:.86rem;line-height:1.6}
 <div class="controls"><button type="button" id="textract-self-test">Run reader self-test</button></div>
 <p id="textract-ocr-availability" class="help" role="status">Checking on-device image recognition…</p>
 <p class="help">18 MB maximum. PDF.js renders scanned pages locally for Tesseract OCR, and selectable PDF text is extracted directly. Up to 24 pages are processed per file. OCR quality depends on scan clarity, language data, layout and device performance. Google Photos cloud-only images may need saving to Files.</p>
-<p class="help">𓂀 Tesseract OCR runs locally using Knightfall-hosted WebAssembly and English traineddata. PDF.js handles PDF page rendering. Handwriting and poor-quality scans may still need manual correction. Verify extracted names, numbers, and dates.</p>
+<p class="help">𓂀 Tesseract OCR runs locally using locally hosted WebAssembly and English traineddata. PDF.js handles PDF page rendering. Handwriting and poor-quality scans may still need manual correction. Verify extracted names, numbers, and dates.</p>
 <div class="controls"><button id="textract-extract" class="primary" disabled type="button">𓂀 Extract text</button><button id="textract-stop" type="button" hidden>Stop</button><button id="textract-clear" type="button">Clear</button></div>
 <div id="textract-status" role="status" aria-live="polite">Choose a file to begin.</div>
 </section>
@@ -159,6 +159,6 @@ footer{margin-top:1rem;color:#c0b0b9;font-size:.86rem;line-height:1.6}
 <p class="help">This compares extracted lines, not visual layout. It may show an edited line as one removed line and one added line; rearranged or unreadable content requires manual checking.</p>
 </section>
 </div>
-<footer>⚠ OCR can misread handwriting, low-resolution images, columns, and numbers. Do not rely on it without checking against the original. Knightfall Scribe is Knightfall's document workbench and local-processing integration. OCR and PDF rendering are powered by separately licensed open-source Tesseract.js and PDF.js; Office archive validation uses JSZip. Their original authors retain their respective rights. Document processing runs locally in your browser. No extracted text is stored in Knightfall until you choose to send it in chat. <a href="/vendor/textract/THIRD-PARTY-NOTICES.md">Third-party licenses and notices</a> · <a href="/textract-ownership.html">About Scribe ownership</a>.</footer>
+<footer>⚠ OCR can misread handwriting, low-resolution images, columns, and numbers. Do not rely on it without checking against the original. Miss Chaos Scribe is the document workbench and local-processing integration. OCR and PDF rendering are powered by separately licensed open-source Tesseract.js and PDF.js; Office archive validation uses JSZip. Their original authors retain their respective rights. Document processing runs locally in your browser. No extracted text is stored until you explicitly choose to send it in chat. <a href="/vendor/textract/THIRD-PARTY-NOTICES.md">Third-party licenses and notices</a> · <a href="/textract-ownership.html">About Scribe ownership</a>.</footer>
 </main>
 </body></html>

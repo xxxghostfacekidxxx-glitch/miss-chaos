@@ -60,7 +60,7 @@ extractButton.addEventListener("click",async()=>{
    (data.rotation?" · rotated "+data.rotation+"° clockwise":"")+
    (data.truncated?" · capped at "+TEXTRACT_LIMITS.chars.toLocaleString()+" characters":"");
   copyButton.disabled=false;downloadButton.disabled=false;handoffButton.disabled=false;
-  report(data.warning||"Extracted by Knightfall original code on your device. Review accuracy before sharing.");
+  report(data.warning||"Extracted by Miss Chaos original code on your device. Review accuracy before sharing.");
  }catch(error){if(run===active){
    output.value="";renderInsights();
    copyButton.disabled=true;downloadButton.disabled=true;handoffButton.disabled=true;
@@ -209,11 +209,11 @@ renderInsights();
 /* Local diagnostic: a tiny, public synthetic PDF helps distinguish engine
    problems from unreadable scans or unsupported source formats. */
 const capability=$("textract-ocr-availability");
-capability.textContent="Tesseract.js, PDF.js and the English OCR model are served from Knightfall. Recognition runs locally in this browser; no external OCR service is used.";
+capability.textContent="Tesseract.js, PDF.js and the English OCR model are served from Miss Chaos. Recognition runs locally in this browser; no external OCR service is used.";
 $("textract-self-test").addEventListener("click",()=>{
  if(busy)return;
  if(output.value.trim()&&!confirm("Replace the current text preview with a small PDF extraction self-test?"))return;
- const stream="BT /F1 12 Tf 72 720 Td (Knightfall Scribe self-test passed) Tj ET";
+ const stream="BT /F1 12 Tf 72 720 Td (Miss Chaos Scribe self-test passed) Tj ET";
  const objects=[
   "<< /Type /Catalog /Pages 2 0 R >>",
   "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -228,6 +228,6 @@ $("textract-self-test").addEventListener("click",()=>{
  for(const offset of offsets.slice(1))pdf+=String(offset).padStart(10,"0")+" 00000 n \n";
  pdf+="trailer\n<< /Size "+(objects.length+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
  input.value="";
- choose(new File([pdf],"Knightfall-self-test.pdf",{type:"application/pdf"}));
+ choose(new File([pdf],"Miss Chaos-self-test.pdf",{type:"application/pdf"}));
  extractButton.click();
 });

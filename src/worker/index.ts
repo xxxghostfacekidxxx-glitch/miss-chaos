@@ -61,6 +61,28 @@ app.get("/api/profile/birth-chart", async (context) => {
   }
 });
 
+app.put("/api/profile/birth-chart", async (context) => {
+  const body = await context.req.json().catch(() => null);
+  const chart = body && typeof body === "object" ? body.chart : null;
+  if (!chart || typeof chart !== "object" || !chart.bodies || typeof chart.bodies !== "object" || typeof chart.utc !== "string" || !Number.isFinite(Date.parse(chart.utc))) {
+    return jsonError(context, "Provide a calculated natal chart before saving.", 400);
+  }
+  let serialized: string;
+  try { serialized = JSON.stringify(chart); } catch { return jsonError(context, "Chart data could not be serialized.", 400); }
+  if (serialized.length > 50000) return jsonError(context, "Chart data exceeds the private storage limit.", 413);
+  const now = new Date().toISOString();
+  try {
+    const db = dbFor(context);
+    await db.batch([
+      db.prepare("INSERT INTO owner_settings(key,value,updated_at) VALUES('birth_chart_json',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at").bind(serialized, now),
+      db.prepare("INSERT INTO owner_settings(key,value,updated_at) VALUES('birth_chart_visible','0',?) ON CONFLICT(key) DO UPDATE SET value='0',updated_at=excluded.updated_at").bind(now),
+    ]);
+    return context.json({ saved: true, visible: false, updated_at: now });
+  } catch {
+    return jsonError(context, "Couldn't save your private chart.", 503);
+  }
+});
+
 app.post("/api/chaos/astrology/chart", async (context) => {
   const body = await context.req.json().catch(() => null);
   if (!body || typeof body !== "object") return jsonError(context, "Invalid chart request.", 400);

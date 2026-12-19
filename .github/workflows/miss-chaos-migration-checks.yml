@@ -1,4 +1,4 @@
-name: Miss Chaos migration checks
+name: Miss Chaos owner-only migration checks
 
 on:
   push:

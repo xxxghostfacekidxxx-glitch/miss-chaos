@@ -1,6 +1,6 @@
 import { phases, lunarSnapshot } from './lunar-phases.mjs';
 import { loadAstronomy } from './moon-widget.mjs';
-import { localDateKey as dateKey, mountDateJournal } from './date-journal.mjs?v=20261207-moonology-v27-saved-question1';
+import { localDateKey as dateKey, mountDateJournal } from './date-journal.mjs?v=20261218-owner-journal1';
 
 const byId = id => document.getElementById(id);
 function element(tag, text, className) {

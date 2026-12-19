@@ -179,3 +179,11 @@ The dedicated GitHub Actions vendor workflow completed successfully and committe
 ## Latest verification note
 
 The prior migration checkpoint passed 17 core tests, 5 Textract regression tests, and the production build. The astrology expansion added more tests and the first run exposed a malformed regular expression in one new test (not an application failure). That test was corrected; a fresh CI result for the corrected revision has not yet been observed. Do not treat the latest astrology changes as fully verified until the next run completes.
+
+## Research roster extraction
+
+Two distinct static rosters have been extracted without importing the legacy collector's Knightfall-specific dependencies:
+- Dedicated specialist corps: 66 roles, six divisions of eleven, structured in `research/research-corps-66.mjs`.
+- Separate deterministic research fleet: 100 role records, six division labels, structured in `research/research-fleet.mjs`.
+
+They remain separate by design. Neither roster represents independently trained LLMs or autonomous accounts. The full scheduled collector, source adapters, peer exchange, and reviewed-learning pipeline remain pending dependency, licensing, and security isolation work.

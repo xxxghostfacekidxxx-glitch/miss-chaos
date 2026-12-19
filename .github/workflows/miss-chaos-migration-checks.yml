@@ -19,3 +19,4 @@ jobs:
       - run: npm install --no-package-lock --ignore-scripts
       - run: npm run test:miss-chaos:core
       - run: npm run test:textract
+      - run: npm run build

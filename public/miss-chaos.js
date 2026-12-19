@@ -1,10 +1,10 @@
 (() => {
   "use strict";
-  const API = "https://api.ash-fall.com";
+  const API = location.origin;
   const partnerCompanion = document.body.dataset.chaosCompanion === "partner";
   // The URL selects a UI workspace, NOT an authorization level. The Worker verifies GOD.
   const requestedCompanion = new URLSearchParams(location.search).get("companion");
-  const ownerCompanion = !partnerCompanion && requestedCompanion === "owner";
+  const ownerCompanion = !partnerCompanion && (requestedCompanion === null || requestedCompanion === "owner");
   const adminCompanion = !partnerCompanion && requestedCompanion === "admin";
   const companionVariant = partnerCompanion ? "partner" : ownerCompanion ? "owner" : adminCompanion ? "admin" : undefined;
   const $ = (selector) => document.querySelector(selector);

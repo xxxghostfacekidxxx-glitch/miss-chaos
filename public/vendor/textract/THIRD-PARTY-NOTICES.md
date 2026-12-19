@@ -1,6 +1,6 @@
 # Third-party notices
 
-**Knightfall Scribe** is Knightfall's document workbench and integration. The components below remain separately licensed by their respective authors; inclusion does not imply endorsement or affiliation.
+**Miss Chaos Scribe** is Miss Chaos's document workbench and integration. The components below remain separately licensed by their respective authors; inclusion does not imply endorsement or affiliation.
 
 ## Direct browser packages and model
 
@@ -8,7 +8,7 @@
 - tesseract.js-core 6.0.0 — Apache-2.0 for its source package — https://github.com/naptha/tesseract.js-core
 - English `tessdata_fast` model — Apache-2.0 — https://github.com/tesseract-ocr/tessdata_fast
 - PDF.js 4.10.38 — Apache-2.0 — https://github.com/mozilla/pdf.js
-- JSZip 3.10.1 — MIT OR GPL-3.0-or-later; Knightfall relies on and preserves the package's MIT license option — https://github.com/Stuk/jszip
+- JSZip 3.10.1 — MIT OR GPL-3.0-or-later; Miss Chaos relies on and preserves the package's MIT license option — https://github.com/Stuk/jszip
 - Emscripten 3.1.38 generated WebAssembly glue — MIT or University of Illinois/NCSA; full dual-license text is included at `licenses/emscripten-LICENSE`.
 
 The exact English model commit and SHA-256 are recorded in `lang/MODEL-PROVENANCE.txt`. Production npm dependency license metadata and available license texts are inventoried in `licenses/NPM-DEPENDENCIES.md`.
@@ -27,7 +27,7 @@ The pinned tesseract.js-core v6.0.0 source tree declares these build dependencie
 - zlib — zlib license
 - OpenLibm — mixed MIT / ISC / BSD-derived notices
 
-Do not assume the core's Apache license replaces these embedded components' notices. Preserve every copied file when redistributing the WebAssembly artifacts. The core source also documents modifications made by its upstream maintainers to their Tesseract fork; Knightfall does not claim those changes.
+Do not assume the core's Apache license replaces these embedded components' notices. Preserve every copied file when redistributing the WebAssembly artifacts. The core source also documents modifications made by its upstream maintainers to their Tesseract fork; Miss Chaos does not claim those changes.
 
 ## PDF.js bundled fonts and CMaps
 
@@ -37,4 +37,4 @@ The copied PDF.js `standard_fonts/` folder includes `LICENSE_LIBERATION` (SIL Op
 
 This distribution includes the package license files, Emscripten's dual-license text, PDF.js font/CMap notices, the npm dependency inventory, and the submodule legal files listed in `licenses/tesseract-core/INDEX.txt`. Keep this notice and the complete license files with the vendor assets. This summary is not a substitute for the actual license texts.
 
-Knightfall's original interface, orchestration, extraction workflow, tests, and documentation are separate from these upstream engines. No upstream project name, copyright, or exclusive ownership is claimed by Knightfall.
+Miss Chaos's original interface, orchestration, extraction workflow, tests, and documentation are separate from these upstream engines. No upstream project name, copyright, or exclusive ownership is claimed by Miss Chaos.

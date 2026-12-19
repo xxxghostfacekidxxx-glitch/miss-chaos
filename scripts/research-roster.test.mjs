@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { RESEARCH_FLEET, RESEARCH_FLEET_COUNT, researchFleetByDivision } from "../research/research-fleet.mjs";
 import { RESEARCH_CORPS_66, RESEARCH_CORPS_66_COUNT, researchCorps66ByDivision } from "../research/research-corps-66.mjs";
 

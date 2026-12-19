@@ -4,7 +4,7 @@
  * of embedded ToUnicode CMaps. A bounded raster path handles selected scanned images; this is not a general PDF renderer.
  * Source bytes never leave the browser.
  */
-import {readKnightfallImageOcr} from "./chaos-textract-native-ocr.mjs";
+import {readMissChaosImageOcr} from "./chaos-textract-native-ocr.mjs";
 const LATIN=new TextDecoder("windows-1252"),UTF8=new TextDecoder();
 /* PDF bytes must remain reversible: TextDecoder("latin1") aliases to Windows-1252
    in browsers, corrupting binary deflate streams at bytes 0x80–0x9F. */
@@ -168,7 +168,7 @@ function extractTextOperators(content,fontMaps=new Map()){
  if(buffer.trim())flush();
  return output.join("\n").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
 }
-export function extractKnightfallPdfOperators(content){return extractTextOperators(content);}
+export function extractMissChaosPdfOperators(content){return extractTextOperators(content);}
 
 function asciiHexDecode(raw,cap){
  const hex=Array.from(raw,b=>String.fromCharCode(b)).join("").split(">")[0].replace(/\s+/g,"");
@@ -278,7 +278,7 @@ async function objectContent(object){
 /* A small first-party raster path for scanned PDF pages stored as Flate-compressed
  * 8-bit DeviceGray/DeviceRGB XObjects. It is deliberately NOT a PDF renderer.
  * Decompression, row predictors and pixel allocation are bounded. */
-export async function decodeKnightfallPdfRaster(image){
+export async function decodeMissChaosPdfRaster(image){
  if(!image||image.kind!=="flate")throw Error("Unsupported PDF raster image.");
  const {width,height,channels,predictor}=image;
  if(!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||
@@ -326,8 +326,8 @@ export async function decodeKnightfallPdfRaster(image){
  }
  return {width,height,pixels};
 }
-async function renderKnightfallPdfRaster(image){
- const raster=await decodeKnightfallPdfRaster(image);
+async function renderMissChaosPdfRaster(image){
+ const raster=await decodeMissChaosPdfRaster(image);
  const canvas=typeof OffscreenCanvas==="function"?
   new OffscreenCanvas(raster.width,raster.height):
   typeof document!=="undefined"?document.createElement("canvas"):null;
@@ -520,7 +520,7 @@ function parseKnightfallPdfObjects(source){
  }
  return objects;
 }
-export async function readMissChaosPdf(file,{notify=()=>{},cancelled=()=>false,ocrImage=readKnightfallImageOcr,rasterizeImage=renderKnightfallPdfRaster}={}){
+export async function readMissChaosPdf(file,{notify=()=>{},cancelled=()=>false,ocrImage=readMissChaosImageOcr,rasterizeImage=renderMissChaosPdfRaster}={}){
  const bytes=file instanceof Uint8Array?file:new Uint8Array(await file.arrayBuffer());
  if(bytes.length>MAX_DOCUMENT)throw Error("PDF exceeds 18 MB.");
  if(bytes.length<8||!binaryString(bytes.subarray(0,Math.min(1024,bytes.length))).includes("%PDF-"))throw Error("This is not a valid PDF header.");

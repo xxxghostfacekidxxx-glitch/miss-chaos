@@ -119,7 +119,7 @@
     if(globalThis.MissChaosFormat){globalThis.MissChaosFormat.render(node,content);return;}
     node.mcRaw=String(content);node.replaceChildren();
     // Link only our own site and trusted public catalogs. Text nodes prevent markup injection.
-    const allowed = new Set(["ash-fall.com","www.ash-fall.com","openlibrary.org",
+    const allowed = new Set(["openlibrary.org",
       "www.openlibrary.org","doi.org","www.doi.org","polyhaven.com",
       "www.polyhaven.com","www.wikidata.org","en.wikipedia.org","www.metmuseum.org"]);
     const links = /https:\/\/[^\s<>"']+/gi;
@@ -133,7 +133,7 @@
       const link=document.createElement("a");
       link.href=parsed.href;
       link.textContent=raw;
-      if(parsed.hostname!=="ash-fall.com"&&parsed.hostname!=="www.ash-fall.com"){
+      if(parsed.hostname!==location.hostname){
         link.target="_blank";link.rel="noopener noreferrer";
       }
       node.append(content.slice(end,match.index),link);

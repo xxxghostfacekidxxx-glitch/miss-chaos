@@ -12,7 +12,7 @@ Last updated: 2026-12-21
 - The original `knightfall-forum` D1 database, Knightfall session namespace, and original Knightfall R2 buckets remain present.
 - The production `maintenance_mode` setting was read directly from the original Knightfall D1 database and is `false` at this checkpoint.
 - The standalone `miss-chaos` repository exists and GitHub visibility was independently rechecked as **PRIVATE** on 2026-12-21. Do not add credentials, secrets, private archives, production exports, or personal conversations to Git; use Cloudflare secrets and protected storage.
-- The standalone Miss Chaos repository is still a source migration, not a production cutover. Its Wrangler config disables `workers.dev`, its package metadata sets `publish: false`, and a non-public placeholder Worker named `miss-chaos` now exists with no custom domain attached. The real app release is still gated on the Cloudflare build pipeline and owner-only access verification.
+- The standalone Miss Chaos repository is still a source migration, not a production cutover. Its Wrangler config disables `workers.dev`, its package metadata sets `publish: false`, and the standalone application bundle is deployed to Worker `miss-chaos` and routed through `miss-chaos.ash-fall.com`, behind the dedicated owner-only Access app. TLS certificate validation is still processing.
 - The separate US-jurisdiction `miss-chaos-private` D1 database and R2 bucket exist. Read-only counts in D1 match the documented checkpoint: 10 conversations, 50 messages, and 2 memories.
 - Miss Chaos source and integration code still exists in the original Knightfall repository. Keep Knightfall production, its original D1/KV/R2 resources, and its deployment intact until a separately approved, fully tested cutover and rollback plan is complete.
 - At audit time, the last confirmed production Pages deployment was successful; newer main-branch commits were still passing through Pages deployment. Verify the exact deployed commit in Cloudflare before treating those newer changes as live.
@@ -221,7 +221,7 @@ This checkpoint supersedes older historical statements in this document wherever
 - The Worker config binds the existing US-jurisdiction `miss-chaos-private` D1 and R2 resources and Workers AI; `workers_dev` is deliberately `false`.
 - `package.json` provides build, lint, core regression, Textract regression, and deployment-check scripts.
 - `docs/OWNER-ACCESS-SETUP.md` defines the Cloudflare Access application and required owner-only Worker variables. These values must be configured outside Git.
-- A non-public placeholder Worker exists for the `miss-chaos` script tag; it returns a 503 provisioning message and has no `workers.dev` hostname or custom domain. The full standalone application has not yet been released.
+- The full standalone application bundle is deployed to the `miss-chaos` Worker. `workers_dev` and preview URLs are disabled; the only route is `miss-chaos.ash-fall.com` through the owner-only Access application.
 
 ### Remaining migration gates
 1. Keep the repository secret-safe. GitHub visibility is now Private, but never commit secrets or personal data.
@@ -254,3 +254,11 @@ This checkpoint supersedes older historical statements in this document wherever
 - First build attempt stopped before lint because the build environment's `NODE_ENV=production` omitted development dependencies. The build command was corrected to use `npm ci --include=dev`. A second build for commit `37b69e5be5d73aaedd4850c8f0c0d81a3b451023` is queued; its final result must be checked before attaching the hostname.
 - The Cloudflare account has not reached its Workers Builds minute limit at this checkpoint.
 - Knightfall production Pages, Worker, DNS, databases, and existing Miss Chaos integration remain untouched.
+
+## First production deployment — 2026-12-21
+
+- Cloudflare Workers Build `94617701-954c-4b9c-8b74-a25c7e785b2d` passed lint, 53 core tests, 6 Textract tests, TypeScript compilation, and Vite build, then deployed the standalone app.
+- Deployed Worker version: `9ac16029-2a30-4c49-a0bf-9943e731588e`.
+- Domain `miss-chaos.ash-fall.com` is attached to Worker `miss-chaos`; preview routing and `workers.dev` remain disabled.
+- Cloudflare Access is configured for a single email allow rule, One-time PIN identity provider, and 12-hour session. Worker-side JWT verification additionally checks the exact `OWNER_EMAIL` secret.
+- TLS certificate is still pending DNS validation. Both required TXT records have been created and are processing. Do not call the app fully browser-verified until the certificate becomes active and an owner login is tested.

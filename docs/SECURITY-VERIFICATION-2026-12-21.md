@@ -39,7 +39,7 @@ This document records live account read-backs. It supersedes older status statem
 
 1. Create a dedicated Cloudflare Access application on a new, separate hostname.
 2. Configure exactly one allow policy for the owner identity, with MFA/passkey requirements where supported.
-3. Set `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, and `OWNER_SUBJECT` as Worker variables outside Git.
+3. Set `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, and `OWNER_EMAIL` as Worker variables outside Git. Optionally add `OWNER_SUBJECT` as an additional identity binding.
 4. Pass positive owner and negative anonymous/non-owner tests for the root page, every static asset, APIs, and file routes.
 5. Complete the dependency and legacy Knightfall reference audit; keep any incomplete tool or feature disabled.
 6. Verify backups and restore behavior before production data cutover.
@@ -68,3 +68,4 @@ The pre-existing successful CI run #216 predates these latest client changes. Th
 - GitHub API metadata confirms the repository remains Private.
 - No standalone Worker or dedicated Access application has been created. The application remains unpublished by design.
 - Do not bypass the missing CI runner by deploying manually. Restore GitHub Actions execution first, then pass the release gates.
+\n## Owner identity binding update\n\n- The owner verifier now supports an exact `OWNER_EMAIL` claim in the signed Cloudflare Access JWT, while retaining optional exact `OWNER_SUBJECT` matching as an additional check.\n- This allows the Access application to restrict sign-in to the Cloudflare account email without requiring the opaque identity-provider subject to be copied from a first login.\n- The configured email must match the Access application's sole email allow rule.\n

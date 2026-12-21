@@ -90,12 +90,15 @@ The pre-existing successful CI run #216 predates these latest client changes. Th
 
 ## Latest deployed runtime
 
-- Latest successful build: `6b1d687e-77a5-4a5c-a308-cfa9fa6e8148`.
-- Deployed Worker version: `3d23192e-ff48-4735-82f1-caf84d3da447`.
+- Latest successful build: `a290f156-f449-49e5-a3ff-73d219b63164`.
+- Deployed Worker version: `c7ea4ca9-7d2b-4fbe-8798-b7cd6e6a6e26`.
 - Core regression suite: 57 passed, 0 failed.
 - Textract regression suite: 6 passed, 0 failed.
 - ESLint, TypeScript, and Vite production build all passed.
 - Default chat model: `@cf/ibm-granite/granite-4.0-h-micro`, confirmed present in the live Cloudflare model catalog and selected as the lower-cost default with function-calling support.
 - TLS certificate pack is active.
 - The only remaining live verification is an interactive owner login from the browser. The web retrieval environment cannot access the owner-protected app, which is expected for an authenticated private workspace.
-- One high-severity npm audit finding was reported by the dependency installation step. It has not yet been identified or remediated; run a production dependency audit before treating the dependency tree as fully security-cleared.
+- The Hono high-severity advisory was fixed by upgrading to `4.13.27`. The latest build ran `npm audit --audit-level=high` across the full dependency tree and reported zero vulnerabilities.
+
+- Code Studio is now built as a second Vite client entry. Its TypeScript parser is a lazy-loaded chunk; the initial page bundle is 37 KB (about 14 KB gzip).
+- The latest build uploaded the Code Studio page and its bundled chunks to the owner-protected Worker.

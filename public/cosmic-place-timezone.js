@@ -39,5 +39,5 @@
   if(previous&&input.value===previous)input.value="";
   delete input.dataset.autoTimezone;
  }
- window.KnightfallGeoTimezone=Object.freeze({suggest,setSuggestion,clearAuto});
+ window.MissChaosGeoTimezone=Object.freeze({suggest,setSuggestion,clearAuto});
 })();

@@ -1,4 +1,5 @@
 import { Hono, type Context } from "hono";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { requireOwner } from "./owner-access.mjs";
 import { createChaosInference } from "../../backend/chaos-independent-runtime.mjs";
 import { calculateAstrology, calculateTransits } from "../../backend/astrology.mjs";
@@ -44,7 +45,7 @@ const app = new Hono<{ Bindings: Bindings }>();
 const categories = new Set(["personal", "preference", "project", "other"]);
 const validId = (value: string) => /^[a-f0-9-]{36}$/i.test(value);
 const cleanText = (value: unknown, max: number) => typeof value === "string" && value.trim().length > 0 && value.trim().length <= max;
-const jsonError = (context: AppContext, message: string, status: number) => context.json({ error: message }, status);
+const jsonError = (context: AppContext, message: string, status: ContentfulStatusCode) => context.json({ error: message }, status);
 const dbFor = (context: AppContext): D1 => {
   if (!context.env.CHAOS_DB) throw new Error("Private database binding unavailable");
   return context.env.CHAOS_DB;

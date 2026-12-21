@@ -224,13 +224,13 @@ This checkpoint supersedes older historical statements in this document wherever
 - The full standalone application bundle is deployed to the `miss-chaos` Worker. `workers_dev` and preview URLs are disabled; the only route is `miss-chaos.ash-fall.com` through the owner-only Access application.
 
 ### Remaining migration gates
-1. Keep the repository secret-safe. GitHub visibility is now Private, but never commit secrets or personal data.
-2. Run and record the destination repository's lint, core tests, Textract tests, TypeScript/Vite build, and Wrangler dry-run against the current main commit.
-3. Audit every imported module for unresolved Knightfall paths, member/role assumptions, and cross-origin API references. Replace these with standalone owner-scoped services or keep the feature disabled.
-4. Complete Cloudflare Access negative/positive authorization tests for HTML, assets, APIs, and file routes. A dedicated Access app and single-owner email policy now exist for `miss-chaos.ash-fall.com`.
-5. Verify D1/R2 bindings and migration state without exposing conversation or memory contents; test backup and restore.
-6. Deploy only to a new, separate hostname after owner approval; verify anonymous denial, owner access, and the deployed commit.
-7. Keep Knightfall production, its databases, API, and Miss Chaos integration untouched until a separate cutover and rollback decision is explicitly approved.
+1. Keep the repository secret-safe. GitHub visibility is Private; never commit secrets or personal data.
+2. Restore actionable CI verification on current `main`: the separate lint, core, Textract, and build/dry-run jobs currently fail without exposing steps or logs.
+3. Finish the legacy-reference audit; image analysis and Radar remain disabled until their private same-origin APIs exist.
+4. Complete owner-positive and anonymous/non-owner-negative browser tests for HTML, assets, APIs, and file routes.
+5. Verify the Worker `OWNER_EMAIL` secret matches the Access app's single allowed email without exposing the secret value.
+6. Verify D1/R2 backup and restore without exposing conversation or memory contents.
+7. Keep Knightfall production, its databases, API, and existing Miss Chaos integration untouched.
 
 ### Theme Engine boundary
 - The Theme Engine is a separate candidate repository/product boundary, not a second production site. Its source extraction must be reviewed separately from the Miss Chaos migration.
@@ -271,3 +271,13 @@ This checkpoint supersedes older historical statements in this document wherever
 - The release pipeline now runs `npm audit --audit-level=high` as a blocking gate. The latest build reported zero vulnerabilities.
 - Code Studio was moved from `public/` into a Vite multi-page client entry so its imports are bundled. The TypeScript parser is a separate dynamic chunk and is fetched only when the user invokes code inspection or formatting; the initial Code Studio controller bundle is approximately 37 KB.
 - Latest build uploads `/chaos-code-studio.html` and its bundled chunks. The page is now included in the same owner-protected Worker assets.
+
+
+## Current live state — 2026-12-21 23:59 UTC
+
+- Worker `miss-chaos` is deployed at 100% to `miss-chaos.ash-fall.com`; custom domain enabled, `workers.dev` disabled, previews disabled.
+- Dedicated Access application `Miss Chaos | Owner Only` allows only `xxxghostfacekidxxx@gmail.com`, with a 12-hour session and One-time PIN provider.
+- D1 and R2 private bindings, Workers AI, static assets, and the `OWNER_EMAIL` secret are present. D1 contains 10 conversations, 50 messages, and 2 memories; both journal tables are empty. R2 contains zero objects.
+- Latest UI cleanup removed multi-user admin surfaces and direct Knightfall API/identity coupling. Image analysis and Radar are intentionally paused.
+- Current GitHub Actions attempts fail without accessible job logs or step summaries; current-main CI is not confirmed. The earlier successful CI run is not evidence for these latest edits.
+- Remaining user-side validation: sign in through the protected hostname and complete a real chat, conversation history, memory save/read/delete, Moonology/Shadow Work journal, OCR upload, and file access smoke test. Do not expose the hostname publicly or alter Knightfall while these checks are pending.

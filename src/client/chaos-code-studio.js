@@ -1,5 +1,9 @@
 import {buildChaosFlow} from "./chaos-flow-core.mjs";
-import ts from "typescript";
+let tsPromise;
+async function getTypeScript(){
+ if(!tsPromise)tsPromise=import("typescript").then(module=>module.default||module);
+ return tsPromise;
+}
 import {makeChaosCandidateTestKit} from "./chaos-review-test-kit.mjs";
 const API=location.origin;
 const byId=id=>document.getElementById(id);
@@ -17,11 +21,12 @@ function download(name,content,type){
  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
-function parseLocalCode(source, languageName) {
+async function parseLocalCode(source, languageName) {
  if (languageName === "json") {
   try { return { source: JSON.parse(source), errors: [], json: true }; }
   catch (error) { return { source: null, errors: [{ message: error.message, line: 1, column: 1 }], json: true }; }
  }
+ const ts=await getTypeScript();
  const kinds = { javascript: ts.ScriptKind.JS, typescript: ts.ScriptKind.TS, jsx: ts.ScriptKind.JSX, tsx: ts.ScriptKind.TSX };
  const extensions = { javascript: "js", typescript: "ts", jsx: "jsx", tsx: "tsx" };
  const kind = kinds[languageName] ?? ts.ScriptKind.JS;
@@ -88,12 +93,13 @@ function validateLocalSchema(schemaText, documentText) {
 async function utility(name,input) {
  if (encoder.encode(JSON.stringify(input)).length > 14500) throw Error("Too much source text. Keep each input under 10 KB.");
  if (name === "dev.code_inspect") {
-  const parsed = parseLocalCode(String(input.code || ""),input.language);
+  const parsed = await parseLocalCode(String(input.code || ""),input.language);
   return {syntax_valid:parsed.errors.length===0,errors:parsed.errors,findings:[],parsed_nodes:parsed.json?1:parsed.source.statements.length};
  }
  if (name === "dev.code_format") {
   const parsed = parseLocalCode(String(input.code || ""),input.language);
   if (parsed.errors.length) return {valid:false,error:parsed.errors[0].message};
+  const ts=parsed.json?null:await getTypeScript();
   const formatted = parsed.json ? JSON.stringify(parsed.source,null,2) : ts.createPrinter({newLine:ts.NewLineKind.LineFeed}).printFile(parsed.source);
   return {valid:true,formatted,changed:formatted!==input.code};
  }

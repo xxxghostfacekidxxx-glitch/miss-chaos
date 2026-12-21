@@ -11,6 +11,11 @@ const radar = read("../public/miss-chaos-radar.js");
 const sanctum = read("../public/celestial-sanctum.html");
 const moonology = read("../public/moonology.html");
 const shadowWork = read("../public/shadow-work.html");
+const codeStudio = read("../public/chaos-code-studio.js");
+const guide = read("../public/miss-chaos-guide.html");
+const fieldKit = read("../public/miss-chaos-field-kit.mjs");
+const cosmicInsights = read("../public/cosmic-insights.js");
+const crucibleCore = read("../public/chaos-crucible-core.mjs");
 
 test("standalone shell has no multi-user administrator archive", () => {
   assert.doesNotMatch(shell + chatShell, /admin-chaos-archive|admin-chaos-search|Administrator access to all users/i);
@@ -46,4 +51,20 @@ test("Celestial Sanctum is a standalone hub with working study destinations", ()
 
 test("standalone chat starters do not advertise Knightfall-only services", () => {
   assert.doesNotMatch(client, /Knightfall|Chaosphere|Chaos Forge|Between the Flames|Bot Fleet|shared handoff task board/i);
+});
+
+test("Code Studio performs code work locally and never calls Knightfall APIs", () => {
+  assert.match(codeStudio, /const API=location\.origin/);
+  assert.match(codeStudio, /import ts from "typescript"/);
+  assert.doesNotMatch(codeStudio, /https:\/\/api\.ash-fall\.com|api\.ash-fall\.com/i);
+  assert.match(guide, /Miss Chaos practice workshop/);
+  assert.doesNotMatch(guide, /KNIGHTFALL|devil-tools\.html|chaos-forge\.html/i);
+});
+
+test("cosmic renderer and field tools use only standalone Miss Chaos identifiers", () => {
+  assert.match(cosmicInsights, /window\.MissChaosCosmic/);
+  assert.match(cosmicInsights, /window\.MissChaosCosmicLexicon/);
+  assert.doesNotMatch(cosmicInsights, /window\.KnightfallCosmic/);
+  assert.doesNotMatch(fieldKit, /Knightfall|samantha-chaos|Between the Flames|partner|companion=/i);
+  assert.doesNotMatch(crucibleCore, /Knightfall|chaos-forge\.html|chaos-cartridge\.html|memo-pad\.html/i);
 });

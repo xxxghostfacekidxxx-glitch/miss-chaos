@@ -79,3 +79,17 @@ test("owner gate accepts only the configured email when subject binding is not s
   const rejected = await signedToken(pair, { ...claims, email: "other@example.com" });
   assert.deepEqual(await verifyOwnerAccess(new Request("https://app.invalid", { headers: { "Cf-Access-Jwt-Assertion": rejected } }), env, { fetcher, now }), { ok: false, reason: "owner_email_mismatch" });
 });
+
+test("owner gate can require both the exact Access email and stable subject", async () => {
+  const { pair, jwk } = await fixture();
+  const env = { ACCESS_TEAM_DOMAIN: "team.cloudflareaccess.com", ACCESS_AUD: "aud-123", OWNER_EMAIL: "owner@example.com", OWNER_SUBJECT: "provider-subject" };
+  const now = 1_900_000_000_000;
+  const fetcher = async () => new Response(JSON.stringify({ keys: [jwk] }), { status: 200 });
+  const claims = { iss: "https://team.cloudflareaccess.com", aud: "aud-123", sub: "provider-subject", email: "OWNER@example.com", exp: Math.floor(now / 1000) + 300 };
+  const accepted = await signedToken(pair, claims);
+  assert.equal((await verifyOwnerAccess(new Request("https://app.invalid", { headers: { "Cf-Access-Jwt-Assertion": accepted } }), env, { fetcher, now })).ok, true);
+  const wrongSubject = await signedToken(pair, { ...claims, sub: "other-subject" });
+  assert.deepEqual(await verifyOwnerAccess(new Request("https://app.invalid", { headers: { "Cf-Access-Jwt-Assertion": wrongSubject } }), env, { fetcher, now }), { ok: false, reason: "owner_mismatch" });
+  const missingEmail = await signedToken(pair, { ...claims, email: undefined });
+  assert.deepEqual(await verifyOwnerAccess(new Request("https://app.invalid", { headers: { "Cf-Access-Jwt-Assertion": missingEmail } }), env, { fetcher, now }), { ok: false, reason: "owner_email_mismatch" });
+});

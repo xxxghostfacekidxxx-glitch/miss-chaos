@@ -148,7 +148,7 @@
 }
 
 
-/* Ash-Fall visual alignment: Miss Chaos keeps her attitude, not a separate site's palette. */
+/* Standalone visual alignment: Miss Chaos keeps her attitude and palette. */
 .chaos-page{background:radial-gradient(ellipse at 70% 0%,rgba(255,47,146,.14),transparent 38%),radial-gradient(ellipse at 12% 90%,rgba(255,47,146,.055),transparent 32%),var(--chaos-bg)}
 .chaos-sidebar,.chat-panel{border-color:#302720;box-shadow:0 20px 70px rgba(0,0,0,.48),0 0 35px rgba(255,47,146,.025)}
 .chaos-sidebar{background:linear-gradient(155deg,rgba(17,16,15,.98),rgba(10,10,10,.96))}

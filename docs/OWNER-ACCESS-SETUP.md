@@ -18,7 +18,7 @@ Set these as Worker environment variables in Cloudflare. Do not commit values to
 
 - ACCESS_TEAM_DOMAIN: the Cloudflare Access team hostname, without a scheme or path.
 - ACCESS_AUD: the Access application's audience tag.
-- OWNER_SUBJECT: the stable subject identifier for the one permitted owner identity.
+- OWNER_EMAIL: the exact email address of the one permitted owner identity, lowercased. The Worker compares this with the email claim in the signed Access JWT.\n- OWNER_SUBJECT: optional additional stable subject identifier. If configured, both email and subject must match.
 
 The code validates the JWT signature against Cloudflare Access's published signing keys, exact issuer, audience, expiry, and subject. A valid token for any other subject is rejected. Missing configuration, missing tokens, malformed tokens, invalid signatures, and expired assertions all fail closed.
 

@@ -64,9 +64,6 @@
 .conversation-delete:disabled{opacity:.45;cursor:wait}
 @media(max-width:760px){.conversation-row{min-width:0;max-width:240px;flex:0 0 auto}.conversation-row .conversation-item{min-width:0;max-width:none}.conversation-delete{flex-basis:30px}}
 
-/* Conversation recovery and administrator archive */
-.archive-toggle{margin-top:.45rem;border:1px solid #453326;border-radius:9px;background:#151019;color:#d6cfdd;padding:.58rem .7rem;font-size:.76rem;font-weight:750;cursor:pointer}
-.archive-toggle[aria-pressed=true]{border-color:#39ff88;color:#f3bdd2;background:#24150b}
 .conversation-restore{flex:0 0 32px;border:1px solid #453326;border-radius:8px;background:#17120e;color:#f3bdd2;font-size:1rem;cursor:pointer}
 .conversation-restore:hover{border-color:#39ff88;background:#24150b}
 .conversation-restore:disabled{opacity:.5}
@@ -83,9 +80,6 @@
 .admin-chaos-actions button:disabled{opacity:.5;cursor:wait}
 @media(max-width:760px){.admin-chaos-list{display:grid;max-height:300px}.admin-chaos-card{min-width:0}.archive-toggle{align-self:flex-start}}
 
-.admin-pagination{display:flex;align-items:center;justify-content:space-between;gap:.35rem;margin-top:.55rem;color:#a79ba5;font-size:.64rem}
-.admin-pagination button{border:1px solid #453326;border-radius:6px;background:#1a1510;color:#e8dfe9;padding:.38rem .45rem;font-size:.64rem;cursor:pointer}
-.admin-pagination button:disabled{opacity:.4;cursor:default}
 
 
 /* Conversation search, rename actions, and small-screen usability */
@@ -178,7 +172,7 @@
 .new-chat,.archive-toggle,.memory-save,.admin-pagination button{border-color:#56306b!important;background:linear-gradient(145deg,#21150e,#13100d)!important;color:#f2e8df!important}
 .new-chat:hover,.archive-toggle:hover,.memory-save:hover,.admin-pagination button:not(:disabled):hover{border-color:#b728a1!important;box-shadow:0 0 22px rgba(255,47,146,.1)}
 .memory-manager,.admin-archive{border-color:#302720!important}
-.memory-card,.admin-chaos-card{border-color:#33271f!important;background:linear-gradient(145deg,#171411,#0d0d0d)!important}
+.memory-card{border-color:#33271f!important;background:linear-gradient(145deg,#171411,#0d0d0d)!important}
 .memory-card button,.conversation-delete{border-color:#443126!important;background:#15110e!important;color:#c9bdb3!important}
 .pulse-dot{background:#ff2f92!important;box-shadow:0 0 10px rgba(255,47,146,.7)!important}
 .message.user{background:linear-gradient(125deg,#2a180d,#17120e)!important;border-color:#56306b!important;box-shadow:inset 3px 0 0 rgba(255,47,146,.8)!important}

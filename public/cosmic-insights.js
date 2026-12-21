@@ -1,4 +1,4 @@
-/* Cosmic Atlas: explain derived natal placements without collecting birth records.
+/* Miss Chaos Cosmic Insights: explain derived natal placements without collecting birth records.
  * These are traditional symbolic descriptions, not psychological diagnoses or predictions.
  */
 (() => {
@@ -116,7 +116,7 @@
    for(const name of placementNames)selector.append(new Option(name,name));
    label.append(selector);panel.append(label);
    const detail=elt("div","cosmic-focus-detail");detail.setAttribute("aria-live","polite");
-   const aspects=window.KnightfallCosmic?.aspects?.(chart)||[];
+   const aspects=window.MissChaosCosmic?.aspects?.(chart)||[];
    const show=()=>{
     const name=selector.value;
     detail.replaceChildren();
@@ -133,7 +133,7 @@
     detail.append(elt("strong","",(isTransit?"Transiting ":"")+name+" in "+body.sign+" · "+Number(body.degree_in_sign??body.degree).toFixed(1)+"°"));
     if(Number.isInteger(house)&&house>=1&&house<=12)
      detail.append(elt("p","","House "+house+": "+HOUSE_THEMES[house-1]+"."));
-    const lexicon=window.KnightfallCosmicLexicon,interpretation=!isTransit?lexicon?.placement?.(chart,name):null;
+    const lexicon=window.MissChaosCosmicLexicon,interpretation=!isTransit?lexicon?.placement?.(chart,name):null;
     if(isTransit){
       const scope=lexicon?.PLANETS?.[name]?.scope||THEMES[name]||"a traditional planetary theme";
       const style=lexicon?.SIGNS?.[body.sign]?.style||"a symbolic zodiac style";
@@ -169,7 +169,7 @@
    panel.append(reset);
    atlas.append(panel);
   }
-  const lexical=window.KnightfallCosmicLexicon;
+  const lexical=window.MissChaosCosmicLexicon;
   const angleDescriptions=lexical?.angles?.(chart)||[];
   if(angleDescriptions.length){
    const anglePanel=elt("details","cosmic-angle-guide");

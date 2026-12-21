@@ -96,8 +96,8 @@ function returnToChat(){
   try{
    const target=new URL(source,location.origin);
    if(target.origin!==location.origin)continue;
-   if(!["/miss-chaos.html","/samantha-chaos.html"].includes(target.pathname))continue;
-   return target.pathname+(target.pathname==="/miss-chaos.html"&&target.searchParams.get("companion")==="owner"?"?companion=owner":"");
+   if(target.pathname!=="/miss-chaos.html")continue;
+   return target.pathname;
   }catch{}
  }
  return "/miss-chaos.html";
@@ -106,7 +106,7 @@ handoffButton.addEventListener("click",()=>{
  if(!output.value.trim())return;
  try{
   const text=buildTextractDraft(currentFile?.name||"document",output.value,task.value);
-  sessionStorage.setItem("knightfall:textract-draft",JSON.stringify({text,at:Date.now()}));
+  sessionStorage.setItem("miss-chaos:textract-draft",JSON.stringify({text,at:Date.now()}));
   location.assign(returnToChat());
  }catch(error){report("Could not stage a private draft: "+(error?.message||"Unknown error")+". Use Copy instead.",true);}
 });

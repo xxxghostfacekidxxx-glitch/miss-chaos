@@ -25,7 +25,7 @@ function safeUrl(value){
  }catch{return null;}
 }
 function navigationLabel(value){
- try{const u=new URL(value,siteOrigin);if(u.pathname==="/profile.html")return "View @"+u.searchParams.get("username");return sitePages.get(u.pathname)||"Open Miss Chaos";}catch{return "Open Miss Chaos";}
+ try{const u=new URL(value,siteOrigin);return sitePages.get(u.pathname)||"Open Miss Chaos";}catch{return "Open Miss Chaos";}
 }
 function blocks(value){
  const lines=String(value??"").replace(/\r\n?/g,"\n").split("\n"),out=[];let code=null,paragraph=[];
@@ -43,7 +43,7 @@ function blocks(value){
 function inline(node,value){
  const token=/(`[^`\n]+`|\*\*[^*\n]+\*\*|https:\/\/[^\s<>"']+|\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.html(?:\?[a-z0-9_=&%-]+)?(?:#[a-z0-9-]+)?)/gi;let end=0;
  for(const m of value.matchAll(token)){node.append(value.slice(end,m.index));const raw=m[0];if(raw.startsWith("`")){const e=document.createElement("code");e.textContent=raw.slice(1,-1);node.append(e);}else if(raw.startsWith("**")){const e=document.createElement("strong");e.textContent=raw.slice(2,-2);node.append(e);}else{const trimmed=raw.replace(/[.,;:!?)}\]]+$/g,""),url=safeUrl(trimmed);if(url){const a=document.createElement("a");a.href=url;
- if(new URL(url).origin===siteOrigin||new URL(url).origin==="https://www.ash-fall.com"){
+ if(new URL(url).origin===siteOrigin){
   a.className="mc-site-navigation-link";a.textContent=navigationLabel(url);a.setAttribute("aria-label",navigationLabel(url)+" page in Miss Chaos");
  }else{a.textContent=trimmed;a.rel="noopener noreferrer";a.target="_blank";}
  node.append(a,raw.slice(trimmed.length));}else node.append(raw);}end=m.index+raw.length;}

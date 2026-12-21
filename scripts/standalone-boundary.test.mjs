@@ -42,3 +42,7 @@ test("Celestial Sanctum is a standalone hub with working study destinations", ()
   assert.doesNotMatch(sanctum, /Knightfall|Ash-Fall|api\.ash-fall\.com|auth\.html/i);
   assert.doesNotMatch(moonology + shadowWork, /\/auth\.html|api\.ash-fall\.com|KnightfallIdentity|Ash-Fall/i);
 });
+
+test("standalone chat starters do not advertise Knightfall-only services", () => {
+  assert.doesNotMatch(client, /Knightfall|Chaosphere|Chaos Forge|Between the Flames|Bot Fleet|shared handoff task board/i);
+});

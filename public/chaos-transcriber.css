@@ -1,4 +1,6 @@
-.transcriber-hero{margin-bottom:1rem}
+.transcriber-shell{max-width:980px;margin:0 auto;padding:clamp(1rem,3vw,2rem);color:var(--mc-ink,#f8eef3)}
+.transcriber-hero{margin-bottom:1rem;padding:clamp(1rem,3vw,2rem);border:1px solid var(--mc-border,#93707f);border-radius:1rem;background:var(--mc-panel,#17121e)}
+.transcriber-back{display:inline-block;margin-bottom:1rem;color:var(--mc-accent,#f3bfd7)}
 .transcriber-panel{padding:clamp(1rem,3vw,1.75rem);border:1px solid var(--mc-border,#93707f);border-radius:1rem;background:var(--mc-panel,#17121e);color:var(--mc-ink,#f8eef3)}
 .transcriber-panel form,#transcribe-result{display:grid;gap:.6rem}
 .transcriber-panel [hidden]{display:none!important}

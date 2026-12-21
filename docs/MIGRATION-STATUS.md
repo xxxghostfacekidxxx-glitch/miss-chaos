@@ -204,3 +204,41 @@ Two distinct static rosters have been extracted without importing the legacy col
 - Separate deterministic research fleet: 100 role records, six division labels, structured in `research/research-fleet.mjs`.
 
 They remain separate by design. Neither roster represents independently trained LLMs or autonomous accounts. The full scheduled collector, source adapters, peer exchange, and reviewed-learning pipeline remain pending dependency, licensing, and security isolation work.
+
+
+## Authoritative extraction checkpoint — 2026-12-21 (current)
+
+This checkpoint supersedes older historical statements in this document wherever they conflict. Historical shutdown notes are retained only as audit history.
+
+### Repository and deployment boundaries
+- Knightfall remains the primary production platform, deployed from `xxxghostfacekidxxx-glitch/Knightfall:main` to the existing Pages project and custom domain.
+- Miss Chaos remains a separate application repository at `xxxghostfacekidxxx-glitch/miss-chaos:main`. It is an independent owner-only application, not a replacement for Knightfall and not a second copy of Knightfall's member platform.
+- Knightfall continues to own community/member identity, roles, forums, arcade, creator tools, and shared platform APIs. Miss Chaos owns its single-owner assistant experience, conversations, memories, private journals, assistant tools, and private file storage.
+- Knightfall-to-Miss-Chaos integration must be a narrow, authenticated launch/integration boundary. Do not share Knightfall member sessions or expose Miss Chaos owner APIs to Knightfall members.
+
+### Current destination implementation read-back
+- Root client: `index.html`; Vite config: `vite.config.ts`; Worker entry: `src/worker/index.ts`; Wrangler config: `wrangler.json`.
+- The Worker config binds the existing US-jurisdiction `miss-chaos-private` D1 and R2 resources and Workers AI; `workers_dev` is deliberately `false`.
+- `package.json` provides build, lint, core regression, Textract regression, and deployment-check scripts.
+- `docs/OWNER-ACCESS-SETUP.md` defines the Cloudflare Access application and required owner-only Worker variables. These values must be configured outside Git.
+- The application has not been deployed as the standalone production service. This checkpoint does not authorize deployment or a Knightfall cutover.
+
+### Remaining migration gates
+1. Keep the repository public-safe until GitHub visibility is changed to Private and re-read. Never commit secrets or personal data.
+2. Run and record the destination repository's lint, core tests, Textract tests, TypeScript/Vite build, and Wrangler dry-run against the current main commit.
+3. Audit every imported module for unresolved Knightfall paths, member/role assumptions, and cross-origin API references. Replace these with standalone owner-scoped services or keep the feature disabled.
+4. Complete Cloudflare Access configuration and negative/positive authorization tests for HTML, assets, APIs, and file routes.
+5. Verify D1/R2 bindings and migration state without exposing conversation or memory contents; test backup and restore.
+6. Deploy only to a new, separate hostname after owner approval; verify anonymous denial, owner access, and the deployed commit.
+7. Keep Knightfall production, its databases, API, and Miss Chaos integration untouched until a separate cutover and rollback decision is explicitly approved.
+
+### Theme Engine boundary
+- The Theme Engine is a separate candidate repository/product boundary, not a second production site. Its source extraction must be reviewed separately from the Miss Chaos migration.
+- Knightfall remains the host and consumer of versioned Theme Engine assets/configuration. Realm identity, palette tokens, typography, backgrounds, borders, decorative effects, and selectable theme presets belong in the Theme Engine.
+- Page structure, semantic markup, and feature behavior remain with the owning Knightfall feature. No realm may ship a competing local visual-skin stylesheet; the eventual Theme Engine contract and automated audit must enforce that boundary.
+- Do not move or delete live CSS in bulk until the engine package can build, publish versioned assets, and pass route-by-route desktop/mobile visual regression. The existing `public/realm-theme-engine.css`, `public/theme-crew-runtime.js`, and Theme Forge workflow are the current extraction source of truth.
+
+### Repository split decision
+- Approved boundary: Miss Chaos is independent now.
+- Candidate boundary: Theme Engine is independent after its asset/dependency inventory and publish contract are established.
+- Not split: Chaos Cartridge games, Chaospheres, Madhouse, Creator Foundry, member identity, and Knightfall API. They remain integrated Knightfall features until they have a genuinely independent deployment/data/security lifecycle.

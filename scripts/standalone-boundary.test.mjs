@@ -7,6 +7,7 @@ const shell = read("../index.html");
 const client = read("../public/miss-chaos.js");
 const formatter = read("../public/miss-chaos-chat-format.js");
 const radar = read("../public/miss-chaos-radar.js");
+const sanctum = read("../public/celestial-sanctum.html");
 
 test("standalone shell has no multi-user administrator archive", () => {
   assert.doesNotMatch(shell, /admin-chaos-archive|admin-chaos-search|Administrator access to all users/i);
@@ -30,4 +31,11 @@ test("reply formatter only creates internal navigation for standalone pages", ()
   assert.match(formatter, /const siteOrigin=location\.origin/);
   assert.match(formatter, /Open Miss Chaos/);
   assert.doesNotMatch(formatter, /api\.ash-fall\.com|Open Knightfall|ash-fall\.com/i);
+});
+
+test("Celestial Sanctum is a standalone hub with working study destinations", () => {
+  assert.match(shell, /href="\/celestial-sanctum\.html"/);
+  assert.match(sanctum, /href="\/moonology\.html"/);
+  assert.match(sanctum, /href="\/shadow-work\.html"/);
+  assert.doesNotMatch(sanctum, /Knightfall|Ash-Fall|api\.ash-fall\.com|auth\.html/i);
 });

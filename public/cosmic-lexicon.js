@@ -162,5 +162,5 @@
   return ("Use these explicit symbolic chart comparisons, not relationship predictions: "+
    guides.map(x=>x.title+" (orb "+x.orb+"°): "+x.summary+" Reflection: "+x.reflection).join("; ")).slice(0,2000);
  }
- window.KnightfallCosmicLexicon=Object.freeze({PLANETS,SIGNS,HOUSES,placement,houseGuide,angles,brief,transitGuide,transitBrief,synastryGuide,synastryBrief});
+ window.MissChaosCosmicLexicon=Object.freeze({PLANETS,SIGNS,HOUSES,placement,houseGuide,angles,brief,transitGuide,transitBrief,synastryGuide,synastryBrief});
 })();

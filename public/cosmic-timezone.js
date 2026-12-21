@@ -38,5 +38,5 @@
     for(const zone of zones.length?zones:fallback)list.append(new Option(zone,zone));
     input.after(list);
   }
-  window.KnightfallBirthTime=Object.freeze({resolve,populate});
+  window.MissChaosBirthTime=Object.freeze({resolve,populate});
 })();

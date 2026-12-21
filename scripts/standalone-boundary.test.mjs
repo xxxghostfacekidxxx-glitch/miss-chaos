@@ -16,6 +16,8 @@ const guide = read("../public/miss-chaos-guide.html");
 const fieldKit = read("../public/miss-chaos-field-kit.mjs");
 const cosmicInsights = read("../public/cosmic-insights.js");
 const crucibleCore = read("../public/chaos-crucible-core.mjs");
+const crucibleProgress = read("../public/chaos-crucible-progress.mjs");
+const crucibleShelf = read("../public/chaos-crucible-shelf.mjs");
 
 test("standalone shell has no multi-user administrator archive", () => {
   assert.doesNotMatch(shell + chatShell, /admin-chaos-archive|admin-chaos-search|Administrator access to all users/i);
@@ -67,4 +69,5 @@ test("cosmic renderer and field tools use only standalone Miss Chaos identifiers
   assert.doesNotMatch(cosmicInsights, /window\.KnightfallCosmic/);
   assert.doesNotMatch(fieldKit, /Knightfall|samantha-chaos|Between the Flames|partner|companion=/i);
   assert.doesNotMatch(crucibleCore, /Knightfall|chaos-forge\.html|chaos-cartridge\.html|memo-pad\.html/i);
+  assert.doesNotMatch(crucibleProgress + crucibleShelf, /Knightfall|knightfall|kf:/i);
 });

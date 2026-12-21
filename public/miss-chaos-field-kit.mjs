@@ -7,9 +7,9 @@ export const FIELD_KIT_PROMPTS=Object.freeze([
  {id:"art",label:"🎨 Create",text:"Help me design an original character, artwork, game asset, or tattoo concept. Ask about size, style, colors, and production requirements."},
  {id:"write",label:"✍ Write",text:"Help me turn rough notes into polished writing. Preserve my intended meaning and voice, and separate confirmed facts from uncertainties."},
  {id:"learn",label:"🔎 Explain",text:"Teach me a topic in plain language, with a worked example, limitations, and reliable sources to verify."},
- {id:"games",label:"🎮 Games",text:"Recommend real Knightfall arcade games that work well on my device, with the controls and links to play. Check the live site game catalog, and do not invent games."},
+ {id:"game",label:"🎮 Game design",text:"Help me design an original game concept with a core loop, controls, progression, accessibility needs, and a small testable prototype."},
  {id:"moon",label:"🌙 Moon",text:"What is the moon phase today?"},
- {id:"journal",label:"🔒 My Journal",text:"Read my recent private Die-ary journal entry previews and help me reflect on themes. Keep this account-private, avoid inventing missing details, and do not publish anything."},
+ {id:"journal",label:"🔒 My Journal",text:"Help me reflect on my own Moon Journal or Shadow Work notes. Do not invent missing entries or publish anything."},
  {id:"mission",label:"𓂀 Mission",privateOnly:true,text:"Review my shared handoff board and help organize a Knightfall development mission: goal, exact files or features to inspect, risks, free-first approach, tests, reviewer approvals, and deployment evidence. Do not claim work is done without evidence."},
  {id:"handoff",label:"🔥 Handoff",privateOnly:true,text:"Read our Between the Flames shared handoff board and help draft an update with what changed, what is verified, blockers, and next steps for both collaborators. Do not post or modify anything automatically."}
 ]);
@@ -73,7 +73,7 @@ export function mountMissChaosFieldKit({panel,messages,input,api,onOpenMemo,getM
    const textract=doc.createElement("a");
    textract.className="mc-field-kit-chip";
    const mode=getMode?.()||"standard";
-   const returnPath=mode==="owner"?"/miss-chaos.html?companion=owner":mode==="partner"?"/samantha-chaos.html":"/miss-chaos.html";
+   const returnPath="/miss-chaos.html";
    textract.href="/chaos-textract.html?return="+encodeURIComponent(returnPath);
    textract.textContent="𓂀 Textract OCR";
    textract.title="Extract document and photo text locally, then stage it into your own Miss Chaos chat";
@@ -105,11 +105,11 @@ export function mountMissChaosFieldKit({panel,messages,input,api,onOpenMemo,getM
    if(!payload){announce("This reply is too long for a memo (4,000 characters). Copy it and shorten it first.",true);return;}
    button.disabled=true;button.textContent="Saving…";
    try{
-     const result=await api("/api/memos",{method:"POST",body:JSON.stringify(payload)});
-     if(!result?.memo?.id)throw Error("Memo save was not confirmed.");
-     announce("Saved privately to Memo Pad. Use the pad to publish a copy to your journal, task list, or Between the Flames.");
+     const result=await api("/api/chaos/memories",{method:"POST",body:JSON.stringify({memory:payload.title+"\\n"+payload.body,category:"other"})});
+     if(!result?.memory?.id)throw Error("Memory save was not confirmed.");
+     announce("Saved privately to Miss Chaos memory. It can be recalled in future conversations.");
      button.textContent="✓ Saved memo";
-     doc.dispatchEvent(new CustomEvent("kf:memos-updated",{detail:{source:panel}}));
+     doc.dispatchEvent(new CustomEvent("mc:memories-updated",{detail:{source:panel}}));
    }catch(e){
      button.textContent="📝 Save memo";
      announce("Memo was not saved: "+String(e?.message||"Request failed"),true);

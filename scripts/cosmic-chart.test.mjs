@@ -27,14 +27,14 @@ const sample={
 };
 
 test("current-season and historical DST offsets resolve using birth-place zone",()=>{
-  const clock=load("public/cosmic-timezone.js").KnightfallBirthTime;
+  const clock=load("public/cosmic-timezone.js").MissChaosBirthTime;
   assert.equal(clock.resolve("2026-06-15T12:00","America/Chicago").chosen.utc,"2026-06-15T17:00:00.000Z");
   assert.equal(clock.resolve("2026-01-15T12:00","America/Chicago").chosen.utc,"2026-01-15T18:00:00.000Z");
   assert.equal(clock.resolve("2026-06-15T12:00","Asia/Kolkata").chosen.utc,"2026-06-15T06:30:00.000Z");
   assert.throws(()=>clock.resolve("2026-06-15T12:00","Not/AZone"),/Unknown time zone/);
 });
 test("DST skipped times are rejected and repeated times must have an explicit occurrence",()=>{
-  const clock=load("public/cosmic-timezone.js").KnightfallBirthTime;
+  const clock=load("public/cosmic-timezone.js").MissChaosBirthTime;
   assert.throws(()=>clock.resolve("2026-03-08T02:30","America/Chicago"),/does not exist/);
   const first=clock.resolve("2026-11-01T01:30","America/Chicago","earlier");
   const second=clock.resolve("2026-11-01T01:30","America/Chicago","later");
@@ -44,7 +44,7 @@ test("DST skipped times are rejected and repeated times must have an explicit oc
   assert.equal(second.chosen.utc,"2026-11-01T07:30:00.000Z");
 });
 test("derived profile charts produce valid aspects and interpretable non-deterministic drafts",()=>{
-  const cosmic=load("public/cosmic-chart.js").KnightfallCosmic;
+  const cosmic=load("public/cosmic-chart.js").MissChaosCosmic;
   const aspects=cosmic.aspects(sample);
   assert.ok(aspects.some(a=>a.a==="Sun"&&a.b==="Moon"&&a.type==="Opposition"));
   assert.ok(aspects.some(a=>a.a==="Sun"&&a.b==="Mercury"&&a.type==="Conjunction"));
@@ -56,7 +56,7 @@ test("derived profile charts produce valid aspects and interpretable non-determi
   assert.ok(!prompt.includes("birth date")&&!prompt.includes("latitude"));
 });
 test("saved derived natal placements support personalized current transit aspects without birth timestamps",()=>{
-  const cosmic=load("public/cosmic-chart.js").KnightfallCosmic;
+  const cosmic=load("public/cosmic-chart.js").MissChaosCosmic;
   const transits={bodies:{Mars:{sign:"Libra",degree_in_sign:10},Venus:{sign:"Aries",degree_in_sign:10}}};
   const events=cosmic.transitAspects(transits,sample);
   assert.ok(events.some(a=>a.transit==="Mars"&&a.natal==="Sun"&&a.type==="Opposition"));
@@ -64,7 +64,7 @@ test("saved derived natal placements support personalized current transit aspect
   assert.ok(events.every(a=>a.orb<=2));
 });
 test("synastry only compares supplied derived charts and reports grounded aspect orbs",()=>{
-  const cosmic=load("public/cosmic-chart.js").KnightfallCosmic;
+  const cosmic=load("public/cosmic-chart.js").MissChaosCosmic;
   const partner={bodies:{Sun:{sign:"Libra",degree:10},Moon:{sign:"Leo",degree:10}}};
   const links=cosmic.synastry(sample,partner);
   assert.ok(links.some(a=>a.first==="Sun"&&a.second==="Sun"&&a.type==="Opposition"));

@@ -14,6 +14,7 @@ This repository is no longer an empty scaffold. It contains:
 - A private R2 binding for owner files and a Workers AI binding.
 - Independent inference routing, astrology/transit calculations, research rosters, and Textract/OCR modules.
 - Migration and regression tests, with build/check scripts in `package.json`.
+- A single-owner UI cleanup that removes multi-user admin surfaces and legacy Knightfall API calls. Image analysis and Radar are currently paused until their private same-origin endpoints are implemented.
 
 The source migration is substantial but is **not yet approved for production deployment**. Do not deploy until the remaining dependency audit, CI checks, Access configuration, storage verification, and owner-only security acceptance are complete.
 
@@ -30,11 +31,11 @@ The source migration is substantial but is **not yet approved for production dep
 
 ## Security and repository visibility
 
-GitHub last reported this repository as **PUBLIC**. Until its visibility is changed to Private and independently rechecked:
+GitHub repository visibility was independently verified as **PRIVATE** on 2026-12-21. Keep secrets and private exports out of Git regardless of visibility:
 - Do not commit credentials, tokens, secret values, environment files, production exports, personal conversations, or private archives.
 - Keep owner identity values in Cloudflare Worker secrets/variables, never in Git.
-- Keep the standalone Worker unpublished and do not enable `workers.dev`.
-- Do not treat `"private": true` in `package.json` as GitHub repository privacy.
+- Keep the standalone Worker unpublished and do not enable `workers.dev` until owner-only Cloudflare Access is configured and tested.
+- `"private": true` in `package.json` is unrelated to GitHub repository visibility.
 
 ## Development
 

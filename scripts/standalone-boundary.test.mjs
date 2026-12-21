@@ -19,6 +19,11 @@ const cosmicInsights = read("../public/cosmic-insights.js");
 const crucibleCore = read("../public/chaos-crucible-core.mjs");
 const crucibleProgress = read("../public/chaos-crucible-progress.mjs");
 const crucibleShelf = read("../public/chaos-crucible-shelf.mjs");
+const modelLab = read("../public/miss-chaos-model-lab.html");
+const modelLabScript = read("../public/miss-chaos-model-lab.mjs");
+const transcriberPage = read("../public/chaos-transcriber.html");
+const transcriberWorker = read("../public/chaos-transcriber-worker.mjs");
+const realm = read("../public/miss-chaos-realm.html");
 
 test("standalone shell has no multi-user administrator archive", () => {
   assert.doesNotMatch(shell + chatShell, /admin-chaos-archive|admin-chaos-search|Administrator access to all users/i);
@@ -72,4 +77,16 @@ test("cosmic renderer and field tools use only standalone Miss Chaos identifiers
   assert.doesNotMatch(fieldKit, /Knightfall|samantha-chaos|Between the Flames|partner|companion=/i);
   assert.doesNotMatch(crucibleCore, /Knightfall|chaos-forge\.html|chaos-cartridge\.html|memo-pad\.html/i);
   assert.doesNotMatch(crucibleProgress + crucibleShelf, /Knightfall|knightfall|kf:/i);
+});
+
+test("the offline model lab and audio transcriber are inside the private standalone realm", () => {
+  assert.match(realm, /href="\/miss-chaos-model-lab\.html"[\s\S]*?<strong>Independent Model Lab<\/strong>/);
+  assert.match(realm, /href="\/chaos-transcriber\.html"[\s\S]*?<strong>Transcriber<\/strong>/);
+  assert.match(modelLabScript, /credentials:"include"/);
+  assert.match(modelLabScript, /\/assets\/miss-chaos\/native-model-v1\.json/);
+  assert.match(modelLabScript, /\/assets\/miss-chaos\/native-model-v3\.json/);
+  assert.doesNotMatch(modelLabScript, /assets\/knightfall/i);
+  assert.match(transcriberPage, /Private, local audio transcription/);
+  assert.match(transcriberWorker, /https:\/\/cdn\.jsdelivr\.net/);
+  assert.doesNotMatch(modelLab + modelLabScript + transcriberPage, /Knightfall|ash-fall\.com|\/nav\.js/i);
 });

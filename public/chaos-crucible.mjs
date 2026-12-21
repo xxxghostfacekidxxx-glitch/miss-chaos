@@ -210,7 +210,7 @@ if(root){
  async function handoffToCompanion(prompt){
    if(!prompt)return;
    const detail={text:prompt,handled:false,error:null};
-   window.dispatchEvent(new CustomEvent("kf:miss-chaos:compose",{detail}));
+   window.dispatchEvent(new CustomEvent("mc:miss-chaos:compose",{detail}));
    if(detail.handled){status("Your brief is in Miss Chaos's chat draft. Review it, then press Send when ready.");return;}
    if(detail.error){status(detail.error,true);return;}
    try{
@@ -226,19 +226,20 @@ if(root){
    if(currentBrief.markdown.length>4000){status("Memo limit is 4,000 characters. Shorten the brief before saving; no text was discarded.",true);return;}
    saving=true;recompute();$("#crucible-save").disabled=true;status("Saving your brief privately…");
    try{
-     const res=await fetch("https://api.ash-fall.com/api/memos",{
+     const memory=(currentBrief.title+": "+currentBrief.markdown).slice(0,500);
+     const res=await fetch("/api/chaos/memories",{
        method:"POST",credentials:"include",cache:"no-store",
        headers:{"content-type":"application/json"},
-       body:JSON.stringify({title:currentBrief.title.slice(0,100),body:currentBrief.markdown})
+       body:JSON.stringify({memory,category:"project"})
      });
      const data=await res.json().catch(()=>({}));
      if(!res.ok)throw Error(data.error||("Save failed (HTTP "+res.status+")."));
-     if(!data.memo?.id)throw Error("Knightfall did not confirm a saved memo.");
-     status("Saved privately to your Memo Pad. The Crucible draft remains open and editable.");
-     doc.dispatchEvent(new CustomEvent("kf:memos-updated",{detail:{source:"chaos-crucible"}}));
+     if(!data.saved||!data.id)throw Error("Miss Chaos did not confirm the saved memory.");
+     status("Saved a 500-character project summary to private Miss Chaos memory. The full brief remains in the local Crucible shelf.");
+     doc.dispatchEvent(new CustomEvent("mc:memories-updated",{detail:{source:"chaos-crucible"}}));
    }catch(e){
-     const message=/sign.?in|auth|401/i.test(String(e.message))?
-       "Please sign in to Knightfall before saving this private memo. Your brief is still in this tab.":String(e.message||"Unable to save.");
+     const message=/401|owner|auth/i.test(String(e.message))?
+       "Owner access is required to save this project summary. Your brief is still in this tab.":String(e.message||"Unable to save.");
      status(message,true);
    }finally{saving=false;recompute();}
  });

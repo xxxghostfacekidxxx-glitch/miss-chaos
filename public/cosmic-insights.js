@@ -212,5 +212,5 @@
   counts.append(summary,list);atlas.append(counts);
   target.append(atlas);
  }
- window.KnightfallCosmicInsights=Object.freeze({summarize,aspectNotes,render:useAtlas});
+ window.MissChaosCosmicInsights=Object.freeze({summarize,aspectNotes,render:useAtlas});
 })();

@@ -8,11 +8,15 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 
 export default defineConfig({
   plugins: [react(), cloudflare()],
-  build: {
-    rollupOptions: {
-      input: {
-        main: resolve(root, "index.html"),
-        codeStudio: resolve(root, "chaos-code-studio.html")
+  environments: {
+    client: {
+      build: {
+        rollupOptions: {
+          input: {
+            main: resolve(root, "index.html"),
+            codeStudio: resolve(root, "chaos-code-studio.html")
+          }
+        }
       }
     }
   }

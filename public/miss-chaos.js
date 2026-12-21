@@ -295,6 +295,7 @@
     }
     return memories;
   }
+  window.addEventListener("mc:memories-updated",()=>{refreshMemories().catch(error=>showMemoryStatus(error.message,true));});
   async function openConversation(id, {refreshList=true}={}) {
     if (busy) { showError("Wait for Miss Chaos to finish before switching chats."); return; }
     saveDraft();

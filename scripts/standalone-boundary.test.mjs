@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const shell = read("../index.html");
+const chatShell = read("../public/miss-chaos.html");
 const client = read("../public/miss-chaos.js");
 const formatter = read("../public/miss-chaos-chat-format.js");
 const radar = read("../public/miss-chaos-radar.js");
@@ -12,7 +13,7 @@ const moonology = read("../public/moonology.html");
 const shadowWork = read("../public/shadow-work.html");
 
 test("standalone shell has no multi-user administrator archive", () => {
-  assert.doesNotMatch(shell, /admin-chaos-archive|admin-chaos-search|Administrator access to all users/i);
+  assert.doesNotMatch(shell + chatShell, /admin-chaos-archive|admin-chaos-search|Administrator access to all users/i);
   assert.doesNotMatch(client, /\/api\/admin\/chaos|adminViewing|isAdmin|adminCompanion|partnerCompanion/);
 });
 
@@ -24,7 +25,7 @@ test("standalone client uses the owner-only same-origin API", () => {
 });
 
 test("standalone UI does not expose unfinished image or legacy Radar integrations", () => {
-  assert.doesNotMatch(shell, /chaos-reference-photo|chaos-chat-image-picker|chaos-radar-open|miss-chaos-radar\.js/);
+  assert.doesNotMatch(shell + chatShell, /chaos-reference-photo|chaos-chat-image-picker|chaos-radar-open|miss-chaos-radar\.js/);
   assert.doesNotMatch(client, /chaos-chat-image-picker|\/api\/chaos\/forge\/analyze/);
   assert.doesNotMatch(radar, /api\.ash-fall\.com|https?:\/\//i);
 });

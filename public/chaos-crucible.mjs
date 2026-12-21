@@ -207,7 +207,7 @@ if(root){
        :"Project, milestones and evidence notes imported. Check the details before asking Miss Chaos.");
    }catch(e){status(String(e?.message||"Import failed. Nothing was changed."),true);}
  });
- async function handoffToCompanion(prompt){
+ async function handoffToMissChaos(prompt){
    if(!prompt)return;
    const detail={text:prompt,handled:false,error:null};
    window.dispatchEvent(new CustomEvent("mc:miss-chaos:compose",{detail}));
@@ -219,8 +219,8 @@ if(root){
      status("Miss Chaos's floating chat was unavailable. The prompt was copied; open her full chat and paste it.");
    }catch{status("Floating chat is unavailable. Please copy the preview and open Miss Chaos's full chat.",true);}
  }
- $("#crucible-ask").addEventListener("click",()=>void handoffToCompanion(currentBrief?.aiPrompt));
- $("#crucible-ask-next").addEventListener("click",()=>void handoffToCompanion(currentBrief?.nextPrompt));
+ $("#crucible-ask").addEventListener("click",()=>void handoffToMissChaos(currentBrief?.aiPrompt));
+ $("#crucible-ask-next").addEventListener("click",()=>void handoffToMissChaos(currentBrief?.nextPrompt));
  $("#crucible-save").addEventListener("click",async()=>{
    if(!currentBrief||saving)return;
    if(currentBrief.markdown.length>4000){status("Memo limit is 4,000 characters. Shorten the brief before saving; no text was discarded.",true);return;}

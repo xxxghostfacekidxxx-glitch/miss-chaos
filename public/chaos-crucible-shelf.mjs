@@ -1,11 +1,11 @@
 /* Optional device-only Crucible shelf.
    Explicit writes only; no backend or sync. Browser profile users can see these files. */
 import {parseCrucibleWorkspace} from "./chaos-crucible-progress.mjs";
-export const CRUCIBLE_SHELF_KEY="kf:miss-chaos:crucible:shelf:v1";
+export const CRUCIBLE_SHELF_KEY="miss-chaos:crucible:shelf:v1";
 export const CRUCIBLE_SHELF_LIMIT=12;
 const MAX_STORAGE_CHARS=170000;
 const VALID_ID=/^[a-z0-9-]{5,90}$/;
-const schema="knightfall.miss-chaos.crucible.shelf.v1";
+const schema="miss-chaos.crucible.shelf.v1";
 
 export function readCrucibleShelf(storage){
  if(!storage||typeof storage.getItem!=="function")throw Error("Device storage is unavailable.");

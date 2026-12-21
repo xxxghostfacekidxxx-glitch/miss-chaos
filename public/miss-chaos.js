@@ -1,19 +1,13 @@
 (() => {
   "use strict";
   const API = location.origin;
-  const partnerCompanion = document.body.dataset.chaosCompanion === "partner";
-  // The URL selects a UI workspace, NOT an authorization level. The Worker verifies GOD.
-  const requestedCompanion = new URLSearchParams(location.search).get("companion");
-  const ownerCompanion = !partnerCompanion && (requestedCompanion === null || requestedCompanion === "owner");
-  const adminCompanion = !partnerCompanion && requestedCompanion === "admin";
-  const companionVariant = partnerCompanion ? "partner" : ownerCompanion ? "owner" : adminCompanion ? "admin" : undefined;
   const $ = (selector) => document.querySelector(selector);
   const messagesEl = $("#chat-messages"), listEl = $("#conversation-list");
   const form = $("#chat-form"), input = $("#message-input"), sendButton = $("#send-button");
   const conversationSearch = $("#conversation-search");
   let conversationSearchTimer = null;
   const errorEl = $("#chat-error"), statusEl = $("#engine-status"), moodSelect = $("#mood");
-  let activeConversation = null, busy = false, speakReplies = false, showDeleted = false, adminViewing = false, isAdmin = false;
+  let activeConversation = null, busy = false, speakReplies = false, showDeleted = false;
   let conversationLoadVersion = 0, conversationListVersion = 0;
   const drafts = new Map();
   const jumpLatest=document.getElementById("mc-jump-latest"),focusToggle=document.getElementById("mc-focus-toggle");
@@ -24,7 +18,7 @@
   focusToggle?.addEventListener("click",()=>{const on=focusToggle.getAttribute("aria-pressed")!=="true";focusToggle.setAttribute("aria-pressed",String(on));focusToggle.textContent=on?"Exit focus":"Focus mode";document.querySelector(".chat-panel")?.classList.toggle("mc-focus-mode",on);});
   function setExpression(state){const portrait=document.querySelector(".chaos-avatar");if(portrait)portrait.dataset.mcExpression=state;}
   function setStreaming(value){messagesEl.setAttribute("aria-busy",String(value));setExpression(value?"thinking":"ready");}
-  function saveDraft() { if (!adminViewing) drafts.set(activeConversation || "new", input.value); }
+  function saveDraft() { drafts.set(activeConversation || "new", input.value); }
   function restoreDraft() { input.value = drafts.get(activeConversation || "new") || ""; input.dispatchEvent(new Event("input")); }
   // Task starters populate the existing composer; they do not claim access to unconfigured tools.
   const taskStarters = [
@@ -100,101 +94,13 @@
   const historyPanel=document.getElementById("mc-history-panel");
   function setHistory(open){if(!historyToggle||!historyPanel)return;historyToggle.setAttribute("aria-expanded",String(open));historyToggle.textContent=open?"× Close chats & settings":"☰ Chats & settings";historyPanel.closest(".chaos-shell").dataset.historyOpen=String(open);}
   historyToggle?.addEventListener("click",()=>{const open=historyToggle.getAttribute("aria-expanded")!=="true";setHistory(open);if(open)historyPanel.scrollIntoView({block:"nearest"});});
-  const welcomePrompts={talk:"Let's just talk. ",create:"Help me make something creative. ",laugh:"Entertain me with something weird and funny. ",help:"Help me work through something. ",study:"Teach me something interesting, with a small example I can try. ",explore:"Help me find something fun or useful on Knightfall, with actual page links. "};
-  function stageDraft(value){if(input.disabled||busy||adminViewing)return false;const draft=input.value.trim(),next=draft?draft+"\n\n"+value:value;if(next.length>(input.maxLength||4000)){showError("Your current draft is too long to add this. Copy it first or shorten it.");return false;}input.value=next;input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();return true;}
+  const welcomePrompts={talk:"Let's just talk. ",create:"Help me make something creative. ",laugh:"Entertain me with something weird and funny. ",help:"Help me work through something. ",study:"Teach me something interesting, with a small example I can try. ",explore:"Help me explore something interesting or useful, with reliable sources. "};
+  function stageDraft(value){if(input.disabled||busy)return false;const draft=input.value.trim(),next=draft?draft+"\n\n"+value:value;if(next.length>(input.maxLength||4000)){showError("Your current draft is too long to add this. Copy it first or shorten it.");return false;}input.value=next;input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();return true;}
   messagesEl.addEventListener("click",event=>{const b=event.target.closest("[data-mc-starter]");if(!b||input.disabled||busy||adminViewing)return;const prompt=welcomePrompts[b.dataset.mcStarter];if(!prompt)return;stageDraft(prompt);});
-  const referenceButton=$("#chaos-reference-photo"),referenceInput=$("#chaos-reference-input"),referenceStatus=$("#chaos-reference-status");
-   let chatPhoto=null;
-   import("/chaos-chat-image-picker.mjs?v=20261119-photo-chat1").then(({mountChaosChatImage})=>{
-     chatPhoto=mountChaosChatImage({form,composer:form.querySelector(".composer-actions"),
-       status:$("#chaos-chat-image-status")});
-   }).catch(()=>{const s=$("#chaos-chat-image-status");if(s){s.hidden=false;s.textContent="Image attachments could not load; text chat remains available.";}});
-  let referenceBusy=false;
-  const referenceMessage=text=>{referenceStatus.textContent=text;referenceStatus.hidden=!text;};
-  referenceButton.addEventListener("click",()=>{
-    if(busy||referenceBusy||adminViewing||input.disabled){
-      referenceMessage("Finish the current response or open your own chat before analyzing a photo.");
-      return;
-    }
-    referenceInput.click(); // Explicit opt-in; never start an upload automatically.
-  });
-  async function compressReferencePhoto(file){
-    if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024)
-      throw Error("Choose a JPEG, PNG, or WebP photo under 8 MB.");
-    const objectURL=URL.createObjectURL(file);
-    try{
-      const image=new Image();
-      await new Promise((resolve,reject)=>{
-        image.onload=resolve;
-        image.onerror=()=>reject(Error("This image couldn't be opened. Try a different photo."));
-        image.src=objectURL;
-      });
-      if(!image.naturalWidth||!image.naturalHeight||
-         image.naturalWidth>6000||image.naturalHeight>6000||
-         image.naturalWidth*image.naturalHeight>16000000)
-        throw Error("Photo resolution exceeds 16 megapixels. Crop or resize it first.");
-      const factor=Math.min(1,768/Math.max(image.naturalWidth,image.naturalHeight));
-      const canvas=document.createElement("canvas");
-      canvas.width=Math.max(1,Math.round(image.naturalWidth*factor));
-      canvas.height=Math.max(1,Math.round(image.naturalHeight*factor));
-      const ctx=canvas.getContext("2d");
-      if(!ctx)throw Error("Your browser can't resize the photo.");
-      ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
-      ctx.drawImage(image,0,0,canvas.width,canvas.height);
-      for(const quality of [.78,.62,.48]){
-        const encoded=canvas.toDataURL("image/jpeg",quality);
-        if(encoded.length<860000)return encoded;
-      }
-      throw Error("Photo is still too large after compression. Crop it first.");
-    }finally{URL.revokeObjectURL(objectURL);}
-  }
-  referenceInput.addEventListener("change",async()=>{
-    const file=referenceInput.files?.[0];
-    if(!file||referenceBusy)return;
-    if(adminViewing||busy||input.disabled){
-      referenceMessage("Finish the current reply before analyzing another photo.");
-      referenceInput.value="";
-      return;
-    }
-    const original=input.value.trim();
-    if(original.length>3200){
-      referenceMessage("The message is too long to include photo analysis. Shorten it before uploading.");
-      referenceInput.value="";
-      return;
-    }
-    referenceBusy=true;referenceButton.disabled=true;sendButton.disabled=true;
-    referenceMessage("Analyzing visible craft details. The reference photo is sent to Workers AI, not stored in chat…");
-    try{
-      const image=await compressReferencePhoto(file);
-      // This existing authenticated, rate-limited endpoint handles at most one craft photo at a time.
-      const response=await request("/api/chaos/forge/analyze",{
-        method:"POST",body:JSON.stringify({kind:"craft",image,notes:"Describe clothing/craft construction, materials, seams, parts and missing measurements. No guessed physical size."})
-      });
-      const prefix="AI analysis of my clothing/craft reference photo (single-view estimate, original image not stored):\n";
-      const tail="\n\nHelp me refine this into a practical design. Verify missing measurements before proposing final cut sizes.";
-      const available=4000-original.length-(original?2:0)-prefix.length-tail.length;
-      if(available<240)throw Error("Not enough room for the photo notes. Shorten the message.");
-      const inspection=String(response.analysis||"").trim();
-      if(!inspection)throw Error("Vision AI returned no usable information.");
-      input.value=(original?original+"\n\n":"")+prefix+inspection.slice(0,Math.min(2600,available))+tail;
-      input.dispatchEvent(new Event("input",{bubbles:true}));
-      referenceMessage("Photo analyzed. Review the draft below, edit it, and press Send when you're ready. Only the sent text is saved to chat.");
-      input.focus();
-    }catch(error){
-      referenceMessage(error.message||"Photo analysis is unavailable. You can still use Chaos Forge for manual drafting.");
-    }finally{
-      referenceBusy=false;referenceButton.disabled=false;sendButton.disabled=busy||adminViewing;
-      referenceInput.value="";
-    }
-  });
+  let chatPhoto = null;
   const moodNames = {default:"Default",playful:"Playful",dark:"Dark",supportive:"Supportive",philosophical:"Philosophical",astrology:"Astrology",custom:"Custom"};
 
-  function workspacePath(path){
-    if(!/^\/api\/chaos\/(?:conversations|memories)(?:\/|$)/.test(path))return path;
-    const url=new URL(path,API);url.searchParams.set("companion_mode",companionVariant||"standard");return url.pathname+url.search;
-  }
   async function request(path, options = {}) {
-    path=workspacePath(path);
     const response = await fetch(API + path, {
       credentials: "include", cache: "no-store",
       ...options,
@@ -203,9 +109,7 @@
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
-      if (response.status === 401) {
-        location.href = "/auth.html?next=" + encodeURIComponent("/miss-chaos.html");
-      }
+      if (response.status === 401) statusEl.textContent = "Owner authentication required. Sign in through Cloudflare Access, then reload.";
       throw new Error(payload.error || "Request failed (" + response.status + ").");
     }
     return payload;
@@ -213,7 +117,7 @@
   function showError(message) { errorEl.textContent = message; errorEl.hidden = !message; }
   function scrollToBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; syncJump(); }
   function renderReplyText(node, content) {
-    if(globalThis.KnightfallChaosFormat){globalThis.KnightfallChaosFormat.render(node,content);return;}
+    if(globalThis.MissChaosFormat){globalThis.MissChaosFormat.render(node,content);return;}
     node.mcRaw=String(content);node.replaceChildren();
     // Link only our own site and trusted public catalogs. Text nodes prevent markup injection.
     const allowed = new Set(["ash-fall.com","www.ash-fall.com","openlibrary.org",
@@ -287,7 +191,7 @@
     return article;
   }
   function showWelcome() {
-    messagesEl.innerHTML = "<div class=\"welcome-card\"><img class=\"mc-welcome-portrait\" src=\"/assets/miss-chaos/miss-chaos-avatar.svg?v=20261027c\" width=\"84\" height=\"84\" alt=\"\" decoding=\"async\"><p class=\"eyebrow\">YOUR LITTLE CORNER OF CHAOS</p><h2>Hey, trouble. 🖤</h2><p>Bring me the messy thoughts, wild ideas and questions nobody else gets. We can talk, create, laugh or figure things out together.</p><div class=\"mc-welcome-actions\" aria-label=\"Conversation ideas\"><button type=\"button\" data-mc-starter=\"talk\">♡ Just talk</button><button type=\"button\" data-mc-starter=\"create\">✦ Make something</button><button type=\"button\" data-mc-starter=\"laugh\">☾ Entertain me</button><button type=\"button\" data-mc-starter=\"help\">⚡ Help me figure it out</button><button type=\"button\" data-mc-starter=\"study\">✧ Learn something</button><button type=\"button\" data-mc-starter=\"explore\">☄ Explore Knightfall</button></div><p class=\"welcome-hint\">Your chats stay attached to your account. You choose what to save in memory.</p></div>";
+    messagesEl.innerHTML = "<div class=\"welcome-card\"><img class=\"mc-welcome-portrait\" src=\"/assets/miss-chaos/miss-chaos-avatar.svg?v=20261027c\" width=\"84\" height=\"84\" alt=\"\" decoding=\"async\"><p class=\"eyebrow\">YOUR LITTLE CORNER OF CHAOS</p><h2>Hey, trouble. 🖤</h2><p>Bring me the messy thoughts, wild ideas and questions nobody else gets. We can talk, create, laugh or figure things out together.</p><div class=\"mc-welcome-actions\" aria-label=\"Conversation ideas\"><button type=\"button\" data-mc-starter=\"talk\">♡ Just talk</button><button type=\"button\" data-mc-starter=\"create\">✦ Make something</button><button type=\"button\" data-mc-starter=\"laugh\">☾ Entertain me</button><button type=\"button\" data-mc-starter=\"help\">⚡ Help me figure it out</button><button type=\"button\" data-mc-starter=\"study\">✧ Learn something</button><button type=\"button\" data-mc-starter=\"explore\">☄ Explore ideas</button></div><p class=\"welcome-hint\">Your chats stay attached to your account. You choose what to save in memory.</p></div>";
   }
   function renderConversationList(items) {
     listEl.replaceChildren();
@@ -305,7 +209,7 @@
         const rename=document.createElement("button");rename.type="button";rename.className="conversation-rename";rename.textContent="✎";rename.title="Rename conversation";rename.setAttribute("aria-label","Rename conversation: "+open.textContent);
         rename.addEventListener("click",async()=>{const title=window.prompt("Rename this conversation (up to 80 characters):",item.title||"");if(title===null)return;const next=title.trim();if(!next||next.length>80){showError("A conversation title must be between 1 and 80 characters.");return;}rename.disabled=true;try{await request("/api/chaos/conversations/"+encodeURIComponent(item.id),{method:"PATCH",body:JSON.stringify({action:"rename",title:next})});await refreshConversations();showError("");}catch(e){showError(e.message);rename.disabled=false;}});
         const del=document.createElement("button");del.type="button";del.className="conversation-delete";del.textContent="×";del.title="Move to Recently Deleted";del.setAttribute("aria-label","Delete conversation: "+open.textContent);
-        del.addEventListener("click",async()=>{if(busy){showError("Wait until Miss Chaos finishes replying before deleting a conversation.");return;}if(!confirm("Move this conversation to Recently Deleted? You can restore it for 30 days before permanent deletion."))return;del.disabled=true;showError("");try{await request("/api/chaos/conversations/"+encodeURIComponent(item.id),{method:"DELETE"});const wasActive=activeConversation===item.id;if(wasActive){activeConversation=null;adminViewing=false;}const remaining=await refreshConversations();if(wasActive){if(remaining.length)await openConversation(remaining[0].id);else showWelcome();}}catch(e){showError(e.message);del.disabled=false;}});
+        del.addEventListener("click",async()=>{if(busy){showError("Wait until Miss Chaos finishes replying before deleting a conversation.");return;}if(!confirm("Move this conversation to Recently Deleted? You can restore it for 30 days before permanent deletion."))return;del.disabled=true;showError("");try{await request("/api/chaos/conversations/"+encodeURIComponent(item.id),{method:"DELETE"});const wasActive=activeConversation===item.id;if(wasActive){activeConversation=null;}const remaining=await refreshConversations();if(wasActive){if(remaining.length)await openConversation(remaining[0].id);else showWelcome();}}catch(e){showError(e.message);del.disabled=false;}});
         row.append(open,rename,del);
       }
       listEl.append(row);
@@ -449,98 +353,28 @@
     await refreshConversations();
     input.focus();
   }
-  const adminSearch=$("#admin-chaos-search"),adminFilter=$("#admin-chaos-status"),adminList=$("#admin-chaos-list"),adminMessage=$("#admin-chaos-status-message");
-  let adminOffset=0; const adminPageSize=100;
-  function archiveStatus(text,error=false){adminMessage.textContent=text;adminMessage.classList.toggle("error",error);adminMessage.hidden=!text;}
-  async function refreshAdminArchive(){
-    if(!isAdmin)return [];
-    archiveStatus("Loading archive…");
-    try{
-      const query=new URLSearchParams({status:adminFilter.value,q:adminSearch.value.trim(),offset:String(adminOffset),limit:String(adminPageSize)});
-      const data=await request("/api/admin/chaos/conversations?"+query.toString()),items=data.conversations||[];
-      adminList.replaceChildren();
-      if(!items.length){const p=document.createElement("p");p.className="muted";p.textContent="No conversations match this filter.";adminList.append(p);}
-      for(const item of items){
-        const card=document.createElement("article");card.className="admin-chaos-card";
-        const title=document.createElement("strong");title.textContent=item.title||"Untitled conversation";
-        const meta=document.createElement("p");meta.className="admin-chaos-meta";meta.textContent="@"+item.username+" · "+item.message_count+" messages · "+(item.deleted_at?"Deleted "+new Date(item.deleted_at).toLocaleString():"Active");
-        const actions=document.createElement("div");actions.className="admin-chaos-actions";
-        const view=document.createElement("button");view.type="button";view.textContent="View";view.addEventListener("click",()=>adminOpenConversation(item.id));actions.append(view);
-        function addAction(action,label,confirmText){
-          const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",async()=>{if(confirmText&&!confirm(confirmText))return;b.disabled=true;archiveStatus("");try{await request("/api/admin/chaos/conversations/"+encodeURIComponent(item.id),{method:"PATCH",body:JSON.stringify({action})});await refreshAdminArchive();}catch(e){archiveStatus(e.message||"Archive action failed.",true);b.disabled=false;}});actions.append(b);
-        }
-        if(item.deleted_at){addAction("restore","Restore");addAction("purge","Permanently delete","Permanently erase this conversation and all its messages? This cannot be undone.");}
-        else addAction("delete","Move to Recently Deleted","Move this user's conversation to Recently Deleted for 30 days?");
-        card.append(title,meta,actions);adminList.append(card);
-      }
-      const total=Number(data.total||0);$("#admin-chaos-page").textContent=total?("Showing "+(adminOffset+1)+"–"+Math.min(adminOffset+items.length,total)+" of "+total):"No results";$("#admin-chaos-prev").disabled=adminOffset===0;$("#admin-chaos-next").disabled=adminOffset+items.length>=total;archiveStatus(total+" conversation(s) found. Use Next to browse every result.");return items;
-    }catch(e){archiveStatus(e.message||"Couldn't load the archive.",true);return [];}
-  }
-  async function adminOpenConversation(id){
-    if (busy) { showError("Wait for the current reply before opening the archive."); return; }
-    saveDraft(); chatPhoto?.clear(); ++conversationLoadVersion;
-    chatPhoto?.setBusy(true);
-    showError("");adminViewing=true;activeConversation=null;input.disabled=true;sendButton.disabled=true;
-    try{
-      const data=await request("/api/admin/chaos/conversations/"+encodeURIComponent(id)+"/messages");
-      messagesEl.replaceChildren();
-      const intro=document.createElement("div");intro.className="welcome-card";
-      const eyebrow=document.createElement("p");eyebrow.className="eyebrow";eyebrow.textContent="ADMIN ARCHIVE · @"+data.conversation.username;
-      const title=document.createElement("h2");title.textContent=data.conversation.title||"Untitled conversation";
-      const note=document.createElement("p");note.textContent="Read-only administrator view. Sending messages is disabled.";
-      intro.append(eyebrow,title,note);messagesEl.append(intro);
-      for(const m of (data.messages||[]))addMessage(m.role,m.content,(m.role==="assistant"?"Miss Chaos":"User")+" · "+new Date(m.created_at).toLocaleString());
-      scrollToBottom();
-    }catch(e){showError(e.message||"Couldn't load this conversation.");}
-  }
   async function init() {
     try {
       statusEl.textContent = "Checking connection…";
-      const me = window.KnightfallIdentity?.available===true ? await window.KnightfallIdentity.initial() : await request("/api/auth/me");
-      if (!me?.user) { location.href = "/auth.html?next=" + encodeURIComponent(location.pathname+location.search); return; }
-       if(partnerCompanion){
-         const scope=await request("/api/chaos/companion");
-         if(scope.role!=="partner"||scope.permissions?.can_development_lead!==true||me.user.role!=="admin"){location.replace("/miss-chaos.html");return;}
-       }
-       if(ownerCompanion||adminCompanion){
-         const scope=await request("/api/chaos/companion");
-         if(ownerCompanion&&scope.role!=="owner"||adminCompanion&&(!["admin","partner"].includes(scope.role)||me.user.role!=="admin")){location.replace("/miss-chaos.html");return;}
-         document.title=ownerCompanion?"Osiris · Private Miss Chaos | Knightfall":"Administrator · Private Miss Chaos | Knightfall";
-         const heading=$(".chaos-identity h1"),eyebrow=$(".chaos-identity .eyebrow");
-         if(heading)heading.textContent=ownerCompanion?"Osiris · Private Miss Chaos":"Administrator · Private Miss Chaos";
-         if(eyebrow)eyebrow.textContent=ownerCompanion?"𓂀 OSIRIS · VERIFIED OWNER WORKSPACE":"⚙ ADMINISTRATOR · VERIFIED STAFF WORKSPACE";
-       }
-      isAdmin = ["admin", "god"].includes(me.user.role);
-      if(isAdmin&&!advancedBar.querySelector("[data-staff-source]")){
-        for(const [label,prompt] of [
-          ["Inspect File","Inspect public/miss-chaos.js lines 1-55"],
-          ["CI Health","Check Knightfall CI health"]
-        ]){
-          const b=document.createElement("button");b.type="button";b.dataset.staffSource="true";
-          b.textContent=label;b.title=prompt;
-          b.style.cssText="border:1px solid #84e89c80;background:#12231d;color:#d9ffe9;border-radius:999px;padding:.4rem .7rem;cursor:pointer;font:inherit;font-size:.78rem";
-          b.addEventListener("click",()=>{
-            if(input.disabled)return;
-            input.value=prompt+(input.value.trim()?"\n\n"+input.value.trim():"");
-            input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();
-          });
-          advancedBar.append(b);
-        }
+      const me = await request("/api/auth/me");
+      if (!me?.user || me.user.role !== "owner") {
+        statusEl.textContent = "Owner access required";
+        showError("Miss Chaos is restricted to the authenticated owner.");
+        return;
       }
-      // Unreported member AI chats are reviewed only in the God-only Eye of Horus.
-      if (isAdmin) $("#admin-chaos-archive").hidden = true;
+      document.title = "Miss Chaos | Private Workspace";
       // Optional memory panel must not delay or disable chat.
       refreshMemories().catch(error=>showMemoryStatus(error.message,true));
       const conversations = await refreshConversations();
       statusEl.textContent = "Connected · AI model availability checked on send";
       if (conversations.length) await openConversation(conversations[0].id,{refreshList:false});
       else showWelcome();
-      // Knightfall Scribe keeps all original files on device. The short excerpt only
+      // Miss Chaos Scribe keeps all original files on device. The short excerpt only
       // enters the composer after an explicit handoff; sending remains manual.
       try {
-        const raw=sessionStorage.getItem("knightfall:textract-draft");
+        const raw=sessionStorage.getItem("miss-chaos:textract-draft");
         if(raw){
-          sessionStorage.removeItem("knightfall:textract-draft");
+          sessionStorage.removeItem("miss-chaos:textract-draft");
           const staged=JSON.parse(raw);
           const value=String(staged?.text||"");
           if(Number.isFinite(staged?.at)&&Date.now()-staged.at<10*60*1000&&value.length>0&&value.length<=3900){
@@ -557,9 +391,9 @@
       // A published or owner-authorized derived chart is transferred only by a click;
       // no raw birth date, UTC timestamp, or coordinates enter session storage.
       try {
-        const transfer=sessionStorage.getItem("knightfall:cosmic-reading");
+        const transfer=sessionStorage.getItem("miss-chaos:cosmic-reading");
         if(transfer){
-          sessionStorage.removeItem("knightfall:cosmic-reading");
+          sessionStorage.removeItem("miss-chaos:cosmic-reading");
           const payload=JSON.parse(transfer),chart=payload?.chart;
           if(chart?.bodies)prepareCosmicReading(chart,"Your saved chart loaded. Review the draft before sending.","owner");
         }
@@ -572,13 +406,7 @@
   }
   $("#new-chat").addEventListener("click", async () => { try { showDeleted=false; $("#show-deleted").setAttribute("aria-pressed","false"); $("#show-deleted").textContent="Recently Deleted"; await newConversation(); } catch (e) { showError(e.message); } });
   $("#show-deleted").addEventListener("click",async()=>{showDeleted=!showDeleted;$("#show-deleted").setAttribute("aria-pressed",String(showDeleted));$("#show-deleted").textContent=showDeleted?"← Back to conversations":"Recently Deleted";try{await refreshConversations();}catch(e){showError(e.message);}});
-  conversationSearch?.addEventListener("input",()=>{clearTimeout(conversationSearchTimer);conversationSearchTimer=setTimeout(async()=>{try{await refreshConversations();}catch(e){showError(e.message);}},220);});
-  $("#admin-chaos-refresh").addEventListener("click",()=>{adminOffset=0;refreshAdminArchive();});
-  $("#admin-chaos-status").addEventListener("change",()=>{adminOffset=0;refreshAdminArchive();});
-  $("#admin-chaos-prev").addEventListener("click",()=>{adminOffset=Math.max(0,adminOffset-adminPageSize);refreshAdminArchive();});
-  $("#admin-chaos-next").addEventListener("click",()=>{adminOffset+=adminPageSize;refreshAdminArchive();});
-  let archiveSearchTimer; $("#admin-chaos-search").addEventListener("input",()=>{clearTimeout(archiveSearchTimer);adminOffset=0;archiveSearchTimer=setTimeout(refreshAdminArchive,250);});
-  const astroTools = $("#astrology-tools");
+  conversationSearch?.addEventListener("input",()=>{clearTimeout(conversationSearchTimer);conversationSearchTimer=setTimeout(async()=>{try{await refreshConversations();}catch(e){showError(e.message);}},220);});  const astroTools = $("#astrology-tools");
   const astrologyPrompts = {
     natal:"I would like an in-depth natal chart interpretation. Please tell me what birth details and calculated placements you need, explain tropical vs. sidereal if relevant, and do not guess planetary positions.",
     compatibility:"Help me explore astrological compatibility in depth. Tell me what chart details you need for both people and explain synastry, major aspects, and limitations without claiming fate is predetermined.",
@@ -600,15 +428,15 @@
   };
   astroUnknown.addEventListener("change",syncUnknownAstroTime);
   syncUnknownAstroTime();
-  window.KnightfallBirthTime?.populate("astro-timezone");
+  window.MissChaosBirthTime?.populate("astro-timezone");
   const astroPreview=$("#astro-preview");
   function prepareCosmicReading(chart,message,subject="owner"){
-    if(!chart?.bodies||!window.KnightfallCosmic)throw Error("Chart visualization is unavailable. Refresh the page.");
+    if(!chart?.bodies||!window.MissChaosCosmic)throw Error("Chart visualization is unavailable. Refresh the page.");
     latestSavedChart=chart;latestTransitChart=null;latestChartSubject=subject;$("#astro-save-chart").disabled=false;
     $("#astro-overlay").hidden=true;$("#astro-transit-only").hidden=true;$("#astro-natal-back").hidden=true;
     moodSelect.value="astrology";moodSelect.dispatchEvent(new Event("change"));
-    astroPreview.hidden=false;window.KnightfallCosmic.render(astroPreview,chart);
-    input.value=window.KnightfallCosmic.prompt(chart,subject);
+    astroPreview.hidden=false;window.MissChaosCosmic.render(astroPreview,chart);
+    input.value=window.MissChaosCosmic.prompt(chart,subject);
     input.dispatchEvent(new Event("input"));
     $("#astro-chart-status").textContent=message;
     input.focus();
@@ -638,7 +466,7 @@
   const astroCityInput=$("#astro-city"),astroCitySearch=$("#astro-city-search"),astroCityResults=$("#astro-city-results"),astroCityStatus=$("#astro-city-status");
   function clearAstroCity(){
     astroCityVersion++;
-    window.KnightfallGeoTimezone?.clearAuto($("#astro-timezone"));
+    window.MissChaosGeoTimezone?.clearAuto($("#astro-timezone"));
     $("#astro-latitude").value="";$("#astro-longitude").value="";
     astroCityResults.replaceChildren(new Option("Search for a city first",""));astroCityResults.disabled=true;
   }
@@ -648,7 +476,7 @@
     $("#astro-latitude").value=place?.dataset.lat||"";
     $("#astro-longitude").value=place?.dataset.lon||"";
     if($("#astro-latitude").value&&$("#astro-longitude").value){
-      const suggestion=window.KnightfallGeoTimezone?.setSuggestion($("#astro-timezone"),$("#astro-latitude").value,$("#astro-longitude").value);
+      const suggestion=window.MissChaosGeoTimezone?.setSuggestion($("#astro-timezone"),$("#astro-latitude").value,$("#astro-longitude").value);
       $("#astro-timezone-status").textContent=suggestion?.message||"Time-zone suggestion unavailable. Enter one manually.";
     }
     astroCityStatus.textContent=$("#astro-latitude").value?"Selected: "+place.textContent:"Choose a matching location.";
@@ -708,7 +536,7 @@
     const timezone=$("#astro-timezone").value.trim();
     if(timezone){
       try{
-        const resolved=window.KnightfallBirthTime.resolve(local,timezone,$("#astro-fold").value);
+        const resolved=window.MissChaosBirthTime.resolve(local,timezone,$("#astro-fold").value);
         utc=resolved.chosen.utc;
         $("#astro-utc-offset").value=resolved.chosen.offset;
       }catch(error){status.textContent=error.message;return;}
@@ -727,12 +555,12 @@
       latestNatalUtc = utc;
       latestSavedChart=chart;latestTransitChart=null;latestChartSubject="me";
       $("#astro-overlay").hidden=true;$("#astro-transit-only").hidden=true;$("#astro-natal-back").hidden=true;
-      astroPreview.hidden=false;window.KnightfallCosmic?.render(astroPreview,chart);
+      astroPreview.hidden=false;window.MissChaosCosmic?.render(astroPreview,chart);
       const placements = Object.entries(chart.bodies || {}).map(([name,p]) => name + ": " + p.sign + " " + p.degree_in_sign.toFixed(1) + "°" + (p.retrograde ? " (retrograde)" : "")).join("; ");
       const aspects = (chart.aspects || []).slice(0,18).map(a => a.a + " " + a.type + " " + a.b + " (orb " + a.orb + "°)").join("; ");
       const houseInfo = chart.angles ? " Ascendant: " + chart.angles.ascendant_sign + " " + (chart.angles.ascendant % 30).toFixed(1) + " degrees. Midheaven: " + chart.angles.midheaven_sign + " " + (chart.angles.midheaven % 30).toFixed(1) + " degrees. House system: " + chart.angles.house_system + ". Planetary houses: "  + Object.entries(chart.house_placements || {}).map(([name,house]) => name + " house " + house).join("; ") + "." : " Ascendant and houses unavailable without birth coordinates.";
       moodSelect.value = "astrology"; moodSelect.dispatchEvent(new Event("change"));
-      input.value = window.KnightfallCosmic?.prompt(chart,"me") || ("Interpret this calculated tropical chart symbolically: "+placements+". Aspects: "+aspects+". "+houseInfo);
+      input.value = window.MissChaosCosmic?.prompt(chart,"me") || ("Interpret this calculated tropical chart symbolically: "+placements+". Aspects: "+aspects+". "+houseInfo);
       input.dispatchEvent(new Event("input"));
       status.textContent = "Calculated " + Object.keys(chart.bodies || {}).length + " planetary positions and " + (chart.aspects || []).length + " major aspects. Reading prepared below; review and press Send.";
       input.focus();
@@ -740,13 +568,13 @@
     finally { button.disabled = false; }
   });
   function showTransitView(view){
-    if(!window.KnightfallCosmic||!latestTransitChart?.bodies)throw Error("Calculate transits before changing chart views.");
+    if(!window.MissChaosCosmic||!latestTransitChart?.bodies)throw Error("Calculate transits before changing chart views.");
     if(view==="overlay"&&latestSavedChart?.bodies){
-      window.KnightfallCosmic.render(astroPreview,latestSavedChart,{kind:"overlay",transitChart:latestTransitChart});
+      window.MissChaosCosmic.render(astroPreview,latestSavedChart,{kind:"overlay",transitChart:latestTransitChart});
     }else if(view==="natal"&&latestSavedChart?.bodies){
-      window.KnightfallCosmic.render(astroPreview,latestSavedChart);
+      window.MissChaosCosmic.render(astroPreview,latestSavedChart);
     }else{
-      window.KnightfallCosmic.render(astroPreview,latestTransitChart,{kind:"transit"});
+      window.MissChaosCosmic.render(astroPreview,latestTransitChart,{kind:"transit"});
       view="transit";
     }
     astroPreview.hidden=false;
@@ -760,7 +588,7 @@
     if(!latestSavedChart?.bodies){$("#astro-chart-status").textContent="Calculate or load your natal chart first.";return;}
     if(latestTransitChart?.bodies)showTransitView("natal");
     else{
-      window.KnightfallCosmic.render(astroPreview,latestSavedChart);
+      window.MissChaosCosmic.render(astroPreview,latestSavedChart);
       $("#astro-natal-back").hidden=true;
     }
     $("#astro-chart-status").textContent="Natal wheel restored. Derived chart data stays in this browser session.";
@@ -783,13 +611,13 @@
       const chart = await request("/api/chaos/astrology/chart", {method:"POST",body:JSON.stringify(body)});
       const positions = chart.transit_bodies || chart.bodies || {};
       latestTransitChart={bodies:positions};
-      if(window.KnightfallCosmic){
+      if(window.MissChaosCosmic){
         showTransitView(latestSavedChart?.bodies?"overlay":"transit");
       }
       const placements = Object.entries(positions).map(([name,p]) => name + " " + p.sign + " " + p.degree_in_sign.toFixed(1) + "°" + (p.retrograde ? " Rx" : "")).join("; ");
-      const links=chart.transit_aspects || (latestSavedChart&&window.KnightfallCosmic?window.KnightfallCosmic.transitAspects({bodies:positions},latestSavedChart):null);
+      const links=chart.transit_aspects || (latestSavedChart&&window.MissChaosCosmic?window.MissChaosCosmic.transitAspects({bodies:positions},latestSavedChart):null);
       const aspects=(links||chart.aspects||[]).slice(0,22).map(a=>links?a.transit+" "+a.type+" natal "+a.natal+" (orb "+a.orb+"°)":a.a+" "+a.type+" "+a.b+" (orb "+a.orb+"°)").join("; ");
-      const transitMeanings=latestSavedChart?.bodies&&Array.isArray(links)?window.KnightfallCosmicLexicon?.transitBrief?.(latestSavedChart,{bodies:positions},links)||"":".";
+      const transitMeanings=latestSavedChart?.bodies&&Array.isArray(links)?window.MissChaosCosmicLexicon?.transitBrief?.(latestSavedChart,{bodies:positions},links)||"":".";
       moodSelect.value = "astrology"; moodSelect.dispatchEvent(new Event("change"));
       input.value = ("Interpret these calculated tropical transits symbolically, not as scientific predictions. "+(latestChartSubject==="member"?"These are transits to another member\u0027s publicly shared natal placements, not mine. ":"")+"UTC: "+utc+". Transit positions: "+placements+". "+(links?"Transit-to-natal aspects: ":"Current aspects: ")+aspects+". "+transitMeanings+" Discuss timing uncertainty and grounded reflection; do not claim fixed outcomes.").slice(0,3900);
       input.dispatchEvent(new Event("input"));
@@ -849,7 +677,7 @@
     event.preventDefault();
     const message = input.value.trim() || (chatPhoto?.hasImage()?"Describe this image, noting what is visible and what is uncertain.":"");
     const sendingPhoto=chatPhoto?.hasImage()===true;
-    if (adminViewing) { showError("Administrator archive is read-only. Open one of your own conversations to chat."); return; }
+    
     if (!message || busy) return;
     busy = true; sendButton.disabled = true; chatPhoto?.setBusy(true); showError("");setStreaming(true);
     input.value = ""; input.dispatchEvent(new Event("input"));
@@ -908,7 +736,7 @@
       if(!newerDraft.trim()){input.value=message;input.dispatchEvent(new Event("input"));}
       showError((error.message || "Reply unavailable.") + " Check the conversation history before retrying, since the server may have saved the message.");
       if(newerDraft.trim()){const recover=document.createElement("button");recover.type="button";recover.className="message-copy";recover.textContent="Copy attempted message";recover.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(message);recover.textContent="Copied";}catch{recover.textContent="Copy unavailable";}});errorEl.append(document.createTextNode(" Your newer draft is unchanged. "),recover);}
-    } finally { busy = false;setStreaming(false); sendButton.disabled = adminViewing; chatPhoto?.setBusy(false);syncJump(); }
+    } finally { busy = false;setStreaming(false); sendButton.disabled = false; chatPhoto?.setBusy(false);syncJump(); }
   });
   try{speakReplies=localStorage.getItem("missChaosSpeakReplies")==="1";}catch{}
   $("#speak-toggle").setAttribute("aria-pressed",String(speakReplies));

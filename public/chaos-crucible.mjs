@@ -143,7 +143,7 @@ if(root){
    if(!confirm("Clear this discipline's unsaved brief? Other discipline drafts stay in this browser tab."))return;
    form.reset();checkedByKind.delete(selectedKind);progressByKind.delete(selectedKind);shelfIdByKind.delete(selectedKind);
    $("#crucible-proof-notes").value="";renderTrack();recompute();
-   status("The current brief was cleared. Nothing was deleted from saved Knightfall memos.");
+   status("The current brief was cleared. Nothing was deleted from saved Miss Chaos memories.");
  });
  $("#crucible-copy").addEventListener("click",async()=>{
    if(!currentBrief)return;

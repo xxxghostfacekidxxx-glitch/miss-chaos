@@ -44,7 +44,7 @@
     "dev": "vite",
     "lint": "eslint .",
     "preview": "npm run build && vite preview",
-    "test:miss-chaos:core": "node --test backend/chaos-independent-runtime.test.mjs scripts/miss-chaos-native-v3.test.mjs src/worker/owner-access.test.mjs scripts/miss-chaos-shell.test.mjs scripts/astrology.test.mjs scripts/cosmic-chart.test.mjs scripts/cosmic-lexicon.test.mjs scripts/profile-birth-chart-runtime.test.mjs scripts/research-roster.test.mjs scripts/standalone-boundary.test.mjs",
+    "test:miss-chaos:core": "node --test backend/chaos-independent-runtime.test.mjs scripts/miss-chaos-native-v3.test.mjs src/worker/owner-access.test.mjs scripts/miss-chaos-shell.test.mjs scripts/astrology.test.mjs scripts/cosmic-chart.test.mjs scripts/cosmic-lexicon.test.mjs scripts/profile-birth-chart-runtime.test.mjs scripts/research-roster.test.mjs scripts/standalone-boundary.test.mjs scripts/miss-chaos-native.test.mjs scripts/chaos-transcriber.test.mjs",
     "test:textract": "node --test scripts/chaos-textract.test.mjs",
     "build:textract-vendor": "node scripts/build-textract-vendor.mjs"
   },

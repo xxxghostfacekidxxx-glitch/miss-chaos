@@ -12,7 +12,7 @@ Last updated: 2026-12-21
 - The original `knightfall-forum` D1 database, Knightfall session namespace, and original Knightfall R2 buckets remain present.
 - The production `maintenance_mode` setting was read directly from the original Knightfall D1 database and is `false` at this checkpoint.
 - The standalone `miss-chaos` repository exists and GitHub visibility was independently rechecked as **PRIVATE** on 2026-12-21. Do not add credentials, secrets, private archives, production exports, or personal conversations to Git; use Cloudflare secrets and protected storage.
-- The standalone Miss Chaos repository is still a source migration, not a production cutover. Its Wrangler config disables `workers.dev`, its package metadata sets `publish: false`, and the standalone application bundle is deployed to Worker `miss-chaos` and routed through `miss-chaos.ash-fall.com`, behind the dedicated owner-only Access app. TLS certificate validation is still processing.
+- The standalone Miss Chaos repository is still a source migration, not a production cutover. Its Wrangler config disables `workers.dev`, its package metadata sets `publish: false`, and the standalone application bundle is deployed to Worker `miss-chaos` and routed through `miss-chaos.ash-fall.com`, behind the dedicated owner-only Access app. TLS certificate is active.
 - The separate US-jurisdiction `miss-chaos-private` D1 database and R2 bucket exist. Read-only counts in D1 match the documented checkpoint: 10 conversations, 50 messages, and 2 memories.
 - Miss Chaos source and integration code still exists in the original Knightfall repository. Keep Knightfall production, its original D1/KV/R2 resources, and its deployment intact until a separately approved, fully tested cutover and rollback plan is complete.
 - At audit time, the last confirmed production Pages deployment was successful; newer main-branch commits were still passing through Pages deployment. Verify the exact deployed commit in Cloudflare before treating those newer changes as live.
@@ -195,7 +195,7 @@ The dedicated GitHub Actions vendor workflow completed successfully and committe
 
 ## Latest verification note
 
-The prior migration checkpoint passed 17 core tests, 5 Textract regression tests, and the production build. The astrology expansion added more tests and the first run exposed a malformed regular expression in one new test (not an application failure). That test was corrected; a fresh CI result for the corrected revision has not yet been observed. Do not treat the latest astrology changes as fully verified until the next run completes.
+The latest Cloudflare Workers Build passed lint, 57 core tests, 6 Textract tests, TypeScript compilation, and Vite production build. The default inference engine was updated to the currently listed `@cf/ibm-granite/granite-4.0-h-micro` model. A high-severity npm audit finding from the production dependency install remains to be identified and triaged.
 
 ## Research roster extraction
 
@@ -249,7 +249,7 @@ This checkpoint supersedes older historical statements in this document wherever
 - GitHub repository visibility is Private.
 - Created a dedicated Cloudflare Access self-hosted application for `miss-chaos.ash-fall.com`. It uses the existing One-time PIN identity provider, a 12-hour session, and one allow policy matching only the connected Cloudflare account email. No wildcard or everyone policy exists.
 - The Access application audience is stored in the standalone `wrangler.json` as a non-secret variable. The Worker runtime receives `OWNER_EMAIL` as a Cloudflare secret; it is not committed to Git. The verifier supports exact email matching and optional additional exact subject matching.
-- Created the `miss-chaos` Worker with a temporary 503 placeholder. `workers_dev` is disabled, and no custom domain is attached. The placeholder is not a public application.
+- The `miss-chaos` Worker was initially created with a temporary 503 placeholder and `workers_dev` disabled. That placeholder was superseded by the production app deployment below.
 - Connected the private GitHub repository to Cloudflare Workers Builds. The build command runs locked dependency installation, ESLint, core tests, Textract tests, and the production build before `wrangler deploy`. Previews are disabled.
 - First build attempt stopped before lint because the build environment's `NODE_ENV=production` omitted development dependencies. The build command was corrected to use `npm ci --include=dev`. A second build for commit `37b69e5be5d73aaedd4850c8f0c0d81a3b451023` is queued; its final result must be checked before attaching the hostname.
 - The Cloudflare account has not reached its Workers Builds minute limit at this checkpoint.
@@ -261,4 +261,8 @@ This checkpoint supersedes older historical statements in this document wherever
 - Deployed Worker version: `9ac16029-2a30-4c49-a0bf-9943e731588e`.
 - Domain `miss-chaos.ash-fall.com` is attached to Worker `miss-chaos`; preview routing and `workers.dev` remain disabled.
 - Cloudflare Access is configured for a single email allow rule, One-time PIN identity provider, and 12-hour session. Worker-side JWT verification additionally checks the exact `OWNER_EMAIL` secret.
-- TLS certificate is still pending DNS validation. Both required TXT records have been created and are processing. Do not call the app fully browser-verified until the certificate becomes active and an owner login is tested.
+- TLS certificate is active. The external web-fetch tool cannot complete an owner-only browser session, so the first interactive owner login still needs confirmation from the account holder.
+
+- Latest deployed Worker version after the model-catalog correction: `3d23192e-ff48-4735-82f1-caf84d3da447`.
+- Latest successful build: `6b1d687e-77a5-4a5c-a308-cfa9fa6e8148`, commit `677f7694741cde7fb4c9501da8db2ccfeb7fd439`.
+- Default chat engine now uses `@cf/ibm-granite/granite-4.0-h-micro`, confirmed in the live Cloudflare model catalog. The account's Workers AI free allocation applies; usage beyond included allowance may be billable.

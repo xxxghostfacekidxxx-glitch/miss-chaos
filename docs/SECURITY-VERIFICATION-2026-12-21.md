@@ -64,7 +64,7 @@ The pre-existing successful CI run #216 predates these latest client changes. Th
 
 ## Latest repository checkpoint
 
-- Latest recorded main-branch commit at this checkpoint: `b14f535fc41bc3cc8c069e368e27278d1f3fcc6e`.
+- Latest source-code checkpoint covered by this verification: `f7ace3dd3f751c7b49af3d9ec9602a18a9e15e68`. Later main-branch commits update the verification record.
 - GitHub API metadata confirms the repository remains Private.
 - No standalone Worker or dedicated Access application has been created. The application remains unpublished by design.
 - Do not bypass the missing CI runner by deploying manually. Restore GitHub Actions execution first, then pass the release gates.

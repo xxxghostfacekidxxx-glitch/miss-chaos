@@ -243,7 +243,7 @@ proposeButton.addEventListener("click",async()=>{
   if(!diff)throw Error("The code tool did not return a real diff.");
   if(code.value!==candidate)throw Error("Editor changed during verification. Stage again.");
   reviewPacket=[
-   "KNIGHTFALL / MISS CHAOS / HUMAN REVIEW REQUIRED",
+   "MISS CHAOS / HUMAN REVIEW REQUIRED",
    "Status: PROPOSAL ONLY. Not committed, CI-tested or deployed.",
    "Repository: xxxghostfacekidxxx-glitch/miss-chaos",
    "Branch inspected: main",

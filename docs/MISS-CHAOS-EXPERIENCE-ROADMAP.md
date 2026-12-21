@@ -16,7 +16,7 @@ Miss Chaos is an independent, owner-only AI platform. One human owner uses the p
 - Migration of the owner's 10 conversations, 50 messages, and two saved memories.
 - Migration of Moonology and Shadow Work source modules; no old owner journal entries existed.
 - Private R2 bucket created for future owner uploads.
-- Knightfall public website and API entry points shut down.
+- Knightfall remains live as the separate primary platform; the standalone Miss Chaos application has not been deployed.
 
 ## Feature work
 
@@ -58,3 +58,14 @@ Miss Chaos is an independent, owner-only AI platform. One human owner uses the p
 - Complete backend and browser integration tests.
 - Confirm D1/R2 backup and restore.
 - Deploy only after explicit owner approval.
+
+
+## Standalone extraction cleanup — 2026-12-21
+
+- Removed the multi-user administrator conversation archive and all client-side admin/partner role branches. The standalone client now accepts only the owner identity returned by its owner-gated API.
+- Removed the legacy Knightfall identity fallback, companion-mode query parameter, and direct references to the Knightfall API from the active chat and reply-formatting paths.
+- Renamed the locally bundled astrology/time-zone globals to the Miss Chaos namespace so the standalone client no longer depends on Knightfall global names.
+- Paused the old Radar integration because it called the Knightfall API directly. Moonology and Shadow Work remain separate workspace pages; Radar can return only after same-origin owner-gated endpoints are implemented.
+- Removed the incomplete image-upload controls from the standalone shell because the current Worker intentionally rejects image analysis until a private vision endpoint is implemented. Text chat remains available.
+- Added automated boundary tests and a quality-gates workflow for lint, core tests, Textract tests, TypeScript/Vite build, and a non-publishing Wrangler dry run.
+- These changes do not deploy Miss Chaos or change Knightfall production. Cloudflare Access setup and owner-only release acceptance remain mandatory.

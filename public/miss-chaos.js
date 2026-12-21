@@ -42,8 +42,6 @@
     ["Contrast", "Check contrast between #ff4f9a and #110d1c"],
     ["Yardage", "Help me estimate how much fabric to buy. Ask me for usable fabric width, measured cut piece dimensions, piece counts, grain direction and reserve percentage. Never invent missing sizes."],
     ["Inbox", "Show my recent Miss Chaos conversations"],
-    ["My Tasks", "Show our shared handoff task board and summarize the unfinished tasks. Only use tasks I have access to."],
-    ["Bot Fleet", "Show my bot fleet and the owner-published bots available to me."],
     ["3D Assets", "Find free CC0 models on Poly Haven for "],
     ["Textures", "Find CC0 textures on Poly Haven for "],
     ["Museum", "Find historical costumes at The Met"],

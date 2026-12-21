@@ -36,5 +36,6 @@
   "vars": {
     "DAILY_CHAT_LIMIT": "20"
   },
-  "workers_dev": false
+  "workers_dev": false,
+  "keep_vars": true
 }

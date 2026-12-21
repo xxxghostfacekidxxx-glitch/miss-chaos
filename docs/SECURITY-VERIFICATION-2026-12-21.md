@@ -16,9 +16,9 @@ This document records live account read-backs. It supersedes older status statem
 
 - A Worker named `miss-chaos` is deployed with the standalone application bundle. `workers_dev` and preview URLs are disabled. The custom domain `miss-chaos.ash-fall.com` is attached and routed through the dedicated owner-only Access application.
 - The Cloudflare Worker inventory currently contains Knightfall services and the maintenance hold Worker; the standalone Miss Chaos service is not published.
-- A dedicated self-hosted Cloudflare Access application now exists for `miss-chaos.ash-fall.com`, with one allow policy for the connected Cloudflare account email and the existing One-time PIN identity provider. It uses a 12-hour session. The Worker domain is attached and DNS is proxied. The Advanced certificate is pending validation; the two required `_acme-challenge.miss-chaos.ash-fall.com` TXT records have been added and are processing.
+- A dedicated self-hosted Cloudflare Access application now exists for `miss-chaos.ash-fall.com`, with one allow policy for the connected Cloudflare account email and the existing One-time PIN identity provider. It uses a 12-hour session. The Worker domain is attached and DNS is proxied. The Advanced certificate is active; the two required `_acme-challenge.miss-chaos.ash-fall.com` TXT records were accepted.
 - The future Worker configuration deliberately sets `workers_dev: false`.
-- The Worker is routed only through `miss-chaos.ash-fall.com`. The dedicated owner-only Access application and single-email allow policy are configured; `OWNER_EMAIL` is stored as a Worker secret and the Access team domain/audience are configured as runtime variables. TLS certificate validation is still processing.
+- The Worker is routed only through `miss-chaos.ash-fall.com`. The dedicated owner-only Access application and single-email allow policy are configured; `OWNER_EMAIL` is stored as a Worker secret and the Access team domain/audience are configured as runtime variables. TLS certificate is active.
 - The current Knightfall production Worker, Pages project, domain, and data resources must not be removed or repointed as part of this standalone setup.
 
 ## Private data resources
@@ -87,3 +87,15 @@ The pre-existing successful CI run #216 predates these latest client changes. Th
 - Wrangler provisioned the default-jurisdiction R2 bucket used by the binding. The earlier empty US-jurisdiction duplicate bucket was verified empty and deleted. The remaining default bucket is empty and correctly bound.
 - Cloudflare Access app policy still contains exactly one allow rule for the connected Cloudflare account email. The app is configured for One-time PIN and a 12-hour session.
 - Certificate pack status is `pending_validation`. Two TXT challenge records have been created and are currently `processing`; HTTPS/browser verification is not complete yet.
+
+## Latest deployed runtime
+
+- Latest successful build: `6b1d687e-77a5-4a5c-a308-cfa9fa6e8148`.
+- Deployed Worker version: `3d23192e-ff48-4735-82f1-caf84d3da447`.
+- Core regression suite: 57 passed, 0 failed.
+- Textract regression suite: 6 passed, 0 failed.
+- ESLint, TypeScript, and Vite production build all passed.
+- Default chat model: `@cf/ibm-granite/granite-4.0-h-micro`, confirmed present in the live Cloudflare model catalog and selected as the lower-cost default with function-calling support.
+- TLS certificate pack is active.
+- The only remaining live verification is an interactive owner login from the browser. The web retrieval environment cannot access the owner-protected app, which is expected for an authenticated private workspace.
+- One high-severity npm audit finding was reported by the dependency installation step. It has not yet been identified or remediated; run a production dependency audit before treating the dependency tree as fully security-cleared.

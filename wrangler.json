@@ -34,7 +34,9 @@
     }
   ],
   "vars": {
-    "DAILY_CHAT_LIMIT": "20"
+    "DAILY_CHAT_LIMIT": "20",
+    "ACCESS_TEAM_DOMAIN": "knightfall-501.cloudflareaccess.com",
+    "ACCESS_AUD": "87198c0560824f6b9d1f6c12aedc0aa010727cddbef5c3c7b6bf4c0dc53df0e1"
   },
   "workers_dev": false,
   "keep_vars": true

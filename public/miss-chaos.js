@@ -96,7 +96,7 @@
   historyToggle?.addEventListener("click",()=>{const open=historyToggle.getAttribute("aria-expanded")!=="true";setHistory(open);if(open)historyPanel.scrollIntoView({block:"nearest"});});
   const welcomePrompts={talk:"Let's just talk. ",create:"Help me make something creative. ",laugh:"Entertain me with something weird and funny. ",help:"Help me work through something. ",study:"Teach me something interesting, with a small example I can try. ",explore:"Help me explore something interesting or useful, with reliable sources. "};
   function stageDraft(value){if(input.disabled||busy)return false;const draft=input.value.trim(),next=draft?draft+"\n\n"+value:value;if(next.length>(input.maxLength||4000)){showError("Your current draft is too long to add this. Copy it first or shorten it.");return false;}input.value=next;input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();return true;}
-  messagesEl.addEventListener("click",event=>{const b=event.target.closest("[data-mc-starter]");if(!b||input.disabled||busy||adminViewing)return;const prompt=welcomePrompts[b.dataset.mcStarter];if(!prompt)return;stageDraft(prompt);});
+  messagesEl.addEventListener("click",event=>{const b=event.target.closest("[data-mc-starter]");if(!b||input.disabled||busy)return;const prompt=welcomePrompts[b.dataset.mcStarter];if(!prompt)return;stageDraft(prompt);});
   let chatPhoto = null;
   const moodNames = {default:"Default",playful:"Playful",dark:"Dark",supportive:"Supportive",philosophical:"Philosophical",astrology:"Astrology",custom:"Custom"};
 
@@ -306,7 +306,7 @@
     showError("");
     const data = await request("/api/chaos/conversations/" + encodeURIComponent(id) + "/messages");
     if (version !== conversationLoadVersion) return;
-    adminViewing=false;input.disabled=false;sendButton.disabled=busy;chatPhoto?.setBusy(false);
+    input.disabled=false;sendButton.disabled=busy;chatPhoto?.setBusy(false);
     activeConversation = id;
     messagesEl.replaceChildren();
     if (!(data.messages || []).length) showWelcome();
@@ -317,7 +317,7 @@
     if(refreshList) await refreshConversations();
   }
   async function exportConversation() {
-    if (busy || adminViewing) { showError("Export is available for your own conversations when no reply is in progress."); return; }
+    if (busy ) { showError("Export is available for your own conversations when no reply is in progress."); return; }
     if (!activeConversation) { showError("Open a saved conversation before exporting."); return; }
     const button = $("#export-chat");
     button.disabled = true;
@@ -344,7 +344,7 @@
     saveDraft();
     chatPhoto?.clear();
     ++conversationLoadVersion;
-    adminViewing=false;input.disabled=false;sendButton.disabled=busy;chatPhoto?.setBusy(false);showError("");
+    input.disabled=false;sendButton.disabled=busy;chatPhoto?.setBusy(false);showError("");
     const data = await request("/api/chaos/conversations", {method:"POST",body:"{}"});
     activeConversation = data.conversation.id;
     showWelcome();
@@ -626,7 +626,7 @@
     } catch (error) { status.textContent = error.message || "Transit calculation failed."; }
     finally { button.disabled = false; }
   });
-  astroTools.addEventListener("click", event => { const button = event.target.closest("[data-astro-prompt]"); if (!button || busy || adminViewing) return; const prompt = astrologyPrompts[button.dataset.astroPrompt]; if (!prompt) return; input.value = prompt; input.dispatchEvent(new Event("input")); input.focus(); });
+  astroTools.addEventListener("click", event => { const button = event.target.closest("[data-astro-prompt]"); if (!button || busy ) return; const prompt = astrologyPrompts[button.dataset.astroPrompt]; if (!prompt) return; input.value = prompt; input.dispatchEvent(new Event("input")); input.focus(); });
   const nativeFullChatSizing=!!(window.CSS?.supports?.("field-sizing","content"));
   let fullChatResizeFrame=0;
   function scheduleFullChatResize(){
@@ -647,8 +647,8 @@
   });
   async function streamChaosReply(conversationId,message,mood,onDelta,image){
     const pagePath=location.pathname;
-    const response=await fetch(API+"/api/chaos/chat",{method:"POST",credentials:"include",cache:"no-store",headers:{"content-type":"application/json","accept":"text/event-stream"},body:JSON.stringify({conversation_id:conversationId,message,mood,companion:companionVariant,stream:true,image:image||undefined,page_path:pagePath})});
-    if(!response.ok){const data=await response.json().catch(()=>({}));if(response.status===502&&data.error==="Streaming is temporarily unavailable. Try sending again.")return request("/api/chaos/chat",{method:"POST",body:JSON.stringify({conversation_id:conversationId,message,mood,companion:companionVariant,image:image||undefined,page_path:pagePath})});throw Error(data.error||"Streaming request failed ("+response.status+").");}
+    const response=await fetch(API+"/api/chaos/chat",{method:"POST",credentials:"include",cache:"no-store",headers:{"content-type":"application/json","accept":"text/event-stream"},body:JSON.stringify({conversation_id:conversationId,message,mood,stream:true,image:image||undefined,page_path:pagePath})});
+    if(!response.ok){const data=await response.json().catch(()=>({}));if(response.status===502&&data.error==="Streaming is temporarily unavailable. Try sending again.")return request("/api/chaos/chat",{method:"POST",body:JSON.stringify({conversation_id:conversationId,message,mood,image:image||undefined,page_path:pagePath})});throw Error(data.error||"Streaming request failed ("+response.status+").");}
     if(!response.body)throw Error("Your browser does not support streamed replies.");
     const reader=response.body.getReader(),decoder=new TextDecoder();
     let pending="",reply="",done=false;

@@ -2,7 +2,7 @@
 export const GUIDE_AREAS = Object.freeze([
   Object.freeze({
     id: "companion", icon: "🧠", title: "Private companion & memory",
-    detail: "Owner-only conversation history and saved memories. The standalone API now has D1-backed conversation and memory endpoints; production access remains locked until Cloudflare Access is configured and the Worker is deployed.",
+    detail: "Owner-only conversation history and saved memories. The standalone API has D1-backed conversation and memory endpoints. The owner-only Access application is configured; the private Worker release and hostname verification are still pending.",
     prompt: "Help me organize three project ideas, flag assumptions, and suggest an achievable first task.",
     route: "/", routeLabel: "Open Miss Chaos",
     capabilities: ["conversation", "memory"]

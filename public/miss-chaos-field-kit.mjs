@@ -99,16 +99,16 @@ export function mountMissChaosFieldKit({panel,messages,input,api,onOpenMemo,getM
  }
  async function saveMemo(text,button){
    const payload=memoForReply(text);
-   if(!payload){announce("This reply is too long for a memo (4,000 characters). Copy it and shorten it first.",true);return;}
+   if(!payload){announce("This reply is too long for a private memory (420 characters). Copy it and shorten it first.",true);return;}
    button.disabled=true;button.textContent="Saving…";
    try{
-     const result=await api("/api/chaos/memories",{method:"POST",body:JSON.stringify({memory:payload.title+"\\n"+payload.body,category:"other"})});
+     const result=await api("/api/chaos/memories",{method:"POST",body:JSON.stringify({memory:payload.title+": "+payload.body,category:"other"})});
      if(!result?.saved||!result?.id)throw Error("Memory save was not confirmed.");
      announce("Saved privately to Miss Chaos memory. It can be recalled in future conversations.");
-     button.textContent="✓ Saved memo";
+     button.textContent="✓ Saved memory";
      doc.dispatchEvent(new CustomEvent("mc:memories-updated",{detail:{source:panel}}));
    }catch(e){
-     button.textContent="📝 Save memo";
+     button.textContent="📝 Save memory";
      announce("Memo was not saved: "+String(e?.message||"Request failed"),true);
      button.disabled=false;
    }
@@ -122,8 +122,8 @@ export function mountMissChaosFieldKit({panel,messages,input,api,onOpenMemo,getM
    const copy=doc.createElement("button");copy.type="button";copy.textContent="Copy";
    copy.setAttribute("aria-label","Copy Miss Chaos reply");
    copy.addEventListener("click",()=>{void copyReply(value,copy);});
-   const save=doc.createElement("button");save.type="button";save.textContent="📝 Save memo";
-   save.setAttribute("aria-label","Save Miss Chaos reply as a private memo");
+   const save=doc.createElement("button");save.type="button";save.textContent="📝 Save memory";
+   save.setAttribute("aria-label","Save Miss Chaos reply as a private memory");
    save.addEventListener("click",()=>{void saveMemo(value,save);});
    const open=doc.createElement("button");open.type="button";open.textContent="Open pad";
    open.setAttribute("aria-label","Open Memo Pad to publish or edit saved notes");

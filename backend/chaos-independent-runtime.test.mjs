@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {ENGINES,chooseChaosEngine,createChaosInference} from "./chaos-independent-runtime.mjs";
 test("default fast engine uses a currently listed Cloudflare model",()=>{
- assert.equal(ENGINES.fast,"@cf/zai-org/glm-4.7-flash");
+ assert.equal(ENGINES.fast,"@cf/ibm-granite/granite-4.0-h-micro");
 });
 test("economy is default and untrusted model names cannot select engines",()=>{
  assert.equal(chooseChaosEngine({message:"write code in Python"}),"fast");

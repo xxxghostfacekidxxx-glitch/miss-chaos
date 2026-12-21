@@ -1,6 +1,6 @@
 // Miss Chaos owns routing, identity context and tools; inference engines are replaceable.
 export const ENGINES=Object.freeze({
- fast:"@cf/zai-org/glm-4.7-flash",
+ fast:"@cf/ibm-granite/granite-4.0-h-micro",
  depth:"@cf/meta/llama-3.3-70b-instruct-fp8-fast",
  creative:"@cf/mistralai/mistral-small-3.1-24b-instruct",
  code:"@cf/qwen/qwen2.5-coder-32b-instruct"

@@ -10,11 +10,9 @@ export const FIELD_KIT_PROMPTS=Object.freeze([
  {id:"game",label:"🎮 Game design",text:"Help me design an original game concept with a core loop, controls, progression, accessibility needs, and a small testable prototype."},
  {id:"moon",label:"🌙 Moon",text:"What is the moon phase today?"},
  {id:"journal",label:"🔒 My Journal",text:"Help me reflect on my own Moon Journal or Shadow Work notes. Do not invent missing entries or publish anything."},
- {id:"mission",label:"𓂀 Mission",privateOnly:true,text:"Review my shared handoff board and help organize a Knightfall development mission: goal, exact files or features to inspect, risks, free-first approach, tests, reviewer approvals, and deployment evidence. Do not claim work is done without evidence."},
- {id:"handoff",label:"🔥 Handoff",privateOnly:true,text:"Read our Between the Flames shared handoff board and help draft an update with what changed, what is verified, blockers, and next steps for both collaborators. Do not post or modify anything automatically."}
 ]);
-export function promptsForMode(mode){
- return FIELD_KIT_PROMPTS.filter(prompt=>!prompt.privateOnly||mode==="owner"||mode==="partner");
+export function promptsForMode(){
+ return FIELD_KIT_PROMPTS;
 }
 export function mergePromptDraft(existing,prompt,max=4000){
  const original=String(existing||"");
@@ -72,7 +70,6 @@ export function mountMissChaosFieldKit({panel,messages,input,api,onOpenMemo,getM
    list.append(guide);
    const textract=doc.createElement("a");
    textract.className="mc-field-kit-chip";
-   const mode=getMode?.()||"standard";
    const returnPath="/miss-chaos.html";
    textract.href="/chaos-textract.html?return="+encodeURIComponent(returnPath);
    textract.textContent="𓂀 Textract OCR";

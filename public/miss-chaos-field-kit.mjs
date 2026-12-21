@@ -109,7 +109,7 @@ export function mountMissChaosFieldKit({panel,messages,input,api,onOpenMemo,getM
      doc.dispatchEvent(new CustomEvent("mc:memories-updated",{detail:{source:panel}}));
    }catch(e){
      button.textContent="📝 Save memory";
-     announce("Memo was not saved: "+String(e?.message||"Request failed"),true);
+     announce("Memory was not saved: "+String(e?.message||"Request failed"),true);
      button.disabled=false;
    }
  }

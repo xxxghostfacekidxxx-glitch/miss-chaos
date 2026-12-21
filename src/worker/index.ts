@@ -394,8 +394,8 @@ app.post("/api/chaos/chat", async (context) => {
     const usage = await db.prepare("SELECT COUNT(*) AS total FROM audit_events WHERE action='chat.reply' AND created_at>=?").bind(since).first<{ total: number }>();
     if (Number(usage?.total || 0) >= dailyLimit) return jsonError(context, "Daily AI request limit reached. Try again after the rolling 24-hour window.", 429);
 
-    const memoryResult = await db.prepare("SELECT memory,category FROM memories WHERE deleted_at IS NULL ORDER BY updated_at DESC LIMIT 20").all();
-    const memoryContext = (memoryResult.results || []).map((item: { category: string; memory: string }) => "[" + item.category + "] " + item.memory).join("\n");
+    const memoryResult = await db.prepare("SELECT memory,category FROM memories WHERE deleted_at IS NULL ORDER BY updated_at DESC LIMIT 20").all<{ memory: string; category: string }>();
+    const memoryContext = (memoryResult.results || []).map((item) => "[" + item.category + "] " + item.memory).join("\n");
     const system = [
       "You are Miss Chaos, an independent AI companion and practical assistant.",
       "You are speaking privately with your one authenticated owner. Be candid, creative, funny when appropriate, and careful with serious matters.",

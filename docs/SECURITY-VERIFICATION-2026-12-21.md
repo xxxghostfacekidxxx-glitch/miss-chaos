@@ -14,11 +14,11 @@ This document records live account read-backs. It supersedes older status statem
 
 ## Cloudflare application isolation
 
-- No standalone Worker named `miss-chaos` or `miss-chaos-private` is currently deployed in the connected Cloudflare account.
+- A Worker named `miss-chaos` exists as a non-public 503 placeholder. It has no `workers.dev` hostname and no custom domain attached. The production app bundle has not yet been deployed.
 - The Cloudflare Worker inventory currently contains Knightfall services and the maintenance hold Worker; the standalone Miss Chaos service is not published.
 - A dedicated self-hosted Cloudflare Access application now exists for `miss-chaos.ash-fall.com`, with one allow policy for the connected Cloudflare account email and the existing One-time PIN identity provider. It uses a 12-hour session. The app is not live until the Worker domain is attached.
 - The future Worker configuration deliberately sets `workers_dev: false`.
-- The Worker must remain unpublished until the owner-only Access application, single-owner allow policy, and required Worker variables are configured and verified.
+- The Worker remains unreachable until the custom domain is attached. The dedicated owner-only Access application and single-email allow policy are configured; `OWNER_EMAIL` is stored as a Worker secret and the Access team domain/audience are configured as runtime variables.
 - The current Knightfall production Worker, Pages project, domain, and data resources must not be removed or repointed as part of this standalone setup.
 
 ## Private data resources
@@ -69,3 +69,10 @@ The pre-existing successful CI run #216 predates these latest client changes. Th
 - No standalone Worker or dedicated Access application has been created. The application remains unpublished by design.
 - Do not bypass the missing CI runner by deploying manually. Restore GitHub Actions execution first, then pass the release gates.
 \n## Owner identity binding update\n\n- The owner verifier now supports an exact `OWNER_EMAIL` claim in the signed Cloudflare Access JWT, while retaining optional exact `OWNER_SUBJECT` matching as an additional check.\n- This allows the Access application to restrict sign-in to the Cloudflare account email without requiring the opaque identity-provider subject to be copied from a first login.\n- The configured email must match the Access application's sole email allow rule.\n\n## Cloudflare Access application read-back\n\n- Application: `Miss Chaos | Owner Only`\n- Hostname: `miss-chaos.ash-fall.com`\n- Audience tag: `87198c0560824f6b9d1f6c12aedc0aa010727cddbef5c3c7b6bf4c0dc53df0e1`\n- Access team domain: `knightfall-501.cloudflareaccess.com`\n- Identity provider: existing Cloudflare One-time PIN provider\n- Session: 12 hours\n- Policy: exactly one `allow` policy matching the connected Cloudflare account email; no `everyone`, wildcard email-domain, or bypass rule\n- DNS currently has no record for `miss-chaos.ash-fall.com`; no Worker domain is attached yet.\n
+## Cloudflare Workers Builds pipeline
+
+- The private GitHub repository is connected to Cloudflare Workers Builds for the `miss-chaos` Worker.
+- Production builds run dependency installation, ESLint, core tests, Textract tests, and the Vite/TypeScript build before `wrangler deploy`.
+- Previews are disabled. The Worker has no public hostname while the application build is being verified.
+- Initial build `fd1e699e-e6cd-4529-ab87-c36c7a754606` failed because the build environment set `NODE_ENV=production`, causing npm to omit ESLint. The build command was corrected to use `npm ci --include=dev`.
+- Corrected build `99d0fbee-4c81-4241-b20e-0509026dca64` is currently running; no production hostname will be attached until its result and the deployed version are verified.

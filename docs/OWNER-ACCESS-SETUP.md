@@ -4,9 +4,11 @@ The Worker now fails closed: it verifies a Cloudflare Access JWT before serving 
 
 ## Cloudflare Access application
 
+The dedicated self-hosted Access application has been created for `miss-chaos.ash-fall.com`. It is configured to use the existing Cloudflare One-time PIN identity provider, a 12-hour session, and one allow policy for the connected Cloudflare account email. No wildcard, everyone, or domain-wide allow rule is present. The hostname is not live until the standalone Worker is deployed and its Worker domain is attached.
+
 Before deploying the application:
 
-1. Create a Cloudflare Zero Trust self-hosted Access application for the future Miss Chaos hostname.
+1. Verify the existing Cloudflare Zero Trust self-hosted application for `miss-chaos.ash-fall.com`.
 2. Add exactly one allow policy for the owner's identity. Do not add broad email-domain, everyone, or public policies.
 3. Require MFA or a passkey using the identity provider's strongest supported method.
 4. Keep the application hostname separate from the old ash-fall.com/Knightfall host.

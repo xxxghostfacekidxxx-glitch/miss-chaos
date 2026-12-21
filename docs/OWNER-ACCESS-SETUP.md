@@ -4,7 +4,7 @@ The Worker now fails closed: it verifies a Cloudflare Access JWT before serving 
 
 ## Cloudflare Access application
 
-The dedicated self-hosted Access application has been created for `miss-chaos.ash-fall.com`. It is configured to use the existing Cloudflare One-time PIN identity provider, a 12-hour session, and one allow policy for the connected Cloudflare account email. No wildcard, everyone, or domain-wide allow rule is present. The Worker domain is attached and routed to the standalone Worker. Its Cloudflare Advanced certificate is still processing DNS validation; keep the application behind the one-owner Access policy.
+The dedicated self-hosted Access application has been created for `miss-chaos.ash-fall.com`. It is configured to use the existing Cloudflare One-time PIN identity provider, a 12-hour session, and one allow policy for the connected Cloudflare account email. No wildcard, everyone, or domain-wide allow rule is present. The Worker domain is attached and routed to the standalone Worker. Its Cloudflare Advanced certificate is active; keep the application behind the one-owner Access policy.
 
 Before deploying the application:
 

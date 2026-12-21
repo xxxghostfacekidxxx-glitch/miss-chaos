@@ -4,6 +4,7 @@ const hosts=new Set(["openlibrary.org","www.openlibrary.org","doi.org","www.doi.
 const siteOrigin=location.origin;
 const sitePages=new Map([
  ["/","Miss Chaos"],
+ ["/celestial-sanctum.html","Celestial Sanctum"],
  ["/moonology.html","Moonology"],
  ["/shadow-work.html","Shadow Work"],
  ["/chaos-textract.html","Miss Chaos Scribe"],

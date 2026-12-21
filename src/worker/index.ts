@@ -17,6 +17,7 @@ type Bindings = {
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD?: string;
   OWNER_SUBJECT?: string;
+  OWNER_EMAIL?: string;
   DAILY_CHAT_LIMIT?: string;
   CHAOS_DB?: D1;
   CHAOS_FILES?: { get(key: string): Promise<unknown>; put(key: string, value: unknown, options?: unknown): Promise<unknown> };

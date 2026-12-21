@@ -54,6 +54,7 @@ The standalone client was updated after the live audit:
 - Removed the hidden multi-user administrator archive, administrator API calls, and partner/admin/companion role branches.
 - Removed the Knightfall identity fallback and companion-mode query handling. The client now checks the owner-gated same-origin `/api/auth/me` endpoint and requires role `owner`.
 - Removed direct `api.ash-fall.com` calls from the active application. Reply links are restricted to the standalone origin and a small set of trusted public catalogs.
+- A repository code search returned zero matches for `admin-chaos-archive`, `/api/admin/chaos`, `KnightfallIdentity`, `companion_mode`, and `api.ash-fall.com`.
 - Renamed the local astrology/time-zone helper globals to the Miss Chaos namespace.
 - Removed the incomplete image-upload controls and paused the old Radar integration because their required private endpoints are not implemented in this Worker build. These features must return only with same-origin owner-gated APIs and regression coverage.
 - Added `scripts/standalone-boundary.test.mjs` and `.github/workflows/standalone-quality-gates.yml`. The workflow covers lint, core regression tests, Textract tests, TypeScript/Vite build, and Wrangler dry-run without publishing.

@@ -263,6 +263,11 @@ This checkpoint supersedes older historical statements in this document wherever
 - Cloudflare Access is configured for a single email allow rule, One-time PIN identity provider, and 12-hour session. Worker-side JWT verification additionally checks the exact `OWNER_EMAIL` secret.
 - TLS certificate is active. The external web-fetch tool cannot complete an owner-only browser session, so the first interactive owner login still needs confirmation from the account holder.
 
-- Latest deployed Worker version after the model-catalog correction: `3d23192e-ff48-4735-82f1-caf84d3da447`.
-- Latest successful build: `6b1d687e-77a5-4a5c-a308-cfa9fa6e8148`, commit `677f7694741cde7fb4c9501da8db2ccfeb7fd439`.
+- Latest deployed Worker version after the Code Studio multi-page fix: `c7ea4ca9-7d2b-4fbe-8798-b7cd6e6a6e26`.
+- Latest successful build: `a290f156-f449-49e5-a3ff-73d219b63164`, commit `730826b6899905ac8a8569ef2b563e2ff332bcbc`.
 - Default chat engine now uses `@cf/ibm-granite/granite-4.0-h-micro`, confirmed in the live Cloudflare model catalog. The account's Workers AI free allocation applies; usage beyond included allowance may be billable.
+
+- Hono upgraded from vulnerable `4.11.1` to patched `4.13.27`; the lockfile integrity was verified against npm metadata.
+- The release pipeline now runs `npm audit --audit-level=high` as a blocking gate. The latest build reported zero vulnerabilities.
+- Code Studio was moved from `public/` into a Vite multi-page client entry so its imports are bundled. The TypeScript parser is a separate dynamic chunk and is fetched only when the user invokes code inspection or formatting; the initial Code Studio controller bundle is approximately 37 KB.
+- Latest build uploads `/chaos-code-studio.html` and its bundled chunks. The page is now included in the same owner-protected Worker assets.

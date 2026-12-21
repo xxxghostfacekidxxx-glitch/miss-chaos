@@ -1,0 +1,47 @@
+# Miss Chaos live security and infrastructure verification
+
+Last verified: 2026-12-21
+
+This document records live account read-backs. It supersedes older status statements that still describe the destination repository as public.
+
+## Repository
+
+- Repository: `xxxghostfacekidxxx-glitch/miss-chaos`
+- Default branch: `main`
+- GitHub API visibility: `private`
+- Repository permissions for the connected owner account: admin, maintain, pull, and push.
+- No credentials, API tokens, environment files, or private conversation exports belong in Git, even while the repository is private.
+
+## Cloudflare application isolation
+
+- No standalone Worker named `miss-chaos` or `miss-chaos-private` is currently deployed in the connected Cloudflare account.
+- The Cloudflare Worker inventory currently contains Knightfall services and the maintenance hold Worker; the standalone Miss Chaos service is not published.
+- No dedicated Cloudflare Access application exists for a Miss Chaos hostname yet. Existing Access applications are for Knightfall Pages and Warp Login.
+- The future Worker configuration deliberately sets `workers_dev: false`.
+- The Worker must remain unpublished until the owner-only Access application, single-owner allow policy, and required Worker variables are configured and verified.
+- The current Knightfall production Worker, Pages project, domain, and data resources must not be removed or repointed as part of this standalone setup.
+
+## Private data resources
+
+- D1 database `miss-chaos-private` exists with the expected owner-only schema: conversations, messages, memories, moon journal, shadow journal, owner settings, audit events, and schema migrations.
+- Read-only counts: 10 conversations, 50 messages, 2 memories, 0 moon-journal entries, and 0 shadow-journal entries. Message and memory text was not read or emitted during this check.
+- R2 bucket `miss-chaos-private` exists in the `us` jurisdiction, location hint `WNAM`, Standard storage class.
+- The R2 bucket currently contains zero objects. No public R2 domain or custom domain was enabled by this verification.
+- The Wrangler binding names and resource identifiers in `wrangler.json` match the existing D1 and R2 resources.
+
+## CI evidence
+
+- Commit `83eace9c548b814c2c946de096c9d753f8a40c08` completed GitHub Actions run `#216` successfully.
+- The successful job ran `npm ci --ignore-scripts --no-audit --no-fund`, `npm run test:miss-chaos:core`, `npm run test:textract`, and `npm run build`.
+- That run did not execute ESLint or `wrangler deploy --dry-run`. The standalone quality-gates workflow is being added to cover lint, both test suites, TypeScript/Vite build, and a non-publishing Wrangler dry run.
+
+## Release blockers
+
+1. Create a dedicated Cloudflare Access application on a new, separate hostname.
+2. Configure exactly one allow policy for the owner identity, with MFA/passkey requirements where supported.
+3. Set `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, and `OWNER_SUBJECT` as Worker variables outside Git.
+4. Pass positive owner and negative anonymous/non-owner tests for the root page, every static asset, APIs, and file routes.
+5. Complete the dependency and legacy Knightfall reference audit; keep any incomplete tool or feature disabled.
+6. Verify backups and restore behavior before production data cutover.
+7. Deploy only after the release gates and owner approval. Do not change Knightfall production or its current Miss Chaos integration during this migration phase.
+

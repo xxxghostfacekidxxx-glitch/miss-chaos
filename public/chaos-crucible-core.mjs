@@ -35,7 +35,7 @@ export const CRUCIBLE_KINDS=Object.freeze({
     secondHint:"Seam allowance, closures, assembly method, budget or waste…",
     steps:["Measure the reference and label unmeasured estimates","Break the object into pieces and physical joining methods","Calculate a prototype cut list and material allowance","Create a scaled mockup and test assembly order","Adjust fit and tolerances before cutting final materials"],
     proof:["Every critical dimension has units","Prototype and material assumptions stated","Physical fit or test plan exists"],
-    destination:"/chaos-forge.html",destinationLabel:"Chaos Forge"
+    destination:"/chaos-crucible.html",destinationLabel:"The Crucible"
   }),
   story:Object.freeze({
     name:"Story & Lyrics",icon:"✒️",tagline:"Build a voice, a world and an emotional arc.",
@@ -44,7 +44,7 @@ export const CRUCIBLE_KINDS=Object.freeze({
     secondHint:"Genre, pacing, perspective, target length, ending or rhythm…",
     steps:["Define the narrator's goal and a meaningful obstacle","Outline the opening, escalation, turn and aftermath","Build original images, setting details and voice markers","Draft a complete first pass in the chosen format","Revise for clarity, rhythm, emotional truth and originality"],
     proof:["The narrative arc can be summarized","Voice and audience are consistent","Original wording and revision pass completed"],
-    destination:"/memo-pad.html",destinationLabel:"Memo Pad"
+    destination:"/",destinationLabel:"Miss Chaos chat"
   }),
   game:Object.freeze({
     name:"Game Mechanics",icon:"🎮",tagline:"An actual playable loop, not a marketing sentence.",
@@ -53,7 +53,7 @@ export const CRUCIBLE_KINDS=Object.freeze({
     secondHint:"Level goals, loss condition, currency, animation and saves…",
     steps:["Define one meaningful player action and immediate feedback","Write the victory, failure and restart state transitions","Prototype on the smallest target screen and input method","Balance a short playable loop with real user testing","Add accessibility, performance and regression checks"],
     proof:["Input and feedback cycle demonstrable","Win/loss/reset behaviors are unambiguous","Mobile controls and performance verified"],
-    destination:"/chaos-cartridge.html",destinationLabel:"Chaos Cartridge"
+    destination:"/chaos-crucible.html",destinationLabel:"Game design brief"
   })
 });
 export const CRUCIBLE_FIELD_LIMITS=Object.freeze({title:100,goal:240,known:650,first:350,second:350,constraints:450});
@@ -100,7 +100,7 @@ export function buildCrucibleBrief(raw={}){
     "## Open questions (do not fabricate answers)",
     ...(missing.length?missing.map(x=>"- [ ] Clarify "+x):["- [ ] Confirm the supplied facts still match the final brief"]),
     "",
-    "## Relevant Knightfall tool",
+    "## Relevant Miss Chaos workspace",
     track.destinationLabel+" · "+track.destination,
     "",
     "All measurements, implementations and results require independent verification."

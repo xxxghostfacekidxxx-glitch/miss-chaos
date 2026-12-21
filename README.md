@@ -2,25 +2,47 @@
 
 **An independent, owner-only AI platform.**
 
-Miss Chaos is being migrated out of Knightfall into a standalone application. The intended access model is one human owner (Ronnie) and Miss Chaos. There are no public members, staff accounts, partner workspaces, or shared user spaces.
+Miss Chaos is being extracted from Knightfall into a standalone Cloudflare Worker application. Knightfall remains the primary community platform and production site; it retains the Miss Chaos entry point/integration until the separate application has passed its security and release gates.
 
-## Project status
+## Current implementation
 
-Migration is in progress. The original Knightfall repository remains preserved as the source archive. Imported source files are being reviewed and separated from Knightfall-specific dependencies before production deployment.
+This repository is no longer an empty scaffold. It contains:
+- A Vite + React client shell and standalone experience styles.
+- A Hono Worker entry point at `src/worker/index.ts`.
+- Fail-closed Cloudflare Access owner authentication.
+- Owner-scoped D1 conversation, message, memory, journal, and settings APIs.
+- A private R2 binding for owner files and a Workers AI binding.
+- Independent inference routing, astrology/transit calculations, research rosters, and Textract/OCR modules.
+- Migration and regression tests, with build/check scripts in `package.json`.
 
-Start with:
-- docs/MIGRATION-STATUS.md
-- docs/OWNER-ONLY-SECURITY-MODEL.md
-- docs/OWNER-ACCESS-SETUP.md
-- docs/MISS-CHAOS-INDEPENDENT-CORE.md
-- docs/MISS-CHAOS-EXPERIENCE-ROADMAP.md
-- docs/MISS-CHAOS-TEXTRACT.md
-- docs/MISS-CHAOS-RESEARCH-FLEET.md
+The source migration is substantial but is **not yet approved for production deployment**. Do not deploy until the remaining dependency audit, CI checks, Access configuration, storage verification, and owner-only security acceptance are complete.
 
-## Security notice
+## Start here
 
-The repository was last verified as PUBLIC. Do not commit credentials, secrets, private archives, production data, or personal conversations until the repository is private and verified. This repository currently contains migrated application source and documentation only.
+- `docs/MIGRATION-STATUS.md`
+- `docs/OWNER-ONLY-SECURITY-MODEL.md`
+- `docs/OWNER-ACCESS-SETUP.md`
+- `docs/MISS-CHAOS-INDEPENDENT-CORE.md`
+- `docs/MISS-CHAOS-EXPERIENCE-ROADMAP.md`
+- `docs/MISS-CHAOS-TEXTRACT.md`
+- `docs/MISS-CHAOS-RESEARCH-FLEET.md`
+
+## Security and repository visibility
+
+GitHub last reported this repository as **PUBLIC**. Until its visibility is changed to Private and independently rechecked:
+- Do not commit credentials, tokens, secret values, environment files, production exports, personal conversations, or private archives.
+- Keep owner identity values in Cloudflare Worker secrets/variables, never in Git.
+- Keep the standalone Worker unpublished and do not enable `workers.dev`.
+- Do not treat `"private": true` in `package.json` as GitHub repository privacy.
 
 ## Development
 
-The initial repository scaffold is not yet the production application. Do not deploy it as the live Miss Chaos service. The migration plan will replace the scaffold after the application entry point, Worker API, authentication, storage bindings, and tests have been reconciled.
+```sh
+npm ci
+npm run lint
+npm run test:miss-chaos:core
+npm run test:textract
+npm run check
+```
+
+The configured Worker uses `wrangler.json`, `src/worker/index.ts`, the `miss-chaos-private` D1 database, and the `miss-chaos-private` R2 bucket. Cloudflare Access must be configured for the future standalone hostname before any deployment. The Worker currently sets `workers_dev: false` deliberately.

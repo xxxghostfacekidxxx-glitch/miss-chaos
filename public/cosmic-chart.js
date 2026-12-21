@@ -1,4 +1,4 @@
-/* Knightfall Cosmic Blueprint: client-side visualizer for derived chart data only.
+/* Miss Chaos Cosmic Blueprint: client-side visualizer for derived chart data only.
    Never needs raw birth dates, times, or locations. */
 (() => {
   "use strict";

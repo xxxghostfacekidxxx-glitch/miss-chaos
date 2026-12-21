@@ -1,4 +1,4 @@
-/* Knightfall birthplace time-zone suggestion. Coordinates only; no birth record sent.
+/* Miss Chaos birthplace time-zone suggestion. Coordinates only; no birth record sent.
    Geographic time-zone zones are approximations; historical practice needs verification. */
 (()=>{
  "use strict";

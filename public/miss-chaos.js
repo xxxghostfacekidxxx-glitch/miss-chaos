@@ -37,18 +37,18 @@
     ["Flowchart", "Create flowchart: Idea -> Design -> Test -> Release"],
     ["Books", "Find books about "],
     ["Papers", "Search research papers about "],
-    ["Patterns", "Draft a tote bag 16 x 18 x 4 inches with a 0.5 inch seam. Use fabric width 44 inches with 10% reserve. Give me a measured cut list, approximate fabric yardage and Chaos Forge design link."],
+    ["Patterns", "Draft a tote bag 16 x 18 x 4 inches with a 0.5 inch seam. Use fabric width 44 inches with 10% reserve. Give me a measured cut list, approximate fabric yardage and a printable layout plan."],
     ["Scale", "Scale a panel 12 x 16 inches by 125%"],
     ["Contrast", "Check contrast between #ff4f9a and #110d1c"],
     ["Yardage", "Help me estimate how much fabric to buy. Ask me for usable fabric width, measured cut piece dimensions, piece counts, grain direction and reserve percentage. Never invent missing sizes."],
-    ["Inbox", "Show my recent Chaosphere conversations"],
+    ["Inbox", "Show my recent Miss Chaos conversations"],
     ["My Tasks", "Show our shared handoff task board and summarize the unfinished tasks. Only use tasks I have access to."],
     ["Bot Fleet", "Show my bot fleet and the owner-published bots available to me."],
     ["3D Assets", "Find free CC0 models on Poly Haven for "],
     ["Textures", "Find CC0 textures on Poly Haven for "],
     ["Museum", "Find historical costumes at The Met"],
     ["Wiki", "Search Wikipedia for "],
-    ["Site Help", "Where can I find the Chaos Forge?"]
+    ["Site Help", "Explain the tools and pages available in this private Miss Chaos workspace."]
   ];
   const starterBar = document.createElement("div");
   starterBar.className = "chaos-task-starters";

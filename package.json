@@ -10,7 +10,7 @@
     "publish": false
   },
   "dependencies": {
-    "hono": "4.11.1",
+    "hono": "4.13.27",
     "react": "19.2.1",
     "react-dom": "19.2.1",
     "jszip": "3.10.1",

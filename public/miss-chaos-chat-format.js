@@ -21,12 +21,11 @@ function safeUrl(value){
    return sitePages.has(u.pathname)&&!u.search&&(!u.hash||/^#[a-z0-9-]{1,64}$/i.test(u.hash))?u.href:null;
   }
   if(hosts.has(u.hostname))return u.href;
-  if(u.origin==="https://api.ash-fall.com"&&/^\/api\/god\/eye\/tools\/forge-download\/[a-f0-9-]{36}$/.test(u.pathname)&&!u.search&&!u.hash)return u.href;
   return null;
  }catch{return null;}
 }
 function navigationLabel(value){
- try{const u=new URL(value,siteOrigin);if(u.pathname==="/profile.html")return "View @"+u.searchParams.get("username");return sitePages.get(u.pathname)||"Open Miss Chaos";}catch{return "Open Knightfall";}
+ try{const u=new URL(value,siteOrigin);if(u.pathname==="/profile.html")return "View @"+u.searchParams.get("username");return sitePages.get(u.pathname)||"Open Miss Chaos";}catch{return "Open Miss Chaos";}
 }
 function blocks(value){
  const lines=String(value??"").replace(/\r\n?/g,"\n").split("\n"),out=[];let code=null,paragraph=[];

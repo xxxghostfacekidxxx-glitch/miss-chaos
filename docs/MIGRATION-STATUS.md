@@ -12,7 +12,7 @@ Last updated: 2026-12-21
 - The original `knightfall-forum` D1 database, Knightfall session namespace, and original Knightfall R2 buckets remain present.
 - The production `maintenance_mode` setting was read directly from the original Knightfall D1 database and is `false` at this checkpoint.
 - The standalone `miss-chaos` repository exists and GitHub visibility was independently rechecked as **PRIVATE** on 2026-12-21. Do not add credentials, secrets, private archives, production exports, or personal conversations to Git; use Cloudflare secrets and protected storage.
-- The standalone Miss Chaos repository is still a source migration, not a production cutover. Its Wrangler config disables `workers.dev`, its package metadata sets `publish: false`, and no standalone Miss Chaos Worker is currently deployed.
+- The standalone Miss Chaos repository is still a source migration, not a production cutover. Its Wrangler config disables `workers.dev`, its package metadata sets `publish: false`, and a non-public placeholder Worker named `miss-chaos` now exists with no custom domain attached. The real app release is still gated on the Cloudflare build pipeline and owner-only access verification.
 - The separate US-jurisdiction `miss-chaos-private` D1 database and R2 bucket exist. Read-only counts in D1 match the documented checkpoint: 10 conversations, 50 messages, and 2 memories.
 - Miss Chaos source and integration code still exists in the original Knightfall repository. Keep Knightfall production, its original D1/KV/R2 resources, and its deployment intact until a separately approved, fully tested cutover and rollback plan is complete.
 - At audit time, the last confirmed production Pages deployment was successful; newer main-branch commits were still passing through Pages deployment. Verify the exact deployed commit in Cloudflare before treating those newer changes as live.
@@ -221,13 +221,13 @@ This checkpoint supersedes older historical statements in this document wherever
 - The Worker config binds the existing US-jurisdiction `miss-chaos-private` D1 and R2 resources and Workers AI; `workers_dev` is deliberately `false`.
 - `package.json` provides build, lint, core regression, Textract regression, and deployment-check scripts.
 - `docs/OWNER-ACCESS-SETUP.md` defines the Cloudflare Access application and required owner-only Worker variables. These values must be configured outside Git.
-- The application has not been deployed as the standalone production service. This checkpoint does not authorize deployment or a Knightfall cutover.
+- A non-public placeholder Worker exists for the `miss-chaos` script tag; it returns a 503 provisioning message and has no `workers.dev` hostname or custom domain. The full standalone application has not yet been released.
 
 ### Remaining migration gates
 1. Keep the repository secret-safe. GitHub visibility is now Private, but never commit secrets or personal data.
 2. Run and record the destination repository's lint, core tests, Textract tests, TypeScript/Vite build, and Wrangler dry-run against the current main commit.
 3. Audit every imported module for unresolved Knightfall paths, member/role assumptions, and cross-origin API references. Replace these with standalone owner-scoped services or keep the feature disabled.
-4. Complete Cloudflare Access configuration and negative/positive authorization tests for HTML, assets, APIs, and file routes.
+4. Complete Cloudflare Access negative/positive authorization tests for HTML, assets, APIs, and file routes. A dedicated Access app and single-owner email policy now exist for `miss-chaos.ash-fall.com`.
 5. Verify D1/R2 bindings and migration state without exposing conversation or memory contents; test backup and restore.
 6. Deploy only to a new, separate hostname after owner approval; verify anonymous denial, owner access, and the deployed commit.
 7. Keep Knightfall production, its databases, API, and Miss Chaos integration untouched until a separate cutover and rollback decision is explicitly approved.
@@ -242,3 +242,15 @@ This checkpoint supersedes older historical statements in this document wherever
 - Approved boundary: Miss Chaos is independent now.
 - Candidate boundary: Theme Engine is independent after its asset/dependency inventory and publish contract are established.
 - Not split: Chaos Cartridge games, Chaospheres, Madhouse, Creator Foundry, member identity, and Knightfall API. They remain integrated Knightfall features until they have a genuinely independent deployment/data/security lifecycle.
+
+
+## Standalone deployment preparation — 2026-12-21
+
+- GitHub repository visibility is Private.
+- Created a dedicated Cloudflare Access self-hosted application for `miss-chaos.ash-fall.com`. It uses the existing One-time PIN identity provider, a 12-hour session, and one allow policy matching only the connected Cloudflare account email. No wildcard or everyone policy exists.
+- The Access application audience is stored in the standalone `wrangler.json` as a non-secret variable. The Worker runtime receives `OWNER_EMAIL` as a Cloudflare secret; it is not committed to Git. The verifier supports exact email matching and optional additional exact subject matching.
+- Created the `miss-chaos` Worker with a temporary 503 placeholder. `workers_dev` is disabled, and no custom domain is attached. The placeholder is not a public application.
+- Connected the private GitHub repository to Cloudflare Workers Builds. The build command runs locked dependency installation, ESLint, core tests, Textract tests, and the production build before `wrangler deploy`. Previews are disabled.
+- First build attempt stopped before lint because the build environment's `NODE_ENV=production` omitted development dependencies. The build command was corrected to use `npm ci --include=dev`. A second build for commit `37b69e5be5d73aaedd4850c8f0c0d81a3b451023` is queued; its final result must be checked before attaching the hostname.
+- The Cloudflare account has not reached its Workers Builds minute limit at this checkpoint.
+- Knightfall production Pages, Worker, DNS, databases, and existing Miss Chaos integration remain untouched.

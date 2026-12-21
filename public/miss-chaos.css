@@ -45,7 +45,7 @@
 .memory-status.error{color:#ff9eb9}
 @media(max-width:760px){.memory-manager{margin-top:.8rem}.memory-list{max-height:180px}.memory-form{grid-template-columns:minmax(0,1fr) 110px}.memory-form textarea{grid-column:1/-1}.memory-save{grid-column:1/-1}.memory-card{min-width:220px}.memory-list{display:flex;overflow-x:auto}}
 
-/* Admin-only Miss Chaos developer controls */
+/* Owner-only Miss Chaos developer controls */
 .developer-controls{margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--chaos-line)}
 .developer-controls[hidden]{display:none}
 .developer-form{display:grid;gap:.35rem;margin-top:.65rem}

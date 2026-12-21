@@ -16,7 +16,7 @@ This repository is no longer an empty scaffold. It contains:
 - Migration and regression tests, with build/check scripts in `package.json`.
 - A single-owner UI cleanup that removes multi-user admin surfaces and legacy Knightfall API calls. Image analysis and Radar are currently paused until their private same-origin endpoints are implemented.
 
-The standalone application is deployed at `https://miss-chaos.ash-fall.com` behind Cloudflare Access. The repository is private, `workers.dev` and preview URLs are disabled, and the Worker independently verifies the owner email in the signed Access JWT. The release build now runs `npm audit --audit-level=high` as a blocking gate before lint, tests, and production compilation. Hono is pinned to patched version `4.13.27`. The Cloudflare Workers Builds pipeline now blocks on `npm audit --audit-level=high` and reports zero vulnerabilities after Hono was patched to `4.13.27`. The latest build passes lint, 57 core tests, 6 Textract tests, TypeScript, and Vite. Code Studio is a separate bundled page; its TypeScript parser is lazy-loaded only when code inspection or formatting is used. The first owner browser login should still be verified.
+The standalone application is deployed at `https://miss-chaos.ash-fall.com` behind Cloudflare Access. The repository is private, `workers.dev` and preview URLs are disabled, and the Worker independently verifies the owner email in the signed Access JWT. The release build now runs `npm audit --audit-level=high` as a blocking gate before lint, tests, and production compilation. Hono is pinned to patched version `4.13.27`. The Cloudflare Workers Builds pipeline now blocks on `npm audit --audit-level=high` and reports zero vulnerabilities after Hono was patched to `4.13.27`. The last previously recorded successful build passed lint, 57 core tests, 6 Textract tests, TypeScript, and Vite. The latest standalone quality-gate attempts currently fail without exposing job steps or logs, so current-main CI is not yet verified. Code Studio is a separate bundled page; its TypeScript parser is lazy-loaded only when code inspection or formatting is used. The first owner browser login should still be verified.
 
 ## Start here
 
@@ -34,7 +34,7 @@ The standalone application is deployed at `https://miss-chaos.ash-fall.com` behi
 GitHub repository visibility was independently verified as **PRIVATE** on 2026-12-21. Keep secrets and private exports out of Git regardless of visibility:
 - Do not commit credentials, tokens, secret values, environment files, production exports, personal conversations, or private archives.
 - Keep owner identity values in Cloudflare Worker secrets/variables, never in Git.
-- Keep the standalone Worker unpublished and do not enable `workers.dev` until owner-only Cloudflare Access is configured and tested.
+- The standalone Worker is deployed only at `miss-chaos.ash-fall.com` behind its dedicated owner-only Cloudflare Access application. Keep `workers_dev` and preview URLs disabled; do not add a public route.
 - `"private": true` in `package.json` is unrelated to GitHub repository visibility.
 
 ## Development
@@ -47,4 +47,4 @@ npm run test:textract
 npm run check
 ```
 
-The configured Worker uses `wrangler.json`, `src/worker/index.ts`, the `miss-chaos-private` D1 database, and the `miss-chaos-private` R2 bucket. Cloudflare Access must be configured for the future standalone hostname before any deployment. The Worker currently sets `workers_dev: false` deliberately.
+The configured Worker uses `wrangler.json`, `src/worker/index.ts`, the `miss-chaos-private` D1 database, and the `miss-chaos-private` R2 bucket. Cloudflare Access is configured for `miss-chaos.ash-fall.com`; the Worker sets `workers_dev: false` deliberately. The remaining release check is a successful CI run against current `main` plus an interactive owner login and end-to-end smoke test.

@@ -1,6 +1,7 @@
 import {buildChaosFlow} from "./chaos-flow-core.mjs";
+import ts from "typescript";
 import {makeChaosCandidateTestKit} from "./chaos-review-test-kit.mjs?v=20261119-candidate1";
-const API="https://api.ash-fall.com";
+const API=location.origin;
 const byId=id=>document.getElementById(id);
 const code=byId("studio-code"),language=byId("studio-language");
 const codeStatus=byId("studio-code-status"),codeResults=byId("studio-code-results");
@@ -16,18 +17,89 @@ function download(name,content,type){
  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
-async function utility(name,input){
- if(encoder.encode(JSON.stringify(input)).length>14500)throw Error("Too much source text. Keep code under 10 KB.");
- let response;
- try{
-  response=await fetch(API+"/api/chaos/tools/execute",{
-   method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({name,input})
-  });
- }catch{throw Error("Knightfall API unavailable. Local editing and diagrams still work.");}
- let json;try{json=await response.json();}catch{throw Error("The API returned an unreadable response.");}
- if(!response.ok)throw Error(response.status===401?"Please sign in to Knightfall to use code tools.":String(json.error||"Request failed.").slice(0,180));
- return json.result;
+function parseLocalCode(source, languageName) {
+ if (languageName === "json") {
+  try { return { source: JSON.parse(source), errors: [], json: true }; }
+  catch (error) { return { source: null, errors: [{ message: error.message, line: 1, column: 1 }], json: true }; }
+ }
+ const kinds = { javascript: ts.ScriptKind.JS, typescript: ts.ScriptKind.TS, jsx: ts.ScriptKind.JSX, tsx: ts.ScriptKind.TSX };
+ const extensions = { javascript: "js", typescript: "ts", jsx: "jsx", tsx: "tsx" };
+ const kind = kinds[languageName] ?? ts.ScriptKind.JS;
+ const file = ts.createSourceFile("local-snippet." + (extensions[languageName] || "js"), source, ts.ScriptTarget.Latest, true, kind);
+ const errors = (file.parseDiagnostics || []).map(diagnostic => {
+  const position = file.getLineAndCharacterOfPosition(diagnostic.start || 0);
+  return { message: ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"), line: position.line + 1, column: position.character + 1 };
+ });
+ return { source: file, errors, json: false };
+}
+function compareLocalText(before, after) {
+ const left = String(before).split("\n"), right = String(after).split("\n");
+ let prefix = 0;
+ while (prefix < left.length && prefix < right.length && left[prefix] === right[prefix]) prefix++;
+ let suffix = 0;
+ while (suffix < left.length - prefix && suffix < right.length - prefix && left[left.length - 1 - suffix] === right[right.length - 1 - suffix]) suffix++;
+ const removed = left.slice(prefix, left.length - suffix), added = right.slice(prefix, right.length - suffix);
+ const diff = removed.length || added.length
+  ? ["--- before", "+++ after", "@@ -" + (prefix + 1) + "," + removed.length + " +" + (prefix + 1) + "," + added.length + " @@" , ...removed.map(line => "-" + line), ...added.map(line => "+" + line)].join("\n")
+  : "";
+ return { unified_diff: diff, identical: !diff, added_lines: added.length, removed_lines: removed.length };
+}
+function validateLocalSchema(schemaText, documentText) {
+ const schema = JSON.parse(schemaText), documentValue = JSON.parse(documentText), errors = [];
+ const supported = new Set(["object", "array", "string", "number", "integer", "boolean", "null"]);
+ function visit(value, rule, path, depth = 0) {
+  if (!rule || typeof rule !== "object" || Array.isArray(rule) || depth > 12) { errors.push({path,message:"Unsupported or deeply nested schema."}); return; }
+  if (rule.enum && Array.isArray(rule.enum) && !rule.enum.some(item => JSON.stringify(item) === JSON.stringify(value))) errors.push({path,message:"Value is not in the allowed enum."});
+  if (rule.type) {
+   if (!supported.has(rule.type)) { errors.push({path,message:"Schema type is outside the supported safe subset."}); return; }
+   const valid = rule.type === "null" ? value === null
+    : rule.type === "array" ? Array.isArray(value)
+    : rule.type === "object" ? value !== null && typeof value === "object" && !Array.isArray(value)
+    : rule.type === "integer" ? Number.isInteger(value)
+    : rule.type === "number" ? typeof value === "number" && Number.isFinite(value)
+    : typeof value === rule.type;
+   if (!valid) { errors.push({path,message:"Expected " + rule.type + "."}); return; }
+  }
+  if (typeof value === "string") {
+   if (Number.isInteger(rule.minLength) && value.length < rule.minLength) errors.push({path,message:"String is shorter than minLength."});
+   if (Number.isInteger(rule.maxLength) && value.length > rule.maxLength) errors.push({path,message:"String is longer than maxLength."});
+  }
+  if (typeof value === "number") {
+   if (Number.isFinite(rule.minimum) && value < rule.minimum) errors.push({path,message:"Number is below minimum."});
+   if (Number.isFinite(rule.maximum) && value > rule.maximum) errors.push({path,message:"Number is above maximum."});
+  }
+  if (Array.isArray(value)) {
+   if (Number.isInteger(rule.minItems) && value.length < rule.minItems) errors.push({path,message:"Array has too few items."});
+   if (Number.isInteger(rule.maxItems) && value.length > rule.maxItems) errors.push({path,message:"Array has too many items."});
+   if (rule.items) value.forEach((item,index) => visit(item,rule.items,path + "/" + index,depth+1));
+  }
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+   const properties = rule.properties && typeof rule.properties === "object" ? rule.properties : {};
+   for (const required of Array.isArray(rule.required) ? rule.required : []) if (!Object.hasOwn(value,required)) errors.push({path,message:"Missing required property " + required + "."});
+   for (const [key,item] of Object.entries(value)) {
+    if (!Object.hasOwn(properties,key) && rule.additionalProperties === false) errors.push({path:path + "/" + key,message:"Additional property is not allowed."});
+    else if (Object.hasOwn(properties,key)) visit(item,properties[key],path + "/" + key,depth+1);
+   }
+  }
+ }
+ visit(documentValue,schema,"/");
+ return {valid:errors.length===0,errors};
+}
+async function utility(name,input) {
+ if (encoder.encode(JSON.stringify(input)).length > 14500) throw Error("Too much source text. Keep each input under 10 KB.");
+ if (name === "dev.code_inspect") {
+  const parsed = parseLocalCode(String(input.code || ""),input.language);
+  return {syntax_valid:parsed.errors.length===0,errors:parsed.errors,findings:[],parsed_nodes:parsed.json?1:parsed.source.statements.length};
+ }
+ if (name === "dev.code_format") {
+  const parsed = parseLocalCode(String(input.code || ""),input.language);
+  if (parsed.errors.length) return {valid:false,error:parsed.errors[0].message};
+  const formatted = parsed.json ? JSON.stringify(parsed.source,null,2) : ts.createPrinter({newLine:ts.NewLineKind.LineFeed}).printFile(parsed.source);
+  return {valid:true,formatted,changed:formatted!==input.code};
+ }
+ if (name === "dev.code_diff") return compareLocalText(input.before,input.after);
+ if (name === "dev.json_shape") return validateLocalSchema(input.schema,input.document);
+ throw Error("Repository and server-side code integrations are paused until their private owner connectors are rebuilt. Local editing and validation remain available.");
 }
 // Staff source and CI inspection are read-only. The Worker rechecks staff role.
 const repoRead=byId("studio-repo-read"),ciCheck=byId("studio-ci-check");
@@ -173,7 +245,7 @@ proposeButton.addEventListener("click",async()=>{
   reviewPacket=[
    "KNIGHTFALL / MISS CHAOS / HUMAN REVIEW REQUIRED",
    "Status: PROPOSAL ONLY. Not committed, CI-tested or deployed.",
-   "Repository: xxxghostfacekidxxx-glitch/Knightfall",
+   "Repository: xxxghostfacekidxxx-glitch/miss-chaos",
    "Branch inspected: main",
    "Immutable base commit SHA: "+snapshot.commitSha,
    "Freshness: main HEAD and selected lines rechecked before staging.",
@@ -208,14 +280,14 @@ proposeButton.addEventListener("click",async()=>{
     "This is only an excerpt. Cannot submit a partial-file change to the review docket.");
   reviewSummary=[
    "MISS CHAOS / CODE REVIEW REQUEST (NOT APPROVED)",
-   "Repository: xxxghostfacekidxxx-glitch/Knightfall",
+   "Repository: xxxghostfacekidxxx-glitch/miss-chaos",
    "File: "+snapshot.path,
    "Immutable base main SHA: "+snapshot.commitSha,
    "Lines: "+first+"-"+last+"; "+(fullFile?"full small file":"partial excerpt"),
    "Proposal: +"+Number(result.added_lines||0)+" / -"+Number(result.removed_lines||0)+" excerpt lines",
    "Preflight: "+preflight,
    "Status: NEEDS REVIEW. No candidate tests, code commit or deployment.",
-   "Osiris/authorized Isis next: get exact proposed text from the author,",
+   "Owner review next: get exact proposed text from the author,",
    "review with full-file context, check base SHA, run isolated tests,",
    "explicitly approve integrated code, then verify exact deployed commit.",
    "Original source: "+snapshot.sourceUrl
@@ -234,7 +306,7 @@ reviewDownload.addEventListener("click",()=>{
   clearReview("Editor changed after the proposal was staged. Stage it again.");
   note(reviewStatus,"Proposal expired because the editor changed.");return;
  }
- download("knightfall-source-review.txt",reviewPacket,"text/plain;charset=utf-8");
+ download("miss-chaos-source-review.txt",reviewPacket,"text/plain;charset=utf-8");
  note(reviewStatus,"Read-only proposal downloaded. No repository or production change occurred.");
 });
 candidateBuild.addEventListener("click",async()=>{
@@ -285,7 +357,7 @@ candidateDownload.addEventListener("click",()=>{
  if(code.value!==reviewSubmission.candidate){
    clearReview("Editor changed. Re-stage before exporting test inputs.");return;
  }
- download("knightfall-candidate-test-"+candidateKit.inputs.base_sha.slice(0,12)+".json",
+ download("miss-chaos-candidate-test-"+candidateKit.inputs.base_sha.slice(0,12)+".json",
    JSON.stringify(candidateKit,null,2)+"\n","application/json;charset=utf-8");
  note(candidateStatus,"Local test packet exported. This is NOT a test run, approval or deployment.");
 });
@@ -305,7 +377,7 @@ devSubmit.addEventListener("click",async()=>{
    clearReview("The editor changed; the old review candidate is no longer valid.");
    note(devStatus,"Editor changed. Re-stage the exact proposal before submitting.");return;
  }
- if(!window.confirm("Submit this full-file source change to the Osiris/Isis review docket? The proposal will be stored for staff review. This will NOT commit, run CI or deploy code."))return;
+ if(!window.confirm("Submit this full-file source change to the private owner review docket? The proposal will be stored for staff review. This will NOT commit, run CI or deploy code."))return;
  devSubmit.disabled=true;
  note(devStatus,"Rechecking the immutable main file on the server, then saving a pending review…");
  try{
@@ -326,7 +398,7 @@ devSubmit.addEventListener("click",async()=>{
 reviewHandoff.addEventListener("click",async()=>{
  if(!reviewSummary||!reviewPacket){note(reviewStatus,"Stage a verified proposal before sharing.");return;}
  if(code.value!==reviewCandidate){clearReview("Editor changed. Re-stage the proposal before sharing.");note(reviewStatus,"Review summary expired.");return;}
- if(!window.confirm("Post the proposal's file path, verified commit SHA and review checklist to your private Between the Flames board? This does not share code, approve or deploy it."))return;
+ if(!window.confirm("Post the proposal's file path, verified commit SHA and review checklist to your private owner handoff? This does not share code, approve or deploy it."))return;
  reviewHandoff.disabled=true;
  note(reviewStatus,"Posting the review summary to your authorized private handoff...");
  try{
@@ -337,10 +409,10 @@ reviewHandoff.addEventListener("click",async()=>{
   });
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw Error(response.status===403?
-   "Only Osiris and the accepted Between the Flames partner can post here.":
+   "Private owner handoff integration is not connected.":
    String(data.error||"Private handoff post failed.").slice(0,180));
   if(!data.note?.id)throw Error("Board did not confirm a saved note.");
-  note(reviewStatus,"Between the Flames saved review request #"+data.note.id+
+  note(reviewStatus,"Private review summary saved #"+data.note.id+
    ". Neither the proposed code nor an approval was posted. You can open the board to continue review.");
  }catch(err){reviewHandoff.disabled=false;note(reviewStatus,String(err.message||"Unable to post summary."));}
 });
@@ -350,7 +422,7 @@ async function handleCode(action){
  if(encoder.encode(text).length>10000){note(codeStatus,"Code exceeds the 10 KB limit. Nothing was sent.");return;}
  const inspect=byId("studio-inspect"),format=byId("studio-format");
  inspect.disabled=true;format.disabled=true;
- note(codeStatus,action==="inspect"?"Checking syntax without running your code…":"Formatting through Knightfall's free Prettier Worker…");
+ note(codeStatus,action==="inspect"?"Checking syntax without running your code…":"Formatting locally with the TypeScript printer…");
  try{
   const input={code:text,language:language.value};
   const data=await utility(action==="inspect"?"dev.code_inspect":"dev.code_format",input);
@@ -542,8 +614,7 @@ byId("studio-diagram-build").click();
 const intakePanel=byId("studio-intake"),intakeRepo=byId("studio-intake-repo"),intakeFile=byId("studio-intake-file"),intakeScan=byId("studio-intake-scan"),intakeRead=byId("studio-intake-read"),intakeCopy=byId("studio-intake-copy"),intakeExport=byId("studio-intake-export"),intakeStatus=byId("studio-intake-status"),intakeOutput=byId("studio-intake-output");
 let intakeReport=null,intakeSource=null,intakeBusy=false;
 function intakeReset(){intakeReport=null;intakeSource=null;intakeFile.replaceChildren();intakeFile.disabled=true;intakeRead.disabled=true;intakeCopy.disabled=true;intakeExport.disabled=true;}
-async function showIntakeForOwner(){try{const response=await fetch(API+"/api/chaos/tools",{credentials:"include",cache:"no-store"});if(!response.ok)return;const result=await response.json();intakePanel.hidden=!result.capabilities?.includes("god.repo_intake");}catch{}}
-void showIntakeForOwner();
+intakePanel.hidden=true;
 intakeRepo.addEventListener("input",()=>{intakeReset();note(intakeStatus,"Repository changed. Inspect again.");});
 intakeScan.addEventListener("click",async()=>{
  if(intakeBusy)return;intakeReset();const repository=intakeRepo.value.trim();if(!repository)return;
@@ -574,11 +645,11 @@ intakeRead.addEventListener("click",async()=>{
 });
 intakeCopy.addEventListener("click",()=>{
  if(!intakeSource)return;if(!window.confirm("Replace the current editor draft with this external source?"))return;
- currentRepoExcerpt=null;proposalSnapshot=null;proposeButton.disabled=true;clearReview("External source is not an existing Knightfall file.");
+ currentRepoExcerpt=null;proposalSnapshot=null;proposeButton.disabled=true;clearReview("External source is not an existing Miss Chaos file.");
  code.value=intakeSource.text;beforeFormat=null;undo.disabled=true;
  const ext=intakeSource.path.split(".").at(-1);language.value=({json:"json",ts:"typescript",tsx:"tsx",jsx:"jsx"})[ext]||"javascript";code.focus();
 });
-intakeExport.addEventListener("click",()=>{if(intakeReport)download("knightfall-repo-intake-"+intakeReport.commit_sha.slice(0,12)+".json",JSON.stringify(intakeReport,null,2),"application/json");});
+intakeExport.addEventListener("click",()=>{if(intakeReport)download("miss-chaos-repo-intake-"+intakeReport.commit_sha.slice(0,12)+".json",JSON.stringify(intakeReport,null,2),"application/json");});
 
 // Open the staged project from Eye of Chaos without retyping its URL.
 const stagedRepository=new URLSearchParams(location.search).get("repository");

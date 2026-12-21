@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { requireOwner } from "./owner-access.mjs";
 import { createChaosInference } from "../../backend/chaos-independent-runtime.mjs";
 import { calculateAstrology, calculateTransits } from "../../backend/astrology.mjs";
@@ -13,6 +13,20 @@ type Statement = {
 };
 type D1 = { prepare(sql: string): Statement; batch(statements: Statement[]): Promise<unknown> };
 type AI = { run(model: string, options: unknown): Promise<{ response?: string }> };
+type JournalRow = {
+  entry_date: string;
+  title: string;
+  body: string;
+  created_at: string;
+  updated_at: string;
+  version: string;
+  deleted_at: string | null;
+  prompt_key?: string | null;
+  phase_index?: number | null;
+  phase_at?: string | null;
+  time_zone?: string | null;
+  prompt_text?: string | null;
+};
 type Bindings = {
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD?: string;
@@ -25,12 +39,13 @@ type Bindings = {
   ASSETS?: { fetch(request: Request): Promise<Response> };
 };
 
+type AppContext = Context<{ Bindings: Bindings }>;
 const app = new Hono<{ Bindings: Bindings }>();
 const categories = new Set(["personal", "preference", "project", "other"]);
 const validId = (value: string) => /^[a-f0-9-]{36}$/i.test(value);
 const cleanText = (value: unknown, max: number) => typeof value === "string" && value.trim().length > 0 && value.trim().length <= max;
-const jsonError = (context: any, message: string, status: number) => context.json({ error: message }, status);
-const dbFor = (context: any): D1 => {
+const jsonError = (context: AppContext, message: string, status: number) => context.json({ error: message }, status);
+const dbFor = (context: AppContext): D1 => {
   if (!context.env.CHAOS_DB) throw new Error("Private database binding unavailable");
   return context.env.CHAOS_DB;
 };
@@ -306,7 +321,7 @@ function mountJournalRoutes(prefix: "moon" | "shadow", table: "moon_journal" | "
     const version = crypto.randomUUID();
     try {
       const db = dbFor(context);
-      const existing = await db.prepare("SELECT * FROM " + table + " WHERE entry_date=?").bind(day).first<any>();
+      const existing = await db.prepare("SELECT * FROM " + table + " WHERE entry_date=?").bind(day).first<JournalRow>();
       const suppliedVersion = typeof body.version === "string" ? body.version : null;
       if (existing && !existing.deleted_at && existing.version !== suppliedVersion) {
         return jsonError(context, "This entry changed in another tab. Reload it before saving.", 409);
@@ -341,7 +356,7 @@ function mountJournalRoutes(prefix: "moon" | "shadow", table: "moon_journal" | "
     const body = await context.req.json().catch(() => ({}));
     try {
       const db = dbFor(context);
-      const existing = await db.prepare("SELECT version,deleted_at FROM " + table + " WHERE entry_date=?").bind(day).first<any>();
+      const existing = await db.prepare("SELECT version,deleted_at FROM " + table + " WHERE entry_date=?").bind(day).first<Pick<JournalRow, "version" | "deleted_at">>();
       if (!existing || existing.deleted_at) return context.json({ entry: null });
       if (typeof body?.version !== "string" || body.version !== existing.version) {
         return jsonError(context, "This entry changed in another tab. Reload it before deleting.", 409);
@@ -380,7 +395,7 @@ app.post("/api/chaos/chat", async (context) => {
     if (Number(usage?.total || 0) >= dailyLimit) return jsonError(context, "Daily AI request limit reached. Try again after the rolling 24-hour window.", 429);
 
     const memoryResult = await db.prepare("SELECT memory,category FROM memories WHERE deleted_at IS NULL ORDER BY updated_at DESC LIMIT 20").all();
-    const memoryContext = (memoryResult.results || []).map((item: any) => "[" + String(item.category) + "] " + String(item.memory)).join("\n");
+    const memoryContext = (memoryResult.results || []).map((item: { category: string; memory: string }) => "[" + item.category + "] " + item.memory).join("\n");
     const system = [
       "You are Miss Chaos, an independent AI companion and practical assistant.",
       "You are speaking privately with your one authenticated owner. Be candid, creative, funny when appropriate, and careful with serious matters.",

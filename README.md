@@ -19,6 +19,7 @@ The source migration is substantial but is **not yet approved for production dep
 
 ## Start here
 
+- `docs/SECURITY-VERIFICATION-2026-12-21.md`
 - `docs/MIGRATION-STATUS.md`
 - `docs/OWNER-ONLY-SECURITY-MODEL.md`
 - `docs/OWNER-ACCESS-SETUP.md`

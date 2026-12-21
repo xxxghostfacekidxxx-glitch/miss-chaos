@@ -97,7 +97,6 @@
   const welcomePrompts={talk:"Let's just talk. ",create:"Help me make something creative. ",laugh:"Entertain me with something weird and funny. ",help:"Help me work through something. ",study:"Teach me something interesting, with a small example I can try. ",explore:"Help me explore something interesting or useful, with reliable sources. "};
   function stageDraft(value){if(input.disabled||busy)return false;const draft=input.value.trim(),next=draft?draft+"\n\n"+value:value;if(next.length>(input.maxLength||4000)){showError("Your current draft is too long to add this. Copy it first or shorten it.");return false;}input.value=next;input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();return true;}
   messagesEl.addEventListener("click",event=>{const b=event.target.closest("[data-mc-starter]");if(!b||input.disabled||busy)return;const prompt=welcomePrompts[b.dataset.mcStarter];if(!prompt)return;stageDraft(prompt);});
-  let chatPhoto = null;
   const moodNames = {default:"Default",playful:"Playful",dark:"Dark",supportive:"Supportive",philosophical:"Philosophical",astrology:"Astrology",custom:"Custom"};
 
   async function request(path, options = {}) {
@@ -301,12 +300,11 @@
   async function openConversation(id, {refreshList=true}={}) {
     if (busy) { showError("Wait for Miss Chaos to finish before switching chats."); return; }
     saveDraft();
-    chatPhoto?.clear();
     const version = ++conversationLoadVersion;
     showError("");
     const data = await request("/api/chaos/conversations/" + encodeURIComponent(id) + "/messages");
     if (version !== conversationLoadVersion) return;
-    input.disabled=false;sendButton.disabled=busy;chatPhoto?.setBusy(false);
+    input.disabled=false;sendButton.disabled=busy;
     activeConversation = id;
     messagesEl.replaceChildren();
     if (!(data.messages || []).length) showWelcome();
@@ -342,9 +340,8 @@
   async function newConversation() {
     if (busy) { showError("Wait for the current reply before starting another chat."); return; }
     saveDraft();
-    chatPhoto?.clear();
     ++conversationLoadVersion;
-    input.disabled=false;sendButton.disabled=busy;chatPhoto?.setBusy(false);showError("");
+    input.disabled=false;sendButton.disabled=busy;showError("");
     const data = await request("/api/chaos/conversations", {method:"POST",body:"{}"});
     activeConversation = data.conversation.id;
     showWelcome();
@@ -645,10 +642,9 @@
   input.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); form.requestSubmit(); }
   });
-  async function streamChaosReply(conversationId,message,mood,onDelta,image){
-    const pagePath=location.pathname;
-    const response=await fetch(API+"/api/chaos/chat",{method:"POST",credentials:"include",cache:"no-store",headers:{"content-type":"application/json","accept":"text/event-stream"},body:JSON.stringify({conversation_id:conversationId,message,mood,stream:true,image:image||undefined,page_path:pagePath})});
-    if(!response.ok){const data=await response.json().catch(()=>({}));if(response.status===502&&data.error==="Streaming is temporarily unavailable. Try sending again.")return request("/api/chaos/chat",{method:"POST",body:JSON.stringify({conversation_id:conversationId,message,mood,image:image||undefined,page_path:pagePath})});throw Error(data.error||"Streaming request failed ("+response.status+").");}
+  async function streamChaosReply(conversationId,message,mood,onDelta){
+    const response=await fetch(API+"/api/chaos/chat",{method:"POST",credentials:"include",cache:"no-store",headers:{"content-type":"application/json","accept":"text/event-stream"},body:JSON.stringify({conversation_id:conversationId,message,mood,stream:true})});
+    if(!response.ok){const data=await response.json().catch(()=>({}));if(response.status===502&&data.error==="Streaming is temporarily unavailable. Try sending again.")return request("/api/chaos/chat",{method:"POST",body:JSON.stringify({conversation_id:conversationId,message,mood})});throw Error(data.error||"Streaming request failed ("+response.status+").");}
     if(!response.body)throw Error("Your browser does not support streamed replies.");
     const reader=response.body.getReader(),decoder=new TextDecoder();
     let pending="",reply="",done=false;
@@ -675,13 +671,12 @@
   }
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const message = input.value.trim() || (chatPhoto?.hasImage()?"Describe this image, noting what is visible and what is uncertain.":"");
-    const sendingPhoto=chatPhoto?.hasImage()===true;
+    const message = input.value.trim();
     
     if (!message || busy) return;
-    busy = true; sendButton.disabled = true; chatPhoto?.setBusy(true); showError("");setStreaming(true);
+    busy = true; sendButton.disabled = true;  showError("");setStreaming(true);
     input.value = ""; input.dispatchEvent(new Event("input"));
-    const displayed=message+(sendingPhoto?"\n📷 Image attached (original not saved)":"");
+    const displayed=message;
     addMessage("user",displayed,"You");
     const typing = document.createElement("div"); typing.className = "typing"; typing.setAttribute("role","status"); typing.textContent = "Miss Chaos is thinking…";const face=document.createElement("img");face.src="/assets/miss-chaos/miss-chaos-avatar.svg?v=20261027c";face.alt="";face.width=32;face.height=32;typing.prepend(face); messagesEl.append(typing); scrollToBottom();
     let streamedArticle=null,streamedTextNode=null,renderFrame=0,pendingPartial="";
@@ -705,14 +700,12 @@
         const created = await request("/api/chaos/conversations", {method:"POST",body:"{}"});
         activeConversation = created.conversation.id;
       }
-      const imageData=sendingPhoto?await chatPhoto.prepare():null;
       const result=await streamChaosReply(activeConversation,message,moodSelect.value,partial=>{
         pendingPartial+=partial;
         if(!renderFrame)renderFrame=requestAnimationFrame(renderPartial);
-      },imageData);
+      });
       if(renderFrame){cancelAnimationFrame(renderFrame);renderFrame=0;}
-      chatPhoto?.clear();
-      typing.remove();
+        typing.remove();
       if(!streamedArticle)addMessage("assistant",result.reply,"Miss Chaos · "+(moodNames[result.mood]||"Default"));
       else {const follow=nearBottom();renderReplyText(streamedArticle.querySelector(".message-content"),result.reply);if(follow)scrollToBottom();else syncJump();}
       statusEl.textContent = "Connected · Miss Chaos is listening";
@@ -736,7 +729,7 @@
       if(!newerDraft.trim()){input.value=message;input.dispatchEvent(new Event("input"));}
       showError((error.message || "Reply unavailable.") + " Check the conversation history before retrying, since the server may have saved the message.");
       if(newerDraft.trim()){const recover=document.createElement("button");recover.type="button";recover.className="message-copy";recover.textContent="Copy attempted message";recover.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(message);recover.textContent="Copied";}catch{recover.textContent="Copy unavailable";}});errorEl.append(document.createTextNode(" Your newer draft is unchanged. "),recover);}
-    } finally { busy = false;setStreaming(false); sendButton.disabled = false; chatPhoto?.setBusy(false);syncJump(); }
+    } finally { busy = false;setStreaming(false); sendButton.disabled = false; syncJump(); }
   });
   try{speakReplies=localStorage.getItem("missChaosSpeakReplies")==="1";}catch{}
   $("#speak-toggle").setAttribute("aria-pressed",String(speakReplies));

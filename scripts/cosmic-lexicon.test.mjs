@@ -6,7 +6,7 @@ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 function load(){
  const window={};
  runInNewContext(read("public/cosmic-lexicon.js"),{window,Math,Number,Object,Array});
- return window.KnightfallCosmicLexicon;
+ return window.MissChaosCosmicLexicon;
 }
 const sample={
  zodiac:"tropical",house_system:"Whole sign",ascendant_sign:"Cancer",midheaven_sign:"Aries",ascendant_degree:12,

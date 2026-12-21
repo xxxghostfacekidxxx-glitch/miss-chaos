@@ -58,4 +58,12 @@ The standalone client was updated after the live audit:
 - Removed the incomplete image-upload controls and paused the old Radar integration because their required private endpoints are not implemented in this Worker build. These features must return only with same-origin owner-gated APIs and regression coverage.
 - Added `scripts/standalone-boundary.test.mjs` and `.github/workflows/standalone-quality-gates.yml`. The workflow covers lint, core regression tests, Textract tests, TypeScript/Vite build, and Wrangler dry-run without publishing.
 
-The pre-existing successful CI run #216 predates these latest client changes. The new quality-gates workflow has been committed, but a successful run against the latest cleanup commit has not yet been independently observed. Do not treat the latest edits as production-verified until that run completes.
+The pre-existing successful CI run #216 predates these latest client changes. The new quality-gates workflow is committed, but runs #24, #26, and #27 have failed before any runner was assigned (GitHub reports runner_id 0, no steps, and no job logs). The existing migration-check workflow also failed before runner assignment. This is an Actions execution/settings blocker, not an identified test assertion failure; the code is not yet CI-verified. Do not treat the latest edits as production-verified until GitHub Actions can allocate a runner and the checks pass.
+
+
+## Latest repository checkpoint
+
+- Latest recorded main-branch commit at this checkpoint: `b14f535fc41bc3cc8c069e368e27278d1f3fcc6e`.
+- GitHub API metadata confirms the repository remains Private.
+- No standalone Worker or dedicated Access application has been created. The application remains unpublished by design.
+- Do not bypass the missing CI runner by deploying manually. Restore GitHub Actions execution first, then pass the release gates.

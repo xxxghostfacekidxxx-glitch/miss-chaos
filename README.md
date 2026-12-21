@@ -16,7 +16,7 @@ This repository is no longer an empty scaffold. It contains:
 - Migration and regression tests, with build/check scripts in `package.json`.
 - A single-owner UI cleanup that removes multi-user admin surfaces and legacy Knightfall API calls. Image analysis and Radar are currently paused until their private same-origin endpoints are implemented.
 
-The standalone application is deployed at `https://miss-chaos.ash-fall.com` behind Cloudflare Access. The repository is private, `workers.dev` and preview URLs are disabled, and the Worker independently verifies the owner email in the signed Access JWT. The release build also emits a full npm audit summary before running its quality gates. The Cloudflare Workers Builds pipeline passes lint, 57 core tests, 6 Textract tests, TypeScript, and Vite before deployment. A high-severity npm audit finding still needs triage, and the first owner browser login should be verified.
+The standalone application is deployed at `https://miss-chaos.ash-fall.com` behind Cloudflare Access. The repository is private, `workers.dev` and preview URLs are disabled, and the Worker independently verifies the owner email in the signed Access JWT. The release build also checks the patched Hono package metadata before running its quality gates. The Cloudflare Workers Builds pipeline passes lint, 57 core tests, 6 Textract tests, TypeScript, and Vite before deployment. A high-severity npm audit finding still needs triage, and the first owner browser login should be verified.
 
 ## Start here
 

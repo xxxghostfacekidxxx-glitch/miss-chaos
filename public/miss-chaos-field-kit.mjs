@@ -22,7 +22,7 @@ export function mergePromptDraft(existing,prompt,max=4000){
 }
 export function memoForReply(reply,now=new Date()){
  const text=String(reply||"").trim();
- if(!text||text.length>4000) return null;
+ if(!text||text.length>420) return null;
  const date=now instanceof Date&&!Number.isNaN(now.getTime())?now.toISOString().slice(0,10):"";
  return {title:("Miss Chaos · "+date).slice(0,100),body:text};
 }
@@ -103,7 +103,7 @@ export function mountMissChaosFieldKit({panel,messages,input,api,onOpenMemo,getM
    button.disabled=true;button.textContent="Saving…";
    try{
      const result=await api("/api/chaos/memories",{method:"POST",body:JSON.stringify({memory:payload.title+"\\n"+payload.body,category:"other"})});
-     if(!result?.memory?.id)throw Error("Memory save was not confirmed.");
+     if(!result?.saved||!result?.id)throw Error("Memory save was not confirmed.");
      announce("Saved privately to Miss Chaos memory. It can be recalled in future conversations.");
      button.textContent="✓ Saved memo";
      doc.dispatchEvent(new CustomEvent("mc:memories-updated",{detail:{source:panel}}));

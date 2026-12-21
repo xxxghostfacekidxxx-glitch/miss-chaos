@@ -17,12 +17,11 @@
     <span>Code Studio</span>
   </nav>
   <header class="studio-hero">
-    <p class="eyebrow">CREATOR FOUNDRY · NO PAID APIS</p>
+    <p class="eyebrow">MISS CHAOS · LOCAL WORKSPACE</p>
     <h1><span>CHAOS</span> CODE STUDIO <span aria-hidden="true">⚡</span></h1>
-    <p>A proper workstation for your mischievous AI. Edit code, inspect syntax, format with free Prettier, turn steps into diagrams and download your results. No new paid coding service or subscription. Existing Cloudflare free-tier usage limits still apply.</p>
+    <p>A proper workstation for your mischievous AI. Edit code, inspect syntax, format locally, turn steps into diagrams and download your results. No new paid coding service or subscription. Existing Cloudflare free-tier usage limits still apply.</p>
     <div class="studio-hero-links">
-      <a href="/chaos-crucible.html">Crucible</a>
-      <a href="/chaos-crucible.html">Crucible</a>
+      <a href="/chaos-crucible.html">The Crucible</a>
       
     </div>
   </header>
@@ -30,8 +29,8 @@
   <div class="studio-grid">
     <section class="studio-panel" aria-labelledby="code-title">
       <div class="studio-panel-heading"><div><p class="eyebrow">01 / CODE WORKBENCH</p><h2 id="code-title">Source Surgery</h2></div><span class="studio-chip">LOCAL DRAFT</span></div>
-      <p class="studio-note">Editing, importing, copying and downloading stay on your device. Pressing Inspect or Format deliberately sends only the current code to Miss Chaos's owner-authenticated API; it does not run or save that code.</p>
-      <section class="studio-repository" aria-labelledby="studio-repository-title">
+      <p class="studio-note">Editing, importing, copying, syntax inspection, formatting and downloading stay on your device. Code is never executed or uploaded by this workspace.</p>
+      <section class="studio-repository" aria-labelledby="studio-repository-title" hidden>
         <h3 id="studio-repository-title">Miss Chaos Source Reader · Owner Only</h3>
         <p class="studio-note">The authenticated owner can inspect a bounded public-source excerpt from an <strong>exact verified main commit</strong>. Long lines are flagged and cannot become patch proposals. This is not a GitHub editor or automatic code deployment.</p>
         <div class="studio-repo-fields">
@@ -145,13 +144,13 @@ function hello(name){return "Hello, "+name}
 </textarea>
       <p id="code-hint" class="studio-hint">Tab inserts two spaces. Shift+Tab removes them. No code is executed.</p>
       <div class="studio-actions">
-        <button type="button" id="studio-inspect">Inspect syntax</button>
-        <button type="button" id="studio-format">Format with Prettier</button>
+        <button type="button" id="studio-inspect">Inspect syntax locally</button>
+        <button type="button" id="studio-format">Format locally</button>
         <button type="button" id="studio-undo" disabled>Undo format</button>
         <button type="button" id="studio-copy">Copy code</button>
         <button type="button" id="studio-save">Download code</button>
       </div>
-      <p class="studio-status" id="studio-code-status" role="status" aria-live="polite">Ready to edit. Server-side inspections require the verified owner session.</p>
+      <p class="studio-status" id="studio-code-status" role="status" aria-live="polite">Ready to edit. Syntax inspection and formatting run locally. No code is executed or uploaded.</p>
       <h3>Inspection results</h3>
       <pre id="studio-code-results" class="studio-results" tabindex="0">No inspection yet.</pre>
     </section>
@@ -190,7 +189,7 @@ const valid=true;
         <button type="button" id="studio-diff-export" disabled>Download .patch</button>
         <button type="button" id="studio-copy-to-after">Use current editor as After</button>
       </div>
-      <p id="studio-diff-status" class="studio-status" role="status" aria-live="polite">Comparison uses the existing signed-in utility endpoint.</p>
+      <p id="studio-diff-status" class="studio-status" role="status" aria-live="polite">Comparison runs locally in your browser. No server request is made.</p>
       <pre id="studio-diff-output" class="studio-results" tabindex="0">No comparison yet.</pre>
     </section>
     <section class="studio-panel" aria-labelledby="schema-title">
@@ -212,10 +211,10 @@ const valid=true;
         <button type="button" id="studio-schema-check">Validate JSON</button>
         <button type="button" id="studio-copy-json-data">Use current JSON editor content</button>
       </div>
-      <p id="studio-schema-status" class="studio-status" role="status" aria-live="polite">Only the data and schema you submit are sent to the private Miss Chaos API.</p>
+      <p id="studio-schema-status" class="studio-status" role="status" aria-live="polite">JSON and schema validation run locally in your browser. Nothing is uploaded.</p>
       <pre id="studio-schema-output" class="studio-results" tabindex="0">No validation yet.</pre>
     </section>
   </div>
-  <footer class="studio-footer">Built with pinned MIT-licensed Prettier and Miss Chaos's own no-cost diagram code. No paid accounts, paid code API, execution sandbox, or third-party source upload.</footer>
+  <footer class="studio-footer">Built with the TypeScript parser/printer and Miss Chaos's own no-cost diagram code. No paid accounts, code API, execution sandbox, or third-party source upload.</footer>
 </main>
 </body></html>

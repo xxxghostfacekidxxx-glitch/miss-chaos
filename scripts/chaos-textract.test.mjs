@@ -43,8 +43,8 @@ test("Textract is linked to the standalone Miss Chaos chat and document workflow
  assert.match(page,/id="textract-ocr-availability"/);
  assert.match(controller,/Miss Chaos Scribe self-test passed/);
  assert.match(core,/readMissChaosUpstreamImage/);
- assert.match(controller,/sessionStorage\.setItem\("knightfall:textract-draft"/);
- assert.match(chatLogic,/sessionStorage\.removeItem\("knightfall:textract-draft"/);
+ assert.match(controller,/sessionStorage\.setItem\("miss-chaos:textract-draft"/);
+ assert.match(chatLogic,/sessionStorage\.removeItem\("miss-chaos:textract-draft"/);
  assert.match(controller,/location\.assign\(returnToChat\(\)\)/);
  assert.doesNotMatch(core,/AWS_ACCESS|@aws-sdk|api\.ash-fall\.com|\bfetch\s*\(/);
  assert.doesNotMatch(controller,/\bfetch\s*\(|XMLHttpRequest|FormData/);

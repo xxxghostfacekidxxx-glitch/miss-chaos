@@ -138,8 +138,8 @@
     const placements=entries.map(({name,body})=>name+": "+body.sign+" "+Number(body.degree_in_sign??body.degree).toFixed(1)+"°"+(chart?.house_placements?.[name]?" in house "+chart.house_placements[name]:"")+(body.retrograde?" retrograde":"")).join("; ");
     const aspectSummary=aspects(chart).slice(0,14).map(a=>a.a+" "+a.type.toLowerCase()+" "+a.b+" (orb "+a.orb+"°)").join("; ");
     const uncertainty=chart?.time_precision==="unknown"?" Birth time was not provided. This is a provisional noon-UTC chart. Do not infer Ascendant, houses, or an exact Moon placement; sign-cusp positions may change.":"";
-    const lexiconSummary=window.KnightfallCosmicLexicon?.brief?.(chart)||"";
-    const insight=window.KnightfallCosmicInsights?.summarize?.(chart);
+    const lexiconSummary=window.MissChaosCosmicLexicon?.brief?.(chart)||"";
+    const insight=window.MissChaosCosmicInsights?.summarize?.(chart);
     const patternInfo=insight?[
       insight.ruler?"Traditional chart ruler: "+insight.ruler.traditional+(insight.ruler.modern?"; modern co-ruler "+insight.ruler.modern:"")+".":"",
       insight.phase?"Approximate Moon phase: "+insight.phase.name+" ("+insight.phase.elongation+"° Sun–Moon difference).":"",
@@ -203,8 +203,8 @@
       box.append(count);
       const list=el("ul","cosmic-transit-connections");
       for(const aspect of transitLinks.slice(0,60)){
-        const guide=comparison?window.KnightfallCosmicLexicon?.synastryGuide?.(chart,secondary,{first:aspect.natal,second:aspect.transit,type:aspect.type,orb:aspect.orb}):
-          window.KnightfallCosmicLexicon?.transitGuide?.(chart,secondary,aspect);
+        const guide=comparison?window.MissChaosCosmicLexicon?.synastryGuide?.(chart,secondary,{first:aspect.natal,second:aspect.transit,type:aspect.type,orb:aspect.orb}):
+          window.MissChaosCosmicLexicon?.transitGuide?.(chart,secondary,aspect);
         const item=el("li","cosmic-transit-connection");
         item.setAttribute("data-transit-moving",aspect.transit);
         if(guide){
@@ -254,7 +254,7 @@
     }
     if(!list.children.length)list.append(el("li","","No major aspects inside the displayed orb limits."));
     aspectsPanel.append(summary,list);reading.append(aspectsPanel);
-    window.KnightfallCosmicInsights?.render?.(reading,chart,{kind:options.kind||"natal"});
+    window.MissChaosCosmicInsights?.render?.(reading,chart,{kind:options.kind||"natal"});
     const download=el("button","cosmic-export-button","↓ Save wheel as SVG");
     download.type="button";
     download.setAttribute("aria-label","Download this zodiac chart image as SVG");
@@ -295,5 +295,5 @@
     }
     return results.sort((x,y)=>x.orb-y.orb);
   }
-  window.KnightfallCosmic=Object.freeze({render,prompt,aspects,transitAspects,synastry});
+  window.MissChaosCosmic=Object.freeze({render,prompt,aspects,transitAspects,synastry});
 })();

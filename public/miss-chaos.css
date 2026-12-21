@@ -69,18 +69,6 @@
 .conversation-restore{flex:0 0 32px;border:1px solid #453326;border-radius:8px;background:#17120e;color:#f3bdd2;font-size:1rem;cursor:pointer}
 .conversation-restore:hover{border-color:#39ff88;background:#24150b}
 .conversation-restore:disabled{opacity:.5}
-.admin-archive{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--chaos-line)}
-.admin-archive[hidden]{display:none}
-.admin-archive input,.admin-archive select{box-sizing:border-box;width:100%;margin:.25rem 0;border:1px solid #3c2a3b;border-radius:8px;background:#0b0b0b;color:#f5f0f7;padding:.6rem;font:inherit;font-size:.73rem}
-.admin-chaos-list{display:grid;gap:.5rem;margin-top:.7rem;max-height:360px;overflow:auto}
-.admin-chaos-card{border:1px solid #40203b;border-radius:9px;background:#12100d;padding:.6rem;min-width:0}
-.admin-chaos-card strong{display:block;overflow-wrap:anywhere;font-size:.77rem;color:#f4f0f5}
-.admin-chaos-meta{font-size:.65rem;line-height:1.5;color:#a79ba5;overflow-wrap:anywhere;margin:.35rem 0}
-.admin-chaos-actions{display:flex;flex-wrap:wrap;gap:.3rem}
-.admin-chaos-actions button{border:1px solid #453326;border-radius:6px;background:#1a1510;color:#e8dfe9;font-size:.64rem;padding:.38rem .45rem;cursor:pointer}
-.admin-chaos-actions button:hover{border-color:#39ff88;color:#f3bdd2}
-.admin-chaos-actions button:disabled{opacity:.5;cursor:wait}
-@media(max-width:760px){.admin-chaos-list{display:grid;max-height:300px}.admin-chaos-card{min-width:0}.archive-toggle{align-self:flex-start}}
 
 
 
@@ -113,7 +101,7 @@
   .privacy-note{padding:0 .75rem .7rem;font-size:.66rem}
   .chat-error{margin:0 .65rem .5rem}
   .memory-card{min-width:0}.memory-list{display:grid;overflow:visible;max-height:220px}
-  .admin-chaos-list{max-height:260px}
+  
 }
 @media(max-width:390px){.chat-topbar{align-items:flex-start;flex-wrap:wrap}.mood-control{margin-left:3.1rem}.conversation-row .conversation-item{max-width:160px}.composer{margin:0 .4rem}}
 
@@ -171,9 +159,9 @@
 .welcome-symbol{border-color:rgba(255,47,146,.5)!important;background:rgba(255,47,146,.1);color:#ff2f92!important}
 .welcome-card .eyebrow,.chaos-identity .eyebrow,.sidebar-title .eyebrow{color:#56306b}
 .conversation-item:hover,.conversation-item.active{background:rgba(255,47,146,.12)!important;border-color:#56306b!important;color:#fff}
-.new-chat,.archive-toggle,.memory-save,.admin-pagination button{border-color:#56306b!important;background:linear-gradient(145deg,#21150e,#13100d)!important;color:#f2e8df!important}
-.new-chat:hover,.archive-toggle:hover,.memory-save:hover,.admin-pagination button:not(:disabled):hover{border-color:#b728a1!important;box-shadow:0 0 22px rgba(255,47,146,.1)}
-.memory-manager,.admin-archive{border-color:#302720!important}
+.new-chat,.archive-toggle,.memory-save{border-color:#56306b!important;background:linear-gradient(145deg,#21150e,#13100d)!important;color:#f2e8df!important}
+.new-chat:hover,.archive-toggle:hover,.memory-save:hover{border-color:#b728a1!important;box-shadow:0 0 22px rgba(255,47,146,.1)}
+.memory-manager{border-color:#302720!important}
 .memory-card{border-color:#33271f!important;background:linear-gradient(145deg,#171411,#0d0d0d)!important}
 .memory-card button,.conversation-delete{border-color:#443126!important;background:#15110e!important;color:#c9bdb3!important}
 .pulse-dot{background:#ff2f92!important;box-shadow:0 0 10px rgba(255,47,146,.7)!important}
@@ -188,8 +176,8 @@
 .icon-button[aria-pressed=true]{border-color:#b728a1!important;color:#ff2f92!important}
 .send-button{border-color:#b728a1!important;background:linear-gradient(180deg,#ff2f92,#ff2f92)!important;color:white!important}
 .send-button:hover:not(:disabled){filter:brightness(1.08);box-shadow:0 8px 24px rgba(255,47,146,.18)}
-.mood-control select,.conversation-search,.memory-form input,.memory-form textarea,.memory-form select,.admin-archive input,.admin-archive select{border-color:#3a2b20!important;background:#0e0d0c!important;color:#eee!important}
-.mood-control select:focus,.conversation-search:focus,.memory-form input:focus,.memory-form textarea:focus,.memory-form select:focus,.admin-archive input:focus,.admin-archive select:focus{outline:2px solid rgba(255,47,146,.7)!important}
+.mood-control select,.conversation-search,.memory-form input,.memory-form textarea,.memory-form select{border-color:#3a2b20!important;background:#0e0d0c!important;color:#eee!important}
+.mood-control select:focus,.conversation-search:focus,.memory-form input:focus,.memory-form textarea:focus,.memory-form select:focus{outline:2px solid rgba(255,47,146,.7)!important}
 .privacy-note{color:#766e66!important}
 @media(prefers-reduced-motion:reduce){.chaos-avatar,.welcome-card,.message{animation:none!important;transition:none!important}}
 

@@ -48,8 +48,9 @@ export async function verifyOwnerAccess(request, env = {}, options = {}) {
   const teamDomain = String(env.ACCESS_TEAM_DOMAIN || "").trim().replace(/^https?:\/\//i, "").replace(/\/$/, "");
   const audience = String(env.ACCESS_AUD || "").trim();
   const ownerSubject = String(env.OWNER_SUBJECT || "").trim();
+  const ownerEmail = String(env.OWNER_EMAIL || "").trim().toLowerCase();
 
-  if (!teamDomain || !audience || !ownerSubject) {
+  if (!teamDomain || !audience || (!ownerSubject && !ownerEmail)) {
     return { ok: false, reason: "owner_access_not_configured" };
   }
 
@@ -67,7 +68,8 @@ export async function verifyOwnerAccess(request, env = {}, options = {}) {
     if (claims.iss !== normalizedIssuer(teamDomain)) return { ok: false, reason: "issuer_mismatch" };
     const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
     if (!audiences.includes(audience)) return { ok: false, reason: "audience_mismatch" };
-    if (claims.sub !== ownerSubject) return { ok: false, reason: "owner_mismatch" };
+    if (ownerSubject && claims.sub !== ownerSubject) return { ok: false, reason: "owner_mismatch" };
+    if (ownerEmail && String(claims.email || "").trim().toLowerCase() !== ownerEmail) return { ok: false, reason: "owner_email_mismatch" };
     if (!Number.isFinite(claims.exp) || claims.exp <= Math.floor(now / 1000)) return { ok: false, reason: "expired_assertion" };
     if (Number.isFinite(claims.nbf) && claims.nbf > Math.floor(now / 1000) + 30) return { ok: false, reason: "not_yet_valid" };
 

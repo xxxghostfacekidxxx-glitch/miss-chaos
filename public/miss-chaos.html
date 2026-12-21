@@ -6,11 +6,10 @@
   <meta name="theme-color" content="#070710">
   <meta name="description" content="Miss Chaos is an independent, owner-only AI platform for conversation, research, coding, and creativity.">
   <title>Miss Chaos | Independent AI</title>
-  <link rel="stylesheet" href="/miss-chaos.css?v=20261218-standalone1">\n  <link rel="stylesheet" href="/miss-chaos-standalone.css">
+  <link rel="stylesheet" href="/miss-chaos.css?v=20261218-standalone1">
+  <link rel="stylesheet" href="/miss-chaos-standalone.css">
   <link rel="stylesheet" href="/miss-chaos-experience.css?v=20261128-forge1">
   <link rel="stylesheet" href="/cosmic-chart.css?v=20261111-handoff4">
-  <link rel="stylesheet" href="/miss-chaos-radar.css?v=20261111">
-<link rel="stylesheet" href="/chaos-chat-image-picker.css?v=20261119-attach1">
 </head>
 <body class="chaos-page">
   <main class="chaos-shell">
@@ -27,20 +26,7 @@
       <label class="sr-only" for="conversation-search">Search your conversations</label>
       <input id="conversation-search" class="conversation-search" type="search" maxlength="100" placeholder="Search chats and messages…">
       <p class="conversation-search-hint">Search titles and message text. Saved memories can carry across chats.</p>
-      <div id="conversation-list" class="conversation-list" aria-live="polite"><p class="muted">Loading your conversations…</p></div>
-      <section id="admin-chaos-archive" class="admin-archive" aria-labelledby="admin-chaos-heading" hidden>
-        <div class="memory-heading"><h3 id="admin-chaos-heading">⚑ Admin conversation archive</h3></div>
-        <p class="memory-description">Administrator access to all users' Miss Chaos conversations, including recently deleted items. Views and actions are audit-logged.</p>
-        <label class="sr-only" for="admin-chaos-search">Search conversations or usernames</label>
-        <input id="admin-chaos-search" type="search" placeholder="Search title, username, or user ID">
-        <label class="sr-only" for="admin-chaos-status">Conversation status</label>
-        <select id="admin-chaos-status"><option value="active">Active conversations</option><option value="deleted">Recently deleted</option><option value="all">All conversations</option></select>
-        <button id="admin-chaos-refresh" class="memory-save" type="button">Load archive</button>
-        <p id="admin-chaos-status-message" class="memory-status" role="status" hidden></p>
-        <div id="admin-chaos-list" class="admin-chaos-list"><p class="muted">Archive not loaded.</p></div>
-        <div class="admin-pagination"><button id="admin-chaos-prev" type="button" disabled>← Previous</button><span id="admin-chaos-page">Page 1</span><button id="admin-chaos-next" type="button" disabled>Next →</button></div>
-      </section>
-      <section class="memory-manager" aria-labelledby="memory-heading">
+      <div id="conversation-list" class="conversation-list" aria-live="polite"><p class="muted">Loading your conversations…</p></div><section class="memory-manager" aria-labelledby="memory-heading">
         <div class="memory-heading"><h3 id="memory-heading">✦ What I remember</h3><span id="memory-count">0 / 100</span></div>
         <p class="memory-description">Only save what you want me to remember. You can edit or delete it anytime.</p>
         <form id="memory-form" class="memory-form">
@@ -68,7 +54,7 @@
           </select>
         </label>
       </div>
-      <div class="mc-chat-extras"><button id="mc-history-toggle" type="button" aria-controls="mc-history-panel" aria-expanded="false">☰ Chats &amp; settings</button><a href="/moonology.html">☾ Moonology</a><a href="/chaos-crucible.html">✦ Crucible</a><a href="/chaos-code-studio.html">⌘ Code Studio</a><a href="/chaos-visual-lab.html">🖼 Visual Lab</a><a href="/research-corps.html">⌕ Research Corps</a><button id="chaos-radar-open" class="chaos-radar-trigger" type="button" aria-haspopup="dialog">✦ Radar</button></div>
+      <div class="mc-chat-extras"><button id="mc-history-toggle" type="button" aria-controls="mc-history-panel" aria-expanded="false">☰ Chats &amp; settings</button><a href="/celestial-sanctum.html">☾ Celestial Sanctum</a><a href="/moonology.html">Moonology</a><a href="/shadow-work.html">Shadow Work</a><a href="/chaos-crucible.html">✦ Crucible</a><a href="/chaos-code-studio.html">⌘ Code Studio</a><a href="/chaos-visual-lab.html">🖼 Visual Lab</a><a href="/research-corps.html">⌕ Research Corps</a></div>
       <section class="astrology-tools" id="astrology-tools" aria-label="Astrology reading tools" hidden><div class="astro-heading"><strong>✦ Cosmic Reading Room</strong><span>Symbolic readings, no fabricated chart positions</span></div><p class="astro-help"><a href="/moonology.html">Moonology &amp; Moon Journal</a></p><div class="astro-actions"><button type="button" data-astro-prompt="natal">Natal chart</button><button type="button" data-astro-prompt="compatibility">Compatibility</button><button type="button" data-astro-prompt="transits">Transits</button><button type="button" data-astro-prompt="placements">Interpret placements</button></div>
 <form id="astro-chart-form" class="astro-chart-form">
   <label class="astro-unknown-time"><input type="checkbox" id="astro-time-unknown"> I don't know the birth time</label>
@@ -100,40 +86,12 @@
       <div id="chat-error" class="chat-error" role="status" hidden></div>
       <form id="chat-form" class="composer">
         <label class="sr-only" for="message-input">Message Miss Chaos</label>
-        <textarea id="message-input" name="message" rows="1" maxlength="4000" placeholder="Type a message, or attach a picture…"></textarea>
-        <div class="composer-bottom"><span id="char-count">0 / 4000</span><div class="composer-actions"><button id="chaos-reference-photo" class="icon-button" type="button" aria-label="Analyze a clothing or craft reference photo" title="Analyze clothing or craft photos separately before adding a text draft">✂</button><input id="chaos-reference-input" type="file" accept="image/png,image/jpeg,image/webp" hidden aria-label="Choose reference photo to analyze"><button id="voice-input" class="icon-button" type="button" aria-label="Dictate message" title="Dictate message">🎙</button><button id="speak-toggle" class="icon-button" type="button" aria-pressed="false" title="Toggle spoken replies" aria-label="Toggle spoken replies">🔊</button><button id="send-button" class="send-button" type="submit">Send <span aria-hidden="true">↗</span></button></div></div>
+        <textarea id="message-input" name="message" rows="1" maxlength="4000" placeholder="Type a message…"></textarea>
+        <div class="composer-bottom"><span id="char-count">0 / 4000</span><div class="composer-actions"><button id="voice-input" class="icon-button" type="button" aria-label="Dictate message" title="Dictate message">🎙</button><button id="speak-toggle" class="icon-button" type="button" aria-pressed="false" title="Toggle spoken replies" aria-label="Toggle spoken replies">🔊</button><button id="send-button" class="send-button" type="submit">Send <span aria-hidden="true">↗</span></button></div></div>
       </form>
-      <p id="chaos-chat-image-status" class="chaos-image-status" role="status" aria-live="polite" hidden></p>
-      <p id="chaos-reference-status" role="status" aria-live="polite" hidden style="padding:.5rem .8rem;margin:.3rem .8rem;border-left:2px solid #79ffc7;color:#d5f7e6;font-size:.85rem"></p>
       <details class="mc-privacy-disclosure"><summary>Privacy &amp; AI information</summary><p class="privacy-note">Miss Chaos is a private owner-only assistant. Conversation data, uploaded files, and memory are restricted to the authenticated owner. Images are processed only when you explicitly send them. Review extracted text and generated notes before using them. AI can make mistakes. Never put passwords or secret keys into prompts. The standalone service is not ready for production until owner authentication and server-side authorization are verified.</p></details>
     </section>
-  </main>
-  <dialog id="chaos-radar" class="chaos-radar" aria-labelledby="chaos-radar-title">
-    <header><h2 id="chaos-radar-title">Chaos Radar</h2><button type="button" id="chaos-radar-close">Close</button></header>
-    <nav aria-label="Radar mode">
-      <button type="button" data-radar-mode="arcade" aria-pressed="true">Arcade picks</button>
-      <button type="button" data-radar-mode="moon" aria-pressed="false">Moon now</button>
-      <button type="button" data-radar-mode="shadow" aria-pressed="false">Shadow Work</button>
-    </nav>
-    <form id="radar-arcade-form">
-      <label>Game or genre <input name="q" maxlength="120" placeholder="Try puzzle or racing"></label>
-      <label>Controls <select name="device"><option value="">Any</option><option value="touch">Touch</option><option value="desktop">Desktop</option></select></label>
-      <label>Session <select name="length"><option value="">Any length</option><option value="mini">Mini game</option><option value="games">Full game</option></select></label>
-      <button type="submit">Find games</button>
-    </form>
-    <form id="radar-shadow-form" hidden>
-      <label>Reflection topic <select name="q">
-        <option value="">Daily prompt</option><option value="reactions">Strong reactions</option>
-        <option value="assumptions">Assumptions</option><option value="boundaries">Boundaries</option>
-        <option value="inner-critic">Inner critic</option><option value="hidden-strengths">Hidden strengths</option>
-        <option value="repair">Accountability and repair</option>
-      </select></label>
-      <button type="submit">Get prompt</button>
-    </form>
-    <p id="radar-status" role="status"></p>
-    <div id="radar-results"></div>
-  </dialog>
-  <script src="/cosmic-lexicon.js?v=20261111-handoff4" defer></script>
+  </main><script src="/cosmic-lexicon.js?v=20261111-handoff4" defer></script>
 <script src="/cosmic-insights.js?v=20261111-handoff4" defer></script>
 <script src="/cosmic-chart.js?v=20261111-handoff4" defer></script>
   <script src="/vendor/tz-lookup.js?v=11.8.0" defer></script>
@@ -141,7 +99,6 @@
   <script src="/cosmic-timezone.js?v=20261111-cosmic1" defer></script>
   <script src="/miss-chaos-chat-format.js?v=20261217-nav1" defer></script>
   <script src="/miss-chaos.js?v=20261218-standalone1" defer></script>
-  <script src="/miss-chaos-radar.js?v=20261111" defer></script>
 <script>
 (()=>{const select=document.getElementById("mc-full-theme");const key="kf:miss-chaos-theme";const allowed=new Set(["obsidian","bubblegum-havoc","hellfire","egypt","mustafar","korriban","vader","hex","anarchy","chaos","blood","astral","inferno"]);const apply=value=>{const theme=allowed.has(value)?value:"obsidian";document.body.dataset.mcRealmTheme=theme;select.value=theme;return theme};let saved="obsidian";try{saved=localStorage.getItem(key)||saved}catch{}apply(saved);select.addEventListener("change",()=>{const theme=apply(select.value);try{localStorage.setItem(key,theme)}catch{}});window.addEventListener("storage",event=>{if(event.key===key)apply(event.newValue)})})();
 </script><nav aria-label="Miss Chaos creative workspaces" class="chaos-workspace-link"><a href="/chaos-code-studio.html">Open Chaos Code Studio</a></nav>

@@ -1,4 +1,4 @@
-/* Knightfall Cosmic Library: traditional interpretive vocabulary for derived
+/* Miss Chaos Cosmic Library: traditional interpretive vocabulary for derived
  * tropical chart placements. Symbolic prompts, not diagnoses or predictions.
  * No date, time, coordinate, API call, tracking, or account access.
  */

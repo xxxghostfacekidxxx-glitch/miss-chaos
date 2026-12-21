@@ -8,7 +8,7 @@ test("the separate deterministic research fleet contains 100 role records", () =
   assert.equal(RESEARCH_FLEET_COUNT, 100);
   assert.equal(RESEARCH_FLEET.length, 100);
   assert.equal(new Set(RESEARCH_FLEET.map((x) => x.key)).size, 100);
-  assert.equal(researchCorpsByDivision().length, 6);
+  assert.equal(researchFleetByDivision().length, 6);
 });
 
 test("the dedicated specialist corps remains six divisions of eleven", () => {

@@ -30,6 +30,18 @@ const lessons = {
     task: "Write one grounded reflection for today.",
     check: "Separate astronomical facts from symbolic interpretation."
   },
+  "Model Lab": {
+    url: "/miss-chaos-model-lab.html",
+    steps: ["Open Independent Model Lab.", "Choose an identity and topic in Experiment 003.", "Generate a sample and compare it with the limitations described on the page."],
+    task: "Generate two samples using different topics.",
+    check: "Treat the output as an experimental toy model, not as the production assistant."
+  },
+  "Transcriber": {
+    url: "/chaos-transcriber.html",
+    steps: ["Open Transcriber.", "Choose an audio file under 20 MB and five minutes.", "Transcribe locally, review the text, then copy or download it."],
+    task: "Transcribe a short recording with clear speech.",
+    check: "Correct names and unclear speech manually before sharing."
+  },
   "Shadow Work": {
     url: "/shadow-work.html",
     steps: ["Open Shadow Work.", "Choose a prompt that feels safe to explore.", "Write a short reflection without judging yourself."],

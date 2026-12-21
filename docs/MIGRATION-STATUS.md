@@ -11,7 +11,7 @@ Last updated: 2026-12-21
 - The `ash-fall.com` apex DNS record points to `ash-fall.pages.dev`. The `api.ash-fall.com` hostname is attached to the original `knightfall-api` Worker.
 - The original `knightfall-forum` D1 database, Knightfall session namespace, and original Knightfall R2 buckets remain present.
 - The production `maintenance_mode` setting was read directly from the original Knightfall D1 database and is `false` at this checkpoint.
-- The standalone `miss-chaos` repository exists, but GitHub currently reports its visibility as **PUBLIC**. Do not add credentials, secrets, private archives, production exports, or personal conversations until visibility is changed to Private and independently rechecked.
+- The standalone `miss-chaos` repository exists and GitHub visibility was independently rechecked as **PRIVATE** on 2026-12-21. Do not add credentials, secrets, private archives, production exports, or personal conversations to Git; use Cloudflare secrets and protected storage.
 - The standalone Miss Chaos repository is still a source migration, not a production cutover. Its Wrangler config disables `workers.dev`, its package metadata sets `publish: false`, and no standalone Miss Chaos Worker is currently deployed.
 - The separate US-jurisdiction `miss-chaos-private` D1 database and R2 bucket exist. Read-only counts in D1 match the documented checkpoint: 10 conversations, 50 messages, and 2 memories.
 - Miss Chaos source and integration code still exists in the original Knightfall repository. Keep Knightfall production, its original D1/KV/R2 resources, and its deployment intact until a separately approved, fully tested cutover and rollback plan is complete.
@@ -27,7 +27,7 @@ Miss Chaos is being extracted from Knightfall into an independent application. K
 
 - Do not copy credentials, API tokens, private keys, environment files, production secrets, or secret values into Git.
 - Do not copy member accounts, member messages, staff records, Samantha/Isis workspace data, or private personal archives into this repository.
-- Treat the current GitHub repository as PUBLIC until GitHub visibility is independently verified as Private. Code copied here is therefore publicly readable.
+- GitHub visibility is PRIVATE (verified 2026-12-21). Continue treating Git as unsuitable for credentials, secret values, private archives, and production exports.
 - Old Osiris/Isis role documentation is historical source material only. The new access model supersedes it: one owner identity, no member, staff, partner, or public accounts.
 - Keep production databases, KV namespaces, R2 buckets, and the original Knightfall deployment intact until export, import, checksums, row/object counts, and restore tests are complete.
 - No automatic model self-authorization, unrestricted code execution, secret access, or deployment. Tool use and releases remain allowlisted, audited, and owner-approved.
@@ -77,7 +77,7 @@ Miss Chaos is being extracted from Knightfall into an independent application. K
 
 - Source repository: xxxghostfacekidxxx-glitch/Knightfall (preserved).
 - Destination: xxxghostfacekidxxx-glitch/miss-chaos.
-- The destination's GitHub visibility was last observed as PUBLIC. Do not put secrets or private data here until visibility is changed and rechecked.
+- The destination's GitHub visibility was rechecked as PRIVATE on 2026-12-21. This does not authorize committing credentials, secret values, private archives, or production exports.
 - The apex and www web DNS records have been removed, and the api.ash-fall.com Worker custom domain has been detached. Only mail-related DNS records remain.
 - The Cloudflare Pages project knightfall was deleted after preserving its recovery configuration. Its Pages deployment artifacts and direct knightfall.pages.dev entry point were removed.
 - No production database, KV namespace, R2 bucket, or existing secret has been deleted or rotated.
@@ -224,7 +224,7 @@ This checkpoint supersedes older historical statements in this document wherever
 - The application has not been deployed as the standalone production service. This checkpoint does not authorize deployment or a Knightfall cutover.
 
 ### Remaining migration gates
-1. Keep the repository public-safe until GitHub visibility is changed to Private and re-read. Never commit secrets or personal data.
+1. Keep the repository secret-safe. GitHub visibility is now Private, but never commit secrets or personal data.
 2. Run and record the destination repository's lint, core tests, Textract tests, TypeScript/Vite build, and Wrangler dry-run against the current main commit.
 3. Audit every imported module for unresolved Knightfall paths, member/role assumptions, and cross-origin API references. Replace these with standalone owner-scoped services or keep the feature disabled.
 4. Complete Cloudflare Access configuration and negative/positive authorization tests for HTML, assets, APIs, and file routes.

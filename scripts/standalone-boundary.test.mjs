@@ -8,6 +8,8 @@ const client = read("../public/miss-chaos.js");
 const formatter = read("../public/miss-chaos-chat-format.js");
 const radar = read("../public/miss-chaos-radar.js");
 const sanctum = read("../public/celestial-sanctum.html");
+const moonology = read("../public/moonology.html");
+const shadowWork = read("../public/shadow-work.html");
 
 test("standalone shell has no multi-user administrator archive", () => {
   assert.doesNotMatch(shell, /admin-chaos-archive|admin-chaos-search|Administrator access to all users/i);

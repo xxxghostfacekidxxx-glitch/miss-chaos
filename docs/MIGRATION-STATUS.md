@@ -1,6 +1,23 @@
 # Miss Chaos migration status
 
-Last updated: 2026-12-18
+Last updated: 2026-12-21
+
+## Critical recovery update — 2026-12-21
+
+**This section supersedes the shutdown and DNS-removal statements later in this document. Knightfall has been restored and remains the original production platform. Do not use the historical shutdown notes below as current instructions.**
+
+- The original repository `xxxghostfacekidxxx-glitch/Knightfall` remains present on `main`; it was not replaced by the Miss Chaos repository.
+- Cloudflare Pages project `ash-fall` is active and connected to `xxxghostfacekidxxx-glitch/Knightfall`, production branch `main`, with `ash-fall.com` attached.
+- The `ash-fall.com` apex DNS record points to `ash-fall.pages.dev`. The `api.ash-fall.com` hostname is attached to the original `knightfall-api` Worker.
+- The original `knightfall-forum` D1 database, Knightfall session namespace, and original Knightfall R2 buckets remain present.
+- The production `maintenance_mode` setting was read directly from the original Knightfall D1 database and is `false` at this checkpoint.
+- The standalone `miss-chaos` repository exists, but GitHub currently reports its visibility as **PUBLIC**. Do not add credentials, secrets, private archives, production exports, or personal conversations until visibility is changed to Private and independently rechecked.
+- The standalone Miss Chaos repository is still a source migration, not a production cutover. Its Wrangler config disables `workers.dev`, its package metadata sets `publish: false`, and no standalone Miss Chaos Worker is currently deployed.
+- The separate US-jurisdiction `miss-chaos-private` D1 database and R2 bucket exist. Read-only counts in D1 match the documented checkpoint: 10 conversations, 50 messages, and 2 memories.
+- Miss Chaos source and integration code still exists in the original Knightfall repository. Keep Knightfall production, its original D1/KV/R2 resources, and its deployment intact until a separately approved, fully tested cutover and rollback plan is complete.
+- At audit time, the last confirmed production Pages deployment was successful; newer main-branch commits were still passing through Pages deployment. Verify the exact deployed commit in Cloudflare before treating those newer changes as live.
+
+The earlier statements below describing deleted Pages projects, removed web DNS, detached API domains, and maintenance-only routing record a prior shutdown state. They are historical checkpoints, not the current platform state. The restoration is not permission to delete Knightfall again.
 
 ## Direction
 

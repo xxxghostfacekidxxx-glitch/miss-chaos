@@ -40,4 +40,5 @@ test("Celestial Sanctum is a standalone hub with working study destinations", ()
   assert.match(sanctum, /href="\/moonology\.html"/);
   assert.match(sanctum, /href="\/shadow-work\.html"/);
   assert.doesNotMatch(sanctum, /Knightfall|Ash-Fall|api\.ash-fall\.com|auth\.html/i);
+  assert.doesNotMatch(moonology + shadowWork, /\/auth\.html|api\.ash-fall\.com|KnightfallIdentity|Ash-Fall/i);
 });

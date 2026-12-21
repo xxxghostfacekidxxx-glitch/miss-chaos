@@ -113,7 +113,7 @@ export function buildCrucibleBrief(raw={}){
 }
 
 
-export const CRUCIBLE_KIT_SCHEMA="knightfall.miss-chaos.crucible.v1";
+export const CRUCIBLE_KIT_SCHEMA="miss-chaos.crucible.v1";
 export function exportCrucibleKit(raw={}){
  const result=buildCrucibleBrief(raw);
  if(!result.ok)throw Error(result.errors.join(" "));

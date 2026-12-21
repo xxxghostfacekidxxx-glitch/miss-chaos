@@ -57,6 +57,8 @@
 .developer-form button:disabled{opacity:.6;cursor:wait}
 
 /* Conversation history delete controls */
+.archive-toggle{margin-top:.45rem;border:1px solid #453326;border-radius:9px;background:#151019;color:#d6cfdd;padding:.58rem .7rem;font-size:.76rem;font-weight:750;cursor:pointer}
+.archive-toggle[aria-pressed=true]{border-color:#39ff88;color:#f3bdd2;background:#24150b}
 .conversation-row{display:flex;align-items:stretch;gap:.25rem;min-width:0}
 .conversation-row .conversation-item{flex:1;min-width:0}
 .conversation-delete{flex:0 0 32px;align-self:stretch;border:1px solid transparent;border-radius:8px;background:transparent;color:#9b8f88;font-size:1.2rem;line-height:1;cursor:pointer;transition:background .18s,border-color .18s,color .18s}

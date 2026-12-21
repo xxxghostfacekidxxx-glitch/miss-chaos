@@ -5,7 +5,7 @@ import {
   buildCrucibleBrief, parseCrucibleKit, CRUCIBLE_KIT_SCHEMA
 } from "./chaos-crucible-core.mjs";
 
-export const CRUCIBLE_WORKSPACE_SCHEMA="knightfall.miss-chaos.crucible.v2";
+export const CRUCIBLE_WORKSPACE_SCHEMA="miss-chaos.crucible.v2";
 export const CRUCIBLE_PROGRESS_NOTE_LIMIT=500;
 export const CRUCIBLE_WORKSPACE_MAX=12000;
 export const CRUCIBLE_STEPS_PER_TRACK=5;

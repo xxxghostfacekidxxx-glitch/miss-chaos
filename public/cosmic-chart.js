@@ -129,7 +129,7 @@
       }
     }
     svg.append(svgEl("circle",{cx:210,cy:210,r:38,fill:"#101320",stroke:"#adffde88"}));
-    svg.append(svgEl("text",{x:210,y:205,"text-anchor":"middle",fill:"#ff80d2","font-size":12,"font-weight":700},"KNIGHTFALL"));
+    svg.append(svgEl("text",{x:210,y:205,"text-anchor":"middle",fill:"#ff80d2","font-size":12,"font-weight":700},"MISS CHAOS"));
     svg.append(svgEl("text",{x:210,y:222,"text-anchor":"middle",fill:"#c8bfdb","font-size":11},"COSMIC CHART"));
     return svg;
   }
@@ -149,7 +149,7 @@
     return (lead+"Do not invent missing birth details, transits, or houses. "+
       "Rising: "+(chart?.angles?.ascendant_sign||chart?.ascendant_sign||"unavailable")+". House system: "+(chart?.angles?.house_system||chart?.house_system||"unavailable")+". Placements: "+placements+". Major aspects: "+(aspectSummary||"none within the displayed orbs")+". "+patternInfo+uncertainty+" "+lexiconSummary).slice(0,3900);
   }
-  function downloadSvg(svg,filename="knightfall-cosmic-chart.svg"){
+  function downloadSvg(svg,filename="miss-chaos-cosmic-chart.svg"){
     if(!svg)throw Error("Chart image is unavailable.");
     // Clone only the drawn SVG, without birth date, coordinates or chat history.
     const artwork=svg.cloneNode(true);

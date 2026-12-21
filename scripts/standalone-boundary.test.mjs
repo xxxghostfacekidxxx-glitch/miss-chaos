@@ -58,7 +58,7 @@ test("standalone chat starters do not advertise Knightfall-only services", () =>
 
 test("Code Studio performs code work locally and never calls Knightfall APIs", () => {
   assert.match(codeStudio, /const API=location\.origin/);
-  assert.match(codeStudio, /import ts from "typescript"/);
+  assert.match(codeStudio, /await import\("typescript"\)/);
   assert.match(codeStudioHtml, /src="\/src\/client\/chaos-code-studio\.js"/);
   assert.doesNotMatch(codeStudio, /https:\/\/api\.ash-fall\.com|api\.ash-fall\.com/i);
   assert.match(guide, /Miss Chaos practice workshop/);

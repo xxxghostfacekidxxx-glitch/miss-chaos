@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm ci --include=dev --no-audit --no-fund
       - run: npm run lint
 
   core-tests:
@@ -37,7 +37,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm ci --include=dev --no-audit --no-fund
       - run: npm run test:miss-chaos:core
 
   textract-tests:
@@ -50,11 +50,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm ci --include=dev --no-audit --no-fund
       - run: npm run test:textract
 
-  build-and-dry-run:
-    name: TypeScript, Vite build, and Wrangler dry run
+  build:
+    name: TypeScript and Vite production build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -63,5 +63,19 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run check
+      - run: npm ci --include=dev --no-audit --no-fund
+      - run: npm run build
+
+  wrangler-dry-run:
+    name: Wrangler non-publishing dry run
+    runs-on: ubuntu-latest
+    needs: [build]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --include=dev --no-audit --no-fund
+      - run: npm run build
+      - run: npx wrangler deploy --dry-run

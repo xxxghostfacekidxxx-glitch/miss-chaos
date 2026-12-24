@@ -7,6 +7,7 @@ import { MAX_OWNER_FILE_BYTES, normalizeOwnerUpload, ownerFileObjectKey, isAnaly
 import { calculateAstrology, calculateTransits } from "../../backend/astrology.mjs";
 import { RESEARCH_FLEET } from "../../research/research-fleet.mjs";
 import { RESEARCH_CORPS_66 } from "../../research/research-corps-66.mjs";
+import { moonBrief, shadowBrief } from "../../backend/radar.mjs";
 
 type Statement = {
   bind(...values: unknown[]): Statement;
@@ -74,6 +75,13 @@ app.get("/api/health", (context) => context.json({
 app.get("/api/auth/me", (context) => context.json({
   user: { id: "owner", username: "owner", display_name: "Owner", role: "owner", status: "active" },
 }));
+
+app.get("/api/chaos/radar", (context) => {
+  const kind = context.req.query("kind");
+  if (kind === "moon") return context.json(moonBrief());
+  if (kind === "shadow") return context.json(shadowBrief(context.req.query("topic") || ""));
+  return jsonError(context, "Choose the Moon or Shadow Radar.", 400);
+});
 
 app.get("/api/research/rosters", (context) => context.json({
   corps66: RESEARCH_CORPS_66,

@@ -317,3 +317,30 @@ This is the latest live read-back. It supersedes earlier statements above wherev
 4. Complete encrypted D1/R2 backup and restore verification.
 5. Implement private same-origin image analysis and Radar before re-enabling those intentionally paused features. Add an owner-gated R2 file API before claiming persistent file uploads are complete.
 6. Keep the legacy Knightfall redirect and owner-only API boundary until standalone acceptance and a rollback plan are complete. Do not remove or repoint Knightfall production resources as part of this work.
+
+
+## Successful standalone release — 2026-12-23 local / 2026-12-24 UTC
+
+This is the latest production read-back and supersedes the preceding release-blocker note where it conflicts.
+
+- Current `main` commit: `3ceb5fa23ca76f86f38eff071ea3ba6ef8aac9b1`.
+- Cloudflare Workers Build `eb53d5dc-c845-4c3c-bb06-b1bb80fc9b74` completed the configured release command successfully: `npm audit --audit-level=high` (zero vulnerabilities), ESLint, core tests (**78 passed, 0 failed**), Textract tests (**6 passed, 0 failed**), `tsc -b`, Vite production build, and `wrangler deploy`.
+- The earlier build failures were caused by two native-model test fixtures still pointing to `public/assets/knightfall/miss-chaos/`. Both tests now point to the standalone `public/assets/miss-chaos/` assets. The latest full build confirms both model tests pass.
+- Deployed Worker version: `b5eb0d57-6a31-4fe3-9a0f-1b4fef6aaaf5`, serving **100%** of traffic. Production deployment record: `23e0f539-d3ba-4d65-ad1f-b04293472afa`.
+- The build uploaded 25 assets and confirmed the `miss-chaos-private` D1, `miss-chaos-private` R2, Workers AI, and static Assets bindings. Worker startup time reported by Wrangler: 19 ms.
+- The custom domain `miss-chaos.ash-fall.com` remains enabled, with previews disabled. The dedicated Access app still has exactly one allow policy for the owner's exact email and a 12-hour session. No Samantha access was added.
+- D1 was rechecked after deployment: 10 conversations, 50 messages, 2 memories, and zero rows in both journal tables. R2 remains empty. No data migration was repeated or modified by this deployment.
+- Cloudflare Workers Builds reports that the account has **not** reached its build-minute limit.
+
+### Separate GitHub Actions issue
+- GitHub Actions workflows for current `main` still fail before runner allocation: run `51508823271` (quality gates) and `51508823212` (owner-only migration checks), both for commit `3ceb5fa23ca76f86f38eff071ea3ba6ef8aac9b1`, show `runner_id: 0`, zero steps, and no job logs.
+- GitHub's public status page reports Actions operational; the job records do not expose a rejection annotation. The exact cause is therefore **not confirmed**. Check the repository owner's GitHub Billing & Licensing usage/budget and Actions settings; an exhausted included compute allowance, a spending/payment restriction, or an account/repository policy can prevent private-repository jobs from starting.
+- The Cloudflare Workers Builds pipeline independently ran the configured lint, regression, audit, TypeScript, Vite and deployment checks successfully for this exact current commit. Do not describe GitHub Actions as green; it remains a separate account-level issue.
+
+### Remaining owner acceptance and product gaps
+1. Complete the real owner sign-in and browser acceptance for chat continuity, message search, conversation CRUD/restore, memory CRUD, Moonology, Shadow Work, OCR, Code Studio, Crucible, Visual Lab, and Research Corps.
+2. Verify anonymous/non-owner denial in an actual browser for the root page, static assets, and API paths. The Access policy and Worker gate are configured and unit-tested, but owner-positive device acceptance is not complete.
+3. Complete encrypted D1/R2 backup and restore verification.
+4. Image analysis and Radar remain intentionally disabled until private same-origin endpoints and regression tests are implemented.
+5. The private R2 bucket is provisioned but no owner-gated file upload/download API is implemented yet; persistent file storage is not complete.
+6. Keep the Knightfall redirect and owner-only legacy Access paths until all standalone acceptance and rollback checks pass. Knightfall production remains untouched.

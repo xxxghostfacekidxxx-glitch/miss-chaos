@@ -2,6 +2,7 @@ import { Hono, type Context } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { requireOwner } from "./owner-access.mjs";
 import { createChaosInference } from "../../backend/chaos-independent-runtime.mjs";
+import { buildConversationListQuery, normalizeConversationHistory } from "../../backend/conversation-context.mjs";
 import { calculateAstrology, calculateTransits } from "../../backend/astrology.mjs";
 import { RESEARCH_FLEET } from "../../research/research-fleet.mjs";
 import { RESEARCH_CORPS_66 } from "../../research/research-corps-66.mjs";
@@ -145,11 +146,9 @@ app.get("/api/chaos/conversations", async (context) => {
     const db = dbFor(context);
     const deleted = context.req.query("deleted") === "1";
     const query = (context.req.query("q") || "").trim().slice(0, 80);
-    const where = deleted ? "deleted_at IS NOT NULL" : "deleted_at IS NULL";
-    const statement = query
-      ? db.prepare("SELECT id,title,mood,created_at,updated_at,deleted_at FROM conversations WHERE " + where + " AND title LIKE ? ORDER BY updated_at DESC LIMIT 100").bind("%" + query + "%")
-      : db.prepare("SELECT id,title,mood,created_at,updated_at,deleted_at FROM conversations WHERE " + where + " ORDER BY updated_at DESC LIMIT 100");
-    const result = await statement.all();
+    const listQuery = buildConversationListQuery({ deleted, query });
+    const statement = db.prepare(listQuery.sql);
+    const result = await (listQuery.params.length ? statement.bind(...listQuery.params) : statement).all();
     return context.json({ conversations: result.results || [] });
   } catch {
     return jsonError(context, "Conversation storage is temporarily unavailable.", 503);
@@ -397,6 +396,8 @@ app.post("/api/chaos/chat", async (context) => {
 
     const memoryResult = await db.prepare("SELECT memory,category FROM memories WHERE deleted_at IS NULL ORDER BY updated_at DESC LIMIT 20").all<{ memory: string; category: string }>();
     const memoryContext = (memoryResult.results || []).map((item) => "[" + item.category + "] " + item.memory).join("\n");
+    const historyResult = await db.prepare("SELECT role,content FROM messages WHERE conversation_id=? AND role IN ('user','assistant') ORDER BY created_at DESC,id DESC LIMIT 12").bind(conversationId).all<{ role: string; content: string }>();
+    const conversationHistory = normalizeConversationHistory(historyResult.results || []);
     const system = [
       "You are Miss Chaos, an independent AI companion and practical assistant.",
       "You are speaking privately with your one authenticated owner. Be candid, creative, funny when appropriate, and careful with serious matters.",
@@ -410,7 +411,7 @@ app.post("/api/chaos/chat", async (context) => {
     if (!context.env.AI) return jsonError(context, "The private AI provider is not configured yet.", 503);
     const inference = createChaosInference({ ai: context.env.AI, mode: "economy", message, mood });
     const result = await inference.ai.run(inference.model, {
-      messages: [{ role: "system", content: system }, { role: "user", content: message }],
+      messages: [{ role: "system", content: system }, ...conversationHistory, { role: "user", content: message }],
       max_tokens: 1200,
       temperature: 0.75,
     });

@@ -74,9 +74,9 @@ Miss Chaos is an independent, owner-only AI platform. One human owner uses the p
 
 ## Live release checkpoint — 2026-12-23
 
-- The standalone Worker is deployed at `miss-chaos.ash-fall.com` behind the single-owner Access application. The currently deployed version predates the latest unverified `main` commits.
+- The standalone Worker is deployed at `miss-chaos.ash-fall.com` behind the single-owner Access application. Current `main` commit `3ceb5fa23ca76f86f38eff071ea3ba6ef8aac9b1` passed the Cloudflare release pipeline and is deployed as Worker version `b5eb0d57-6a31-4fe3-9a0f-1b4fef6aaaf5` at 100%.
 - D1 counts were rechecked: 10 conversations, 50 messages, 2 memories; both journal tables are empty. The private R2 bucket exists and contains zero objects.
-- The latest Actions quality-gates attempt failed before any GitHub-hosted runner was allocated (`runner_id: 0`, no steps/logs). This is not a test assertion result. Do not deploy the newer source until current-main CI runs successfully.
+- GitHub Actions still fails before runner allocation (`runner_id: 0`, no steps/logs), so its status is not green. Separately, Cloudflare Workers Builds ran the full configured release checks for the exact current `main` commit: 78 core tests, 6 Textract tests, ESLint, TypeScript, Vite and deployment all passed. Do not conflate the GitHub Actions runner issue with a code-test failure.
 - Image analysis and Radar remain intentionally disabled until private same-origin endpoints and regression tests exist. Persistent R2 file upload is not yet implemented.
 - The Knightfall redirect and owner-only legacy Access paths remain in place as a rollback/integration boundary. Knightfall production remains untouched.
-- Owner browser login, negative anonymous/non-owner checks, end-to-end feature acceptance, and backup/restore verification remain outstanding.
+- Owner browser login, negative anonymous/non-owner checks, end-to-end feature acceptance, and backup/restore verification remain outstanding. Image analysis, Radar and persistent R2 file APIs remain unfinished.

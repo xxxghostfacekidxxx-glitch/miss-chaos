@@ -302,6 +302,9 @@ app.post("/api/chaos/files", async (context) => {
   const normalized = normalizeOwnerUpload({ name: entry.name, type: entry.type, size: entry.size });
   if (!normalized.ok) return jsonError(context, normalized.error, 400);
   try {
+    const db = dbFor(context);
+    const count = await db.prepare("SELECT COUNT(*) AS total FROM owner_files WHERE deleted_at IS NULL").first<{ total: number }>();
+    if (Number(count?.total || 0) >= 100) return jsonError(context, "Private file limit reached. Delete an existing file first.", 409);
     const bytes = await entry.arrayBuffer();
     if (bytes.byteLength !== normalized.size) return jsonError(context, "The uploaded file size did not match its metadata.", 400);
     const digest = await crypto.subtle.digest("SHA-256", bytes);
@@ -318,7 +321,6 @@ app.post("/api/chaos/files", async (context) => {
       customMetadata: { fileId: id, sha256 },
     });
     try {
-      const db = dbFor(context);
       await db.batch([
         db.prepare("INSERT INTO owner_files(id,object_key,file_name,content_type,size_bytes,sha256,created_at) VALUES(?,?,?,?,?,?,?)")
           .bind(id, objectKey, normalized.name, normalized.contentType, normalized.size, sha256, now),

@@ -378,7 +378,7 @@ app.post("/api/chaos/files/:id/analyze", async (context) => {
     const db = dbFor(context);
     const file = await db.prepare("SELECT object_key,file_name,content_type,size_bytes FROM owner_files WHERE id=? AND deleted_at IS NULL")
       .bind(id).first<{ object_key: string; file_name: string; content_type: string; size_bytes: number }>();
-    if (!file || !isAnalyzableOwnerImage(file)) return jsonError(context, "This file is not an eligible image for analysis. Use JPEG, PNG, WebP or GIF up to 4 MB.", 400);
+    if (!file || !isAnalyzableOwnerImage({ contentType: file.content_type, size: file.size_bytes })) return jsonError(context, "This file is not an eligible image for analysis. Use JPEG, PNG, WebP or GIF up to 4 MB.", 400);
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const usage = await db.prepare("SELECT COUNT(*) AS total FROM audit_events WHERE action='image.analyze' AND created_at>=?")
       .bind(since).first<{ total: number }>();

@@ -3,6 +3,7 @@ import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { requireOwner } from "./owner-access.mjs";
 import { createChaosInference } from "../../backend/chaos-independent-runtime.mjs";
 import { buildConversationListQuery, normalizeConversationHistory } from "../../backend/conversation-context.mjs";
+import { MAX_OWNER_FILE_BYTES, normalizeOwnerUpload, ownerFileObjectKey } from "../../backend/owner-files.mjs";
 import { calculateAstrology, calculateTransits } from "../../backend/astrology.mjs";
 import { RESEARCH_FLEET } from "../../research/research-fleet.mjs";
 import { RESEARCH_CORPS_66 } from "../../research/research-corps-66.mjs";
@@ -15,6 +16,11 @@ type Statement = {
 };
 type D1 = { prepare(sql: string): Statement; batch(statements: Statement[]): Promise<unknown> };
 type AI = { run(model: string, options: unknown): Promise<{ response?: string }> };
+type R2Bucket = {
+  get(key: string): Promise<{ body: ReadableStream; size: number; httpMetadata?: { contentType?: string }; httpEtag?: string } | null>;
+  put(key: string, value: ArrayBuffer, options?: { httpMetadata?: { contentType?: string; contentDisposition?: string; cacheControl?: string }; customMetadata?: Record<string, string> }): Promise<unknown>;
+  delete(key: string): Promise<void>;
+};
 type JournalRow = {
   entry_date: string;
   title: string;
@@ -36,7 +42,7 @@ type Bindings = {
   OWNER_EMAIL?: string;
   DAILY_CHAT_LIMIT?: string;
   CHAOS_DB?: D1;
-  CHAOS_FILES?: { get(key: string): Promise<unknown>; put(key: string, value: unknown, options?: unknown): Promise<unknown> };
+  CHAOS_FILES?: R2Bucket;
   AI?: AI;
   ASSETS?: { fetch(request: Request): Promise<Response> };
 };
@@ -269,6 +275,118 @@ app.delete("/api/chaos/memories/:id", async (context) => {
     return jsonError(context, "Couldn't delete this memory.", 503);
   }
 });
+app.get("/api/chaos/files", async (context) => {
+  try {
+    const result = await dbFor(context).prepare(
+      "SELECT id,file_name,content_type,size_bytes,sha256,created_at FROM owner_files WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT 100"
+    ).all();
+    return context.json({ files: result.results || [] });
+  } catch {
+    return jsonError(context, "Private file metadata is temporarily unavailable.", 503);
+  }
+});
+
+app.post("/api/chaos/files", async (context) => {
+  const bucket = context.env.CHAOS_FILES;
+  if (!bucket) return jsonError(context, "Private file storage is not configured.", 503);
+  const length = Number(context.req.header("content-length") || 0);
+  if (length > MAX_OWNER_FILE_BYTES + 64 * 1024) return jsonError(context, "Files must be 10 MB or smaller.", 413);
+  let form: FormData;
+  try {
+    form = await context.req.formData();
+  } catch {
+    return jsonError(context, "Send a multipart form with a file field.", 400);
+  }
+  const entry = form.get("file");
+  if (!(entry instanceof File)) return jsonError(context, "Choose a file to upload.", 400);
+  const normalized = normalizeOwnerUpload({ name: entry.name, type: entry.type, size: entry.size });
+  if (!normalized.ok) return jsonError(context, normalized.error, 400);
+  try {
+    const bytes = await entry.arrayBuffer();
+    if (bytes.byteLength !== normalized.size) return jsonError(context, "The uploaded file size did not match its metadata.", 400);
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    const sha256 = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    const id = crypto.randomUUID();
+    const objectKey = ownerFileObjectKey(id);
+    const now = new Date().toISOString();
+    await bucket.put(objectKey, bytes, {
+      httpMetadata: {
+        contentType: normalized.contentType,
+        contentDisposition: "attachment; filename*=UTF-8''" + encodeURIComponent(normalized.name),
+        cacheControl: "private, no-store",
+      },
+      customMetadata: { fileId: id, sha256 },
+    });
+    try {
+      const db = dbFor(context);
+      await db.batch([
+        db.prepare("INSERT INTO owner_files(id,object_key,file_name,content_type,size_bytes,sha256,created_at) VALUES(?,?,?,?,?,?,?)")
+          .bind(id, objectKey, normalized.name, normalized.contentType, normalized.size, sha256, now),
+        db.prepare("INSERT INTO audit_events(actor_subject,action,resource_type,resource_id,outcome,created_at) VALUES(?,?,?,?,?,?)")
+          .bind(String(context.env.OWNER_SUBJECT || "owner"), "file.upload", "owner_file", id, "success", now),
+      ]);
+    } catch (error) {
+      await bucket.delete(objectKey).catch(() => {});
+      throw error;
+    }
+    return context.json({
+      file: { id, name: normalized.name, content_type: normalized.contentType, size_bytes: normalized.size, sha256, created_at: now },
+    }, 201);
+  } catch {
+    return jsonError(context, "The private file could not be saved. Please try again.", 503);
+  }
+});
+
+app.get("/api/chaos/files/:id", async (context) => {
+  const id = context.req.param("id");
+  if (!validId(id)) return jsonError(context, "File not found.", 404);
+  const bucket = context.env.CHAOS_FILES;
+  if (!bucket) return jsonError(context, "Private file storage is not configured.", 503);
+  try {
+    const db = dbFor(context);
+    const file = await db.prepare("SELECT object_key,file_name,content_type,size_bytes FROM owner_files WHERE id=? AND deleted_at IS NULL")
+      .bind(id).first<{ object_key: string; file_name: string; content_type: string; size_bytes: number }>();
+    if (!file) return jsonError(context, "File not found.", 404);
+    const object = await bucket.get(file.object_key);
+    if (!object) return jsonError(context, "The stored file is unavailable.", 404);
+    const headers = new Headers({
+      "content-type": file.content_type,
+      "content-length": String(file.size_bytes),
+      "content-disposition": "attachment; filename*=UTF-8''" + encodeURIComponent(file.file_name),
+      "cache-control": "private, no-store",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "no-referrer",
+    });
+    if (object.httpEtag) headers.set("etag", object.httpEtag);
+    return new Response(object.body, { status: 200, headers });
+  } catch {
+    return jsonError(context, "The private file could not be read.", 503);
+  }
+});
+
+app.delete("/api/chaos/files/:id", async (context) => {
+  const id = context.req.param("id");
+  if (!validId(id)) return jsonError(context, "File not found.", 404);
+  const bucket = context.env.CHAOS_FILES;
+  if (!bucket) return jsonError(context, "Private file storage is not configured.", 503);
+  try {
+    const db = dbFor(context);
+    const file = await db.prepare("SELECT object_key FROM owner_files WHERE id=? AND deleted_at IS NULL")
+      .bind(id).first<{ object_key: string }>();
+    if (!file) return context.json({ deleted: true });
+    await bucket.delete(file.object_key);
+    const now = new Date().toISOString();
+    await db.batch([
+      db.prepare("UPDATE owner_files SET deleted_at=? WHERE id=? AND deleted_at IS NULL").bind(now, id),
+      db.prepare("INSERT INTO audit_events(actor_subject,action,resource_type,resource_id,outcome,created_at) VALUES(?,?,?,?,?,?)")
+        .bind(String(context.env.OWNER_SUBJECT || "owner"), "file.delete", "owner_file", id, "success", now),
+    ]);
+    return context.json({ deleted: true });
+  } catch {
+    return jsonError(context, "The private file could not be deleted.", 503);
+  }
+});
+
 
 
 const validDay = (value: string | undefined): value is string => {

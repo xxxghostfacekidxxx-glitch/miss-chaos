@@ -23,7 +23,7 @@ export function normalizeOwnerUpload({ name, type, size } = {}) {
   if (!ALLOWED_TYPES.has(contentType)) {
     return { ok: false, error: "This file type is not supported. Use PDF, text, CSV, JSON, JPEG, PNG, WebP or GIF." };
   }
-  const cleanName = name.normalize("NFKC").replace(/[\\/\\\\\u0000-\\u001f\\u007f]/g, "_").replace(/[^\\p{L}\\p{N} ._()\\[\\]-]/gu, "_").trim().slice(0, 120);
+  const cleanName = name.normalize("NFKC").replace(/[^A-Za-z0-9._ -]/g, "_").trim().slice(0, 120);
   if (!cleanName || cleanName === "." || cleanName === "..") {
     return { ok: false, error: "The file name is not valid." };
   }

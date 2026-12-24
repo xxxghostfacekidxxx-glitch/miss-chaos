@@ -80,3 +80,12 @@ Miss Chaos is an independent, owner-only AI platform. One human owner uses the p
 - Image analysis and Radar remain intentionally disabled until private same-origin endpoints and regression tests exist. Persistent R2 file upload is not yet implemented.
 - The Knightfall redirect and owner-only legacy Access paths remain in place as a rollback/integration boundary. Knightfall production remains untouched.
 - Owner browser login, negative anonymous/non-owner checks, end-to-end feature acceptance, and backup/restore verification remain outstanding. Image analysis, Radar and persistent R2 file APIs remain unfinished.
+
+
+## Private file and image feature wave — 2026-12-23
+
+- Added owner-only persistent file upload/list/download/delete through private R2, with D1 metadata, SHA-256, safe filenames, strict MIME allowlisting, a 10 MB per-file limit, and a 100-file workspace limit.
+- The main workspace now includes a private file manager. Uploaded images can be analyzed through the verified Cloudflare Workers AI Moondream model (JPEG/PNG/WebP/GIF up to 4 MB, 20 analyses per rolling 24 hours); results are staged in the composer for owner review.
+- D1 schema version 3 is applied. The new owner file table and private R2 bucket currently contain zero user files; no legacy device-only Scribe files were copied.
+- Release status remains pending the exact current-main Cloudflare build and deployed-version read-back, followed by owner browser acceptance. Workers AI usage beyond included account allowance may be billable.
+- Radar's old arcade mode is still paused because its catalog depends on Knightfall game data. Moonology and Shadow Work remain independent. Streaming still falls back to non-stream replies.

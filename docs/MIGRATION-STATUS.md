@@ -366,3 +366,29 @@ This is the latest production read-back and supersedes the preceding release-blo
 - Cloudflare build `65b3087e-9cc5-4b2c-9638-62fc17be9767` completed successfully for the current HEAD. It again passed zero-vulnerability audit, ESLint, 78/78 core tests, 6/6 Textract tests, TypeScript, Vite, and Wrangler deployment.
 - Latest Worker version: `d832290e-aabe-4458-b0db-379faf496d8b`, deployed at **100%** traffic. Deployment record: `8f15bd1f-04f9-41c0-a0dd-c9fb6af2685c`.
 - No runtime code changed after the application-source commit that passed the same full release checks. This final build was triggered by a README-only update.
+
+
+## Persistent file and image capability wave — 2026-12-23
+
+The standalone source now includes an owner-gated private file workflow. This is an additive feature; no legacy Knightfall files were silently copied.
+
+- Added D1 migration 0003_owner_files.sql and applied schema version 3 to the private miss-chaos-private database. The owner_files metadata table is present and currently contains zero records.
+- Added private R2 object storage operations through the existing miss-chaos-private bucket: upload, list, authenticated download, and delete.
+- Added a 10 MB per-file limit, a 100-file owner limit, MIME allowlisting for PDF, plain text, Markdown, CSV, JSON, JPEG, PNG, WebP, and GIF, sanitized filenames, SHA-256 integrity metadata, private/no-store response headers, and audit events.
+- Added a private file manager to the main Miss Chaos workspace. It uploads files to R2 and displays owner-only download/delete actions.
+- Added an owner-gated image-analysis endpoint using the currently listed Workers AI model @cf/moondream/moondream3.1-9B-A2B. Analysis accepts JPEG, PNG, WebP, and GIF up to 4 MB, has a 20-request rolling daily cap, and stages the returned analysis in the chat composer for owner review before sending.
+- The model schema was checked against the live Cloudflare AI model catalog. Image analysis is still subject to Workers AI included usage and any account-level usage charges beyond included allowance.
+- The existing R2 bucket remains private with no public custom domain. The initial object count is zero. No upload or image analysis has yet been performed against personal user content.
+
+### Release and acceptance state
+- Source changes are committed to private repository xxxghostfacekidxxx-glitch/miss-chaos.
+- D1 schema version 3 is applied.
+- The current Cloudflare Workers Build for the complete file/image feature set is pending verification. Do not claim the feature is live until the exact current-main build passes and the deployed Worker version is read back.
+- After deployment, perform owner-login smoke tests for upload/list/download/delete and image analysis; also verify anonymous/non-owner denial for each route.
+- Legacy files remain on their original devices unless individually uploaded by the owner. No unrelated Knightfall attachment records were imported.
+
+### Remaining known product gaps
+- Radar's former arcade-catalog mode depends on Knightfall game-catalog data and is intentionally paused. Moonology and Shadow Work remain independent standalone pages and journals.
+- Streaming still uses a controlled non-stream fallback.
+- Backup/restore, full authenticated browser acceptance, and anonymous/non-owner negative testing remain required.
+- Keep the Knightfall redirect and its owner-only legacy Access paths until standalone acceptance and rollback verification are complete.

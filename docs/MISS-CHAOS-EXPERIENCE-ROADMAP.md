@@ -74,7 +74,7 @@ Miss Chaos is an independent, owner-only AI platform. One human owner uses the p
 
 ## Live release checkpoint — 2026-12-23
 
-- The standalone Worker is deployed at `miss-chaos.ash-fall.com` behind the single-owner Access application. Current `main` commit `3ceb5fa23ca76f86f38eff071ea3ba6ef8aac9b1` passed the Cloudflare release pipeline and is deployed as Worker version `9725e019-ad5b-418a-8bf9-f8faaa1f0094` at 100%.
+- The standalone Worker is deployed at `miss-chaos.ash-fall.com` behind the single-owner Access application. Current `main` commit `3ceb5fa23ca76f86f38eff071ea3ba6ef8aac9b1` passed the Cloudflare release pipeline and is deployed as latest Worker version recorded in `docs/MIGRATION-STATUS.md` at 100%.
 - D1 counts were rechecked: 10 conversations, 50 messages, 2 memories; both journal tables are empty. The private R2 bucket exists and contains zero objects.
 - GitHub Actions still fails before runner allocation (`runner_id: 0`, no steps/logs), so its status is not green. Separately, Cloudflare Workers Builds ran the full configured release checks for the exact current `main` commit: 78 core tests, 6 Textract tests, ESLint, TypeScript, Vite and deployment all passed. Do not conflate the GitHub Actions runner issue with a code-test failure.
 - Image analysis and Radar remain intentionally disabled until private same-origin endpoints and regression tests exist. Persistent R2 file upload is not yet implemented.

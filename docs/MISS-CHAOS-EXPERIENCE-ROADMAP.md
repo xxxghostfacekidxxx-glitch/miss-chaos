@@ -89,3 +89,13 @@ Miss Chaos is an independent, owner-only AI platform. One human owner uses the p
 - D1 schema version 3 is applied. The new owner file table and private R2 bucket currently contain zero user files; no legacy device-only Scribe files were copied.
 - Release status remains pending the exact current-main Cloudflare build and deployed-version read-back, followed by owner browser acceptance. Workers AI usage beyond included account allowance may be billable.
 - Radar's old arcade mode is still paused because its catalog depends on Knightfall game data. Moonology and Shadow Work remain independent. Streaming still falls back to non-stream replies.
+
+
+## Release verification — 2026-12-24 UTC
+
+The complete standalone source at commit e097f3f435f6019732dcabeaa0c2a39ae25cf63c passed the Cloudflare release pipeline and is deployed at 100% as Worker version 6189822e-82e0-428f-9434-26cbfd53c5e3. Verification: 86 core tests passed, 6 Textract tests passed, zero test failures, ESLint, TypeScript, Vite production build, and Wrangler deploy.
+
+- Private R2 file management and bounded owner-only image analysis are deployed.
+- Moon and Shadow Radar are restored through same-origin owner-gated endpoints. The Knightfall arcade catalog mode remains disabled.
+- D1 still contains the migrated 10 conversations, 50 messages and 2 memories; owner_files currently contains zero records.
+- Owner browser acceptance, separate anonymous/non-owner denial checks, and D1/R2 backup/restore remain outstanding. Streaming still uses the controlled non-stream fallback.

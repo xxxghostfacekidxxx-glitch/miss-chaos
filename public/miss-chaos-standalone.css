@@ -2,3 +2,18 @@
 :root { --kf-header-height: 0px; }
 .chaos-shell { min-height: 100vh; }
 .chat-panel { min-height: calc(100vh - 2.4rem); }
+
+
+.owner-files { margin: 1rem 0; padding: .85rem; border: 1px solid var(--line,rgba(255,255,255,.12)); border-radius: 14px; background: rgba(255,255,255,.025); }
+.owner-files .memory-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+.owner-files .memory-heading h3 { margin:0; }
+.owner-file-row { display:flex; align-items:center; justify-content:space-between; gap:.65rem; padding:.65rem 0; border-bottom:1px solid var(--line,rgba(255,255,255,.1)); }
+.owner-file-row:last-child { border-bottom:0; }
+.owner-file-details { min-width:0; display:grid; gap:.2rem; overflow-wrap:anywhere; }
+.owner-file-details strong { font-size:.9rem; }
+.owner-file-details span { color:var(--muted,#aaa); font-size:.75rem; }
+.owner-file-actions { display:flex; align-items:center; gap:.5rem; flex-shrink:0; }
+.owner-file-actions a,.owner-file-actions button { color:var(--accent,#d5a6ff); font:inherit; font-size:.78rem; background:transparent; border:0; cursor:pointer; text-decoration:underline; }
+.owner-file-actions button { color:var(--muted,#aaa); }
+.owner-file-actions button:disabled { opacity:.5; cursor:wait; }
+#owner-file-status[data-error="true"] { color:#ff9b9b; }

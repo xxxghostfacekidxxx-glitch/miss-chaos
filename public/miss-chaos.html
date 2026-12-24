@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/miss-chaos-standalone.css">
   <link rel="stylesheet" href="/miss-chaos-experience.css?v=20261128-forge1">
   <link rel="stylesheet" href="/cosmic-chart.css?v=20261111-handoff4">
+  <link rel="stylesheet" href="/miss-chaos-radar.css">
 </head>
 <body class="chaos-page">
   <main class="chaos-shell">
@@ -62,7 +63,7 @@
           </select>
         </label>
       </div>
-      <div class="mc-chat-extras"><button id="chaos-radar-open" type="button">☄ Radar</button><button id="mc-history-toggle" type="button" aria-controls="mc-history-panel" aria-expanded="false">☰ Chats &amp; settings</button><a href="/celestial-sanctum.html">☾ Celestial Sanctum</a><a href="/moonology.html">Moonology</a><a href="/shadow-work.html">Shadow Work</a><a href="/chaos-crucible.html">✦ Crucible</a><a href="/chaos-code-studio.html">⌘ Code Studio</a><a href="/chaos-visual-lab.html">🖼 Visual Lab</a><a href="/research-corps.html">⌕ Research Corps</a></div>
+      <div class="mc-chat-extras"><button id="chaos-radar-open" class="chaos-radar-trigger" type="button">☄ Radar</button><button id="mc-history-toggle" type="button" aria-controls="mc-history-panel" aria-expanded="false">☰ Chats &amp; settings</button><a href="/celestial-sanctum.html">☾ Celestial Sanctum</a><a href="/moonology.html">Moonology</a><a href="/shadow-work.html">Shadow Work</a><a href="/chaos-crucible.html">✦ Crucible</a><a href="/chaos-code-studio.html">⌘ Code Studio</a><a href="/chaos-visual-lab.html">🖼 Visual Lab</a><a href="/research-corps.html">⌕ Research Corps</a></div>
       <section class="astrology-tools" id="astrology-tools" aria-label="Astrology reading tools" hidden><div class="astro-heading"><strong>✦ Cosmic Reading Room</strong><span>Symbolic readings, no fabricated chart positions</span></div><p class="astro-help"><a href="/moonology.html">Moonology &amp; Moon Journal</a></p><div class="astro-actions"><button type="button" data-astro-prompt="natal">Natal chart</button><button type="button" data-astro-prompt="compatibility">Compatibility</button><button type="button" data-astro-prompt="transits">Transits</button><button type="button" data-astro-prompt="placements">Interpret placements</button></div>
 <form id="astro-chart-form" class="astro-chart-form">
   <label class="astro-unknown-time"><input type="checkbox" id="astro-time-unknown"> I don't know the birth time</label>
@@ -107,7 +108,7 @@
         <p id="radar-status" role="status">Choose a Radar signal.</p>
         <div id="radar-results" aria-live="polite"></div>
       </dialog>
-      <details class="mc-privacy-disclosure"><summary>Privacy &amp; AI information</summary><p class="privacy-note">Miss Chaos is a private owner-only assistant. Conversation data, uploaded files, and memory are restricted to the authenticated owner. Images are processed only when you explicitly send them. Review extracted text and generated notes before using them. AI can make mistakes. Never put passwords or secret keys into prompts. Owner authentication and server-side authorization protect this workspace. Uploaded files are stored in private object storage and are available only through authenticated owner routes.</p></details>
+      <details class="mc-privacy-disclosure"><summary>Privacy &amp; AI information</summary><p class="privacy-note">Miss Chaos is a private owner-only assistant. Conversation data, uploaded files, and memory are restricted to the authenticated owner. Images are processed only when you explicitly request analysis. Review extracted text and generated notes before using them. AI can make mistakes. Never put passwords or secret keys into prompts. Owner authentication and server-side authorization protect this workspace. Uploaded files are stored in private object storage and are available only through authenticated owner routes.</p></details>
     </section>
   </main><script src="/cosmic-lexicon.js?v=20261111-handoff4" defer></script>
 <script src="/cosmic-insights.js?v=20261111-handoff4" defer></script>

@@ -112,6 +112,99 @@
     return payload;
   }
   function showError(message) { errorEl.textContent = message; errorEl.hidden = !message; }
+
+  const ownerFileInput = $("#owner-file-input");
+  const ownerFileUpload = $("#owner-file-upload");
+  const ownerFileList = $("#owner-file-list");
+  const ownerFileStatus = $("#owner-file-status");
+  const ownerFileCount = $("#owner-files-count");
+  function showOwnerFileStatus(message, isError = false) {
+    if (!ownerFileStatus) return;
+    ownerFileStatus.textContent = message;
+    ownerFileStatus.hidden = !message;
+    ownerFileStatus.dataset.error = String(isError);
+  }
+  function formatOwnerFileSize(value) {
+    const size = Number(value) || 0;
+    return size < 1024 ? size + " B" : size < 1024 * 1024 ? (size / 1024).toFixed(1) + " KB" : (size / 1024 / 1024).toFixed(1) + " MB";
+  }
+  async function refreshOwnerFiles() {
+    if (!ownerFileList) return [];
+    const data = await request("/api/chaos/files");
+    const files = Array.isArray(data.files) ? data.files : [];
+    ownerFileList.replaceChildren();
+    if (ownerFileCount) ownerFileCount.textContent = files.length + " / 100";
+    if (!files.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "No private files yet.";
+      ownerFileList.append(empty);
+      return files;
+    }
+    for (const file of files) {
+      const row = document.createElement("div");
+      row.className = "owner-file-row";
+      const details = document.createElement("div");
+      details.className = "owner-file-details";
+      const name = document.createElement("strong");
+      name.textContent = file.file_name || "Private file";
+      const meta = document.createElement("span");
+      meta.textContent = formatOwnerFileSize(file.size_bytes) + " · " + String(file.content_type || "file");
+      details.append(name, meta);
+      const actions = document.createElement("div");
+      actions.className = "owner-file-actions";
+      const download = document.createElement("a");
+      download.href = "/api/chaos/files/" + encodeURIComponent(file.id);
+      download.textContent = "Download";
+      download.setAttribute("download", "");
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Delete";
+      remove.addEventListener("click", async () => {
+        if (!confirm("Permanently delete " + (file.file_name || "this file") + " from private storage?")) return;
+        remove.disabled = true;
+        try {
+          await request("/api/chaos/files/" + encodeURIComponent(file.id), { method: "DELETE" });
+          await refreshOwnerFiles();
+          showOwnerFileStatus("Private file deleted.");
+        } catch (error) {
+          showOwnerFileStatus(error.message, true);
+          remove.disabled = false;
+        }
+      });
+      actions.append(download, remove);
+      row.append(details, actions);
+      ownerFileList.append(row);
+    }
+    return files;
+  }
+  ownerFileUpload?.addEventListener("click", () => ownerFileInput?.click());
+  ownerFileInput?.addEventListener("change", async () => {
+    const file = ownerFileInput.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      showOwnerFileStatus("Files must be 10 MB or smaller.", true);
+      ownerFileInput.value = "";
+      return;
+    }
+    const formData = new FormData();
+    formData.append("file", file);
+    ownerFileUpload.disabled = true;
+    showOwnerFileStatus("Uploading privately…");
+    try {
+      const response = await fetch(API + "/api/chaos/files", { method: "POST", credentials: "include", cache: "no-store", body: formData });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "Upload failed (" + response.status + ").");
+      await refreshOwnerFiles();
+      showOwnerFileStatus("Saved to your private workspace.");
+    } catch (error) {
+      showOwnerFileStatus(error.message || "Private upload failed.", true);
+    } finally {
+      ownerFileUpload.disabled = false;
+      ownerFileInput.value = "";
+    }
+  });
+
   function scrollToBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; syncJump(); }
   function renderReplyText(node, content) {
     if(globalThis.MissChaosFormat){globalThis.MissChaosFormat.render(node,content);return;}
@@ -361,6 +454,7 @@
       document.title = "Miss Chaos | Private Workspace";
       // Optional memory panel must not delay or disable chat.
       refreshMemories().catch(error=>showMemoryStatus(error.message,true));
+      refreshOwnerFiles().catch(error=>showOwnerFileStatus(error.message,true));
       const conversations = await refreshConversations();
       statusEl.textContent = "Connected · AI model availability checked on send";
       if (conversations.length) await openConversation(conversations[0].id,{refreshList:false});

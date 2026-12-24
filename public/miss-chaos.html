@@ -19,6 +19,14 @@
       <button id="new-chat" class="new-chat" type="button">＋ New conversation</button>
       <button id="export-chat" class="archive-toggle" type="button" title="Download your current conversation as Markdown">↓ Export current chat</button>
       <a class="archive-toggle" href="/chaos-textract.html">𓂀 Miss Chaos Scribe · Document Reader &amp; OCR</a>
+      <section class="owner-files" aria-labelledby="owner-files-heading">
+        <div class="memory-heading"><h3 id="owner-files-heading">▣ Private files</h3><span id="owner-files-count">0 / 100</span></div>
+        <p class="memory-description">Files are stored in your private workspace, not just on this device. Maximum 10 MB each.</p>
+        <input id="owner-file-input" type="file" accept=".pdf,.txt,.md,.csv,.json,.jpg,.jpeg,.png,.webp,.gif,application/pdf,text/plain,text/markdown,text/csv,application/json,image/jpeg,image/png,image/webp,image/gif" hidden>
+        <button id="owner-file-upload" class="memory-save" type="button">＋ Upload a private file</button>
+        <p id="owner-file-status" class="memory-status" role="status" hidden></p>
+        <div id="owner-file-list" class="memory-list" aria-live="polite"><p class="muted">Loading private files…</p></div>
+      </section>
       
       <label class="mc-full-theme-label" for="mc-full-theme">Miss Chaos theme <select id="mc-full-theme"><option value="obsidian">Obsidian Neon</option><option value="bubblegum-havoc">Bubblegum Havoc · Pink &amp; plum</option><option value="hellfire">Hellfire</option><option value="egypt">Egyptian Eclipse</option><option value="mustafar">Mustafar</option><option value="korriban">Korriban</option><option value="vader">Dark Lord</option><option value="hex">Hex Signal</option><option value="anarchy">Anarchy</option><option value="chaos">Chaos Star</option><option value="blood">Blood &amp; Ink</option><option value="astral">Astral Abyss · Galaxy &amp; Black Hole</option><option value="inferno">Trouble’s Hangout · Inferno</option></select></label>
       <a class="archive-toggle" href="/miss-chaos-guide.html">🖤 What can Miss Chaos do? · Capabilities Guide</a>

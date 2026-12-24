@@ -157,6 +157,31 @@
       download.href = "/api/chaos/files/" + encodeURIComponent(file.id);
       download.textContent = "Download";
       download.setAttribute("download", "");
+      if (String(file.content_type || "").startsWith("image/")) {
+        const analyze = document.createElement("button");
+        analyze.type = "button";
+        analyze.textContent = "Analyze";
+        analyze.addEventListener("click", async () => {
+          const question = window.prompt("What should Miss Chaos inspect in this image?", "Describe the image and identify its important visible details.");
+          if (question === null) return;
+          if (!question.trim()) { showOwnerFileStatus("Enter a question about the image.", true); return; }
+          analyze.disabled = true;
+          showOwnerFileStatus("Analyzing privately…");
+          try {
+            const result = await request("/api/chaos/files/" + encodeURIComponent(file.id) + "/analyze", {
+              method: "POST",
+              body: JSON.stringify({ question: question.trim().slice(0, 500) })
+            });
+            const staged = "Please analyze this saved image, " + (file.file_name || "uploaded image") + ".\n\nMy question: " + question.trim() + "\n\nPrivate image-analysis result:\n" + result.answer + "\n\nPlease help me interpret or work with these findings.";
+            if (stageDraft(staged)) showOwnerFileStatus("Image analysis is ready in your chat draft. Review it before sending.");
+          } catch (error) {
+            showOwnerFileStatus(error.message || "Image analysis failed.", true);
+          } finally {
+            analyze.disabled = false;
+          }
+        });
+        actions.append(analyze);
+      }
       const remove = document.createElement("button");
       remove.type = "button";
       remove.textContent = "Delete";

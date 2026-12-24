@@ -3,7 +3,7 @@ import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { requireOwner } from "./owner-access.mjs";
 import { createChaosInference } from "../../backend/chaos-independent-runtime.mjs";
 import { buildConversationListQuery, normalizeConversationHistory } from "../../backend/conversation-context.mjs";
-import { MAX_OWNER_FILE_BYTES, normalizeOwnerUpload, ownerFileObjectKey } from "../../backend/owner-files.mjs";
+import { MAX_OWNER_FILE_BYTES, normalizeOwnerUpload, ownerFileObjectKey, isAnalyzableOwnerImage, MAX_OWNER_IMAGE_ANALYSIS_BYTES } from "../../backend/owner-files.mjs";
 import { calculateAstrology, calculateTransits } from "../../backend/astrology.mjs";
 import { RESEARCH_FLEET } from "../../research/research-fleet.mjs";
 import { RESEARCH_CORPS_66 } from "../../research/research-corps-66.mjs";
@@ -15,7 +15,7 @@ type Statement = {
   run(): Promise<{ meta?: { changes?: number; last_row_id?: number } }>;
 };
 type D1 = { prepare(sql: string): Statement; batch(statements: Statement[]): Promise<unknown> };
-type AI = { run(model: string, options: unknown): Promise<{ response?: string }> };
+type AI = { run(model: string, options: unknown): Promise<{ response?: string; answer?: string; caption?: string }> };
 type R2Bucket = {
   get(key: string): Promise<{ body: ReadableStream; size: number; httpMetadata?: { contentType?: string }; httpEtag?: string } | null>;
   put(key: string, value: ArrayBuffer, options?: { httpMetadata?: { contentType?: string; contentDisposition?: string; cacheControl?: string }; customMetadata?: Record<string, string> }): Promise<unknown>;
@@ -363,6 +363,53 @@ app.get("/api/chaos/files/:id", async (context) => {
     return new Response(object.body, { status: 200, headers });
   } catch {
     return jsonError(context, "The private file could not be read.", 503);
+  }
+});
+
+
+app.post("/api/chaos/files/:id/analyze", async (context) => {
+  const id = context.req.param("id");
+  if (!validId(id)) return jsonError(context, "Image not found.", 404);
+  if (!context.env.AI) return jsonError(context, "Private image analysis is not configured.", 503);
+  const body = await context.req.json().catch(() => ({}));
+  const question = typeof body?.question === "string" ? body.question.trim().slice(0, 500) : "Describe the visible contents of this image.";
+  if (!question) return jsonError(context, "Enter a question about the image.", 400);
+  try {
+    const db = dbFor(context);
+    const file = await db.prepare("SELECT object_key,file_name,content_type,size_bytes FROM owner_files WHERE id=? AND deleted_at IS NULL")
+      .bind(id).first<{ object_key: string; file_name: string; content_type: string; size_bytes: number }>();
+    if (!file || !isAnalyzableOwnerImage(file)) return jsonError(context, "This file is not an eligible image for analysis. Use JPEG, PNG, WebP or GIF up to 4 MB.", 400);
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const usage = await db.prepare("SELECT COUNT(*) AS total FROM audit_events WHERE action='image.analyze' AND created_at>=?")
+      .bind(since).first<{ total: number }>();
+    if (Number(usage?.total || 0) >= 20) return jsonError(context, "Daily image-analysis limit reached. Try again after the rolling 24-hour window.", 429);
+    const object = await context.env.CHAOS_FILES?.get(file.object_key);
+    if (!object) return jsonError(context, "The stored image is unavailable.", 404);
+    const bytes = new Uint8Array(await new Response(object.body).arrayBuffer());
+    if (bytes.byteLength > MAX_OWNER_IMAGE_ANALYSIS_BYTES) return jsonError(context, "This image exceeds the 4 MB analysis limit.", 413);
+    let binary = "";
+    for (let offset = 0; offset < bytes.length; offset += 32768) {
+      binary += String.fromCharCode(...bytes.subarray(offset, offset + 32768));
+    }
+    const image = "data:" + file.content_type + ";base64," + btoa(binary);
+    const result = await context.env.AI.run("@cf/moondream/moondream3.1-9B-A2B", {
+      task: "query",
+      image,
+      question,
+      reasoning: false,
+      temperature: 0.2,
+      max_tokens: 500,
+    });
+    const answer = typeof result?.answer === "string" ? result.answer.trim()
+      : typeof result?.response === "string" ? result.response.trim()
+      : typeof result?.caption === "string" ? result.caption.trim() : "";
+    if (!answer) return jsonError(context, "The image model returned no description. Nothing was saved.", 502);
+    const now = new Date().toISOString();
+    await db.prepare("INSERT INTO audit_events(actor_subject,action,resource_type,resource_id,outcome,created_at) VALUES(?,?,?,?,?,?)")
+      .bind(String(context.env.OWNER_SUBJECT || "owner"), "image.analyze", "owner_file", id, "success", now).run();
+    return context.json({ file_id: id, file_name: file.file_name, answer });
+  } catch {
+    return jsonError(context, "Private image analysis is temporarily unavailable.", 503);
   }
 });
 

@@ -344,3 +344,9 @@ This is the latest production read-back and supersedes the preceding release-blo
 4. Image analysis and Radar remain intentionally disabled until private same-origin endpoints and regression tests are implemented.
 5. The private R2 bucket is provisioned but no owner-gated file upload/download API is implemented yet; persistent file storage is not complete.
 6. Keep the Knightfall redirect and owner-only legacy Access paths until all standalone acceptance and rollback checks pass. Knightfall production remains untouched.
+
+
+### Samantha access isolation — rechecked 2026-12-23
+- The standalone Cloudflare Access application has exactly one allow policy for the owner's email. No partner identity or broad email-domain policy is present.
+- GitHub collaborator-permission lookups for the known Samantha/Thot-Zilla account handles returned no repository permission. The Miss Chaos repository remains private and owner-controlled.
+- No access grants were changed as part of this verification.

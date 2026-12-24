@@ -281,3 +281,39 @@ This checkpoint supersedes older historical statements in this document wherever
 - Latest UI cleanup removed multi-user admin surfaces and direct Knightfall API/identity coupling. Image analysis and Radar are intentionally paused.
 - Current GitHub Actions attempts fail without accessible job logs or step summaries; current-main CI is not confirmed. The earlier successful CI run is not evidence for these latest edits.
 - Remaining user-side validation: sign in through the protected hostname and complete a real chat, conversation history, memory save/read/delete, Moonology/Shadow Work journal, OCR upload, and file access smoke test. Do not expose the hostname publicly or alter Knightfall while these checks are pending.
+
+
+## Re-verification and functional continuity fixes — 2026-12-23
+
+This is the latest live read-back. It supersedes earlier statements above wherever they conflict.
+
+### Verified repository and production boundary
+- Destination repository `xxxghostfacekidxxx-glitch/miss-chaos` is **PRIVATE**, default branch `main`; the connected owner account has administrator/read/write access.
+- Source repository `xxxghostfacekidxxx-glitch/Knightfall` remains present and separate. No Knightfall files, deployments, databases, domains, or member services were deleted or repointed in this verification.
+- Cloudflare Worker `miss-chaos` is still deployed at 100% on version `b160688f-188c-4c9d-a8fe-2c1361467834`, deployment created 2026-12-21 23:54 UTC. The custom domain is `miss-chaos.ash-fall.com`; `workers.dev` and previews remain disabled.
+- Dedicated Access app `Miss Chaos | Owner Only` protects the standalone hostname with exactly one allow policy for the owner's exact email and a 12-hour session. Samantha is not included.
+- Two separate owner-only legacy Access applications remain on the Knightfall Miss Chaos redirect/API paths. They are intentionally retained until the new standalone experience passes acceptance and the Knightfall integration can be safely narrowed. Do not delete them or the Knightfall redirect during this verification.
+- D1 `miss-chaos-private` was queried read-only: 10 conversations, 50 messages, 2 memories, 0 Moon Journal entries, 0 Shadow Work entries. Expected tables are present.
+- R2 `miss-chaos-private` exists and currently contains zero objects. Prior source checks found no owner-uploaded attachment records linked to the Miss Chaos message history, so there was no verified attachment payload to import.
+- Wrangler configuration continues to bind the private D1/R2 and Workers AI, with `workers_dev: false`.
+
+### Functional fixes committed to standalone main
+- Chat replies now include the most recent 12 user/assistant messages from the active conversation, restored in chronological order and bounded to 2,400 characters per message. Previously, the API persisted conversation history but sent only the newest user message to the model, so replies did not actually have prior-turn context.
+- Conversation search now matches both conversation titles and message bodies. Previously, the interface promised to search both while the Worker queried titles only.
+- Added isolated regression tests for history ordering, message bounds, invalid-role filtering, active/deleted list separation, and parameterized message-body search.
+- Added TypeScript declarations for the shared helper module.
+- These source changes are committed to `main`; they are **not yet confirmed deployed**.
+
+### Current release blocker
+- Latest observed standalone quality-gates run: GitHub Actions run `50930688910`, attempt 3, commit `eb6c8c5eac397bf0795ff803e2ae27acd7841b0c`.
+- Core tests, Textract tests, ESLint, and TypeScript/Vite build all failed before a runner was allocated. GitHub's job records show `runner_id: 0`, empty step arrays, and no job logs. Wrangler dry-run was skipped because the build job failed.
+- This is an Actions runner-allocation/settings failure, not evidence that any test assertion failed. Current `main` is not CI-verified. Do not deploy or bypass the release gates until a runner can execute the jobs successfully.
+- The deployed Worker remains on the previously verified version; no deployment was performed for the unverified commits.
+
+### Remaining acceptance and feature gates
+1. Restore GitHub Actions runner availability and obtain a green quality-gates run for the exact current `main` SHA.
+2. Verify a real owner login and run authenticated browser smoke tests for chat continuity, history search, conversation create/rename/restore/delete, memory CRUD, Moon Journal, Shadow Work, OCR, Code Studio, Crucible, Visual Lab, and Research Corps.
+3. Verify anonymous and non-owner denial across the root page, all static assets, API routes, and file paths.
+4. Complete encrypted D1/R2 backup and restore verification.
+5. Implement private same-origin image analysis and Radar before re-enabling those intentionally paused features. Add an owner-gated R2 file API before claiming persistent file uploads are complete.
+6. Keep the legacy Knightfall redirect and owner-only API boundary until standalone acceptance and a rollback plan are complete. Do not remove or repoint Knightfall production resources as part of this work.

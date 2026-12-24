@@ -350,3 +350,11 @@ This is the latest production read-back and supersedes the preceding release-blo
 - The standalone Cloudflare Access application has exactly one allow policy for the owner's email. No partner identity or broad email-domain policy is present.
 - GitHub collaborator-permission lookups for the known Samantha/Thot-Zilla account handles returned no repository permission. The Miss Chaos repository remains private and owner-controlled.
 - No access grants were changed as part of this verification.
+
+
+## Final deployment read-back — 2026-12-23 local / 2026-12-24 UTC
+
+- A documentation-only README commit `9d1c1c2970110a0c5ddae5c2d523efa9ceb6bd7e` triggered a second Cloudflare Workers Build: `dfd716f9-8f0f-4594-861a-61eb2079d159`.
+- That build again passed the configured audit, lint, 78 core tests, 6 Textract tests, TypeScript, and Vite steps, then deployed successfully.
+- Latest production Worker version: `9725e019-ad5b-418a-8bf9-f8faaa1f0094`, at 100% traffic. Deployment record: `9e2d4e75-3d1f-4e1e-a3de-e878fdd873f0`. Worker startup time reported: 11 ms.
+- The current `main` HEAD after the final migration-status documentation update is `5c7d158a8a2405c6b5e8f42834b6a82bc71662a6`. Changes after the tested application-source commit are documentation-only; no untested runtime code was introduced.

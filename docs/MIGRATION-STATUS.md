@@ -1,5 +1,29 @@
 # Miss Chaos migration status
 
+## Current authoritative checkpoint — 2026-12-24
+
+This section supersedes older visibility and CI statements below. Older entries remain as migration history.
+
+### Repository and Actions
+- Destination repository: `xxxghostfacekidxxx-glitch/miss-chaos`, branch `main`.
+- The repository is currently **public**, following the owner's explicit visibility change on 2026-12-24 to restore GitHub-hosted Actions runners. Source and documentation are therefore publicly readable. Keep credentials, secrets, personal conversations, private archives, and production exports out of Git.
+- GitHub Actions runner allocation is working. Owner-only migration checks passed in run [51511377256](https://github.com/xxxghostfacekidxxx-glitch/miss-chaos/actions/runs/51511377256); standalone quality gates passed in run [51511377240](https://github.com/xxxghostfacekidxxx-glitch/miss-chaos/actions/runs/51511377240), both against `7f9019a3d70afa5ec195a9156826cb9a41ecae64`.
+- Cloudflare Access remains the application security boundary. Public GitHub visibility does not grant application access; the Worker continues to verify one owner identity and fail closed.
+
+### Current standalone release
+- The standalone app is deployed at `https://miss-chaos.ash-fall.com` behind the dedicated owner-only Cloudflare Access application.
+- The latest verified application release commit is `e097f3f435f6019732dcabeaa0c2a39ae25cf63c`; Cloudflare Workers Build passed dependency audit, ESLint, 86 core tests, 6 Textract tests, TypeScript, Vite, and deployment.
+- Deployed Worker version: `6189822e-82e0-428f-9434-26cbfd53c5e3`, serving 100% of traffic at the last verified read-back.
+- Private D1/R2 bindings, Workers AI, owner-gated file operations, OCR, image analysis, and Moon/Shadow Radar are included in that release. Chat currently uses the bounded non-streaming fallback; the former Knightfall arcade catalog is intentionally not imported.
+- The last verified private-data counts are 10 conversations, 50 messages, and 2 memories; both journals and the owner-file table were empty at that checkpoint. No unrelated member data was imported.
+
+### Knightfall boundary and remaining work
+- Knightfall's `public/miss-chaos.html` is now a noindex redirect to the standalone owner-only app. The old Miss Chaos source remains in Knightfall as a rollback/archive copy until acceptance and recovery checks are complete.
+- Knightfall production, its member database, sessions, KV, R2 resources, and API remain separate and must not be deleted or repointed as part of this extraction.
+- Samantha's Inquisitor collaboration desk remains a separate Knightfall feature. It does not grant access to the standalone Miss Chaos repository, owner workspace, conversations, memories, or Cloudflare Access app.
+- Remaining gates: real owner browser/device acceptance; anonymous and non-owner denial checks across pages/assets/APIs/files; encrypted D1/R2 backup and restore; and a final public-source review for accidental secrets or private data.
+- Do not call the migration fully retired until those gates and the rollback plan are verified.
+
 Last updated: 2026-12-21
 
 ## Critical recovery update — 2026-12-21

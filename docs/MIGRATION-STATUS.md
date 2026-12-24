@@ -358,3 +358,11 @@ This is the latest production read-back and supersedes the preceding release-blo
 - That build again passed the configured audit, lint, 78 core tests, 6 Textract tests, TypeScript, and Vite steps, then deployed successfully.
 - Latest production Worker version: `9725e019-ad5b-418a-8bf9-f8faaa1f0094`, at 100% traffic. Deployment record: `9e2d4e75-3d1f-4e1e-a3de-e878fdd873f0`. Worker startup time reported: 11 ms.
 - The current `main` HEAD after the final migration-status documentation update is `5c7d158a8a2405c6b5e8f42834b6a82bc71662a6`. Changes after the tested application-source commit are documentation-only; no untested runtime code was introduced.
+
+
+## Latest deployment confirmation — 2026-12-23 local / 2026-12-24 UTC
+
+- Current `main` HEAD: `9ce2e1b890d93f36eb6093e203211633256d8a6a`. Commits after the tested application-source commit `3ceb5fa23ca76f86f38eff071ea3ba6ef8aac9b1` are documentation-only.
+- Cloudflare build `65b3087e-9cc5-4b2c-9638-62fc17be9767` completed successfully for the current HEAD. It again passed zero-vulnerability audit, ESLint, 78/78 core tests, 6/6 Textract tests, TypeScript, Vite, and Wrangler deployment.
+- Latest Worker version: `d832290e-aabe-4458-b0db-379faf496d8b`, deployed at **100%** traffic. Deployment record: `8f15bd1f-04f9-41c0-a0dd-c9fb6af2685c`.
+- No runtime code changed after the application-source commit that passed the same full release checks. This final build was triggered by a README-only update.

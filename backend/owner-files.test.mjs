@@ -18,7 +18,8 @@ test("rejects empty, oversized, and unsupported files", () => {
 test("normalizes filenames and strips path/control characters", () => {
   const result = normalizeOwnerUpload({ name: "../../private\\notes?.txt", type: "text/plain", size: 10 });
   assert.equal(result.ok, true);
-  assert.doesNotMatch(result.name, /[/\\\\]/);
+  assert.equal(result.name.includes("/"), false);
+  assert.equal(result.name.includes("\\"), false);
   assert.doesNotMatch(result.name, /[?]/);
 });
 

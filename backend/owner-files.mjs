@@ -1,4 +1,5 @@
 export const MAX_OWNER_FILE_BYTES = 10 * 1024 * 1024;
+export const MAX_OWNER_IMAGE_ANALYSIS_BYTES = 4 * 1024 * 1024;
 
 const ALLOWED_TYPES = new Set([
   "application/pdf",
@@ -35,4 +36,11 @@ export function ownerFileObjectKey(id) {
     throw new TypeError("Invalid owner file identifier.");
   }
   return "owner-files/" + id;
+}
+
+export function isAnalyzableOwnerImage({ contentType, size } = {}) {
+  return ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(contentType)
+    && Number.isSafeInteger(size)
+    && size > 0
+    && size <= MAX_OWNER_IMAGE_ANALYSIS_BYTES;
 }

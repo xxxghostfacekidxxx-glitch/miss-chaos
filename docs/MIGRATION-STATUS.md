@@ -392,3 +392,25 @@ The standalone source now includes an owner-gated private file workflow. This is
 - Streaming still uses a controlled non-stream fallback.
 - Backup/restore, full authenticated browser acceptance, and anonymous/non-owner negative testing remain required.
 - Keep the Knightfall redirect and its owner-only legacy Access paths until standalone acceptance and rollback verification are complete.
+
+
+## Final standalone release verification — 2026-12-24 UTC
+
+This section supersedes earlier pending-build notes above.
+
+- Exact current application commit tested and deployed: e097f3f435f6019732dcabeaa0c2a39ae25cf63c.
+- Cloudflare Workers Build outcome: SUCCESS. ESLint passed; 86 core tests passed (0 failed); 6 Textract tests passed (0 failed); TypeScript and Vite production build passed; Wrangler upload/deploy completed.
+- Deployed Worker version: 6189822e-82e0-428f-9434-26cbfd53c5e3 at 100%.
+- Live production binding read-back confirms D1 miss-chaos-private, R2 miss-chaos-private, Workers AI, static Assets, and the 20-request daily chat limit are present.
+- Production domain miss-chaos.ash-fall.com remains enabled on the miss-chaos Worker with preview URLs disabled. OWNER_EMAIL is configured as a Worker secret; the value is not exposed in documentation.
+- D1 recheck: 10 conversations, 50 messages, 2 memories, 0 owner files. Schema migrations 1, 2 and 3 are present.
+- Private file manager and owner-gated R2 upload/list/download/delete routes are deployed. Image analysis through the listed Moondream Workers AI model is deployed, with the 4 MB image limit and 20 analyses per rolling 24 hours.
+- Moon and Shadow Radar now use same-origin owner-gated APIs. Arcade recommendations remain disabled in standalone Radar because the former catalog is Knightfall's Chaos Cartridge data.
+- The standalone deployment does not change Knightfall's production Worker or repository. Samantha has no access to the private Miss Chaos repository or owner-only workspace.
+
+### Acceptance still required
+- Owner must sign in from a real browser/device and test a harmless file upload, list, download, and delete; then test image analysis with a non-sensitive sample image.
+- Confirm Moon and Shadow Radar open and return results after owner login.
+- Run anonymous and non-owner denial checks from a separate browser context. This session cannot impersonate the owner's authenticated browser.
+- Verify D1/R2 backup and restore before retiring any legacy rollback path.
+- Streaming still uses the controlled non-stream fallback. Full real-time streaming and a fully standalone arcade catalog are not part of this release.

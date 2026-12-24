@@ -62,7 +62,7 @@
           </select>
         </label>
       </div>
-      <div class="mc-chat-extras"><button id="mc-history-toggle" type="button" aria-controls="mc-history-panel" aria-expanded="false">☰ Chats &amp; settings</button><a href="/celestial-sanctum.html">☾ Celestial Sanctum</a><a href="/moonology.html">Moonology</a><a href="/shadow-work.html">Shadow Work</a><a href="/chaos-crucible.html">✦ Crucible</a><a href="/chaos-code-studio.html">⌘ Code Studio</a><a href="/chaos-visual-lab.html">🖼 Visual Lab</a><a href="/research-corps.html">⌕ Research Corps</a></div>
+      <div class="mc-chat-extras"><button id="chaos-radar-open" type="button">☄ Radar</button><button id="mc-history-toggle" type="button" aria-controls="mc-history-panel" aria-expanded="false">☰ Chats &amp; settings</button><a href="/celestial-sanctum.html">☾ Celestial Sanctum</a><a href="/moonology.html">Moonology</a><a href="/shadow-work.html">Shadow Work</a><a href="/chaos-crucible.html">✦ Crucible</a><a href="/chaos-code-studio.html">⌘ Code Studio</a><a href="/chaos-visual-lab.html">🖼 Visual Lab</a><a href="/research-corps.html">⌕ Research Corps</a></div>
       <section class="astrology-tools" id="astrology-tools" aria-label="Astrology reading tools" hidden><div class="astro-heading"><strong>✦ Cosmic Reading Room</strong><span>Symbolic readings, no fabricated chart positions</span></div><p class="astro-help"><a href="/moonology.html">Moonology &amp; Moon Journal</a></p><div class="astro-actions"><button type="button" data-astro-prompt="natal">Natal chart</button><button type="button" data-astro-prompt="compatibility">Compatibility</button><button type="button" data-astro-prompt="transits">Transits</button><button type="button" data-astro-prompt="placements">Interpret placements</button></div>
 <form id="astro-chart-form" class="astro-chart-form">
   <label class="astro-unknown-time"><input type="checkbox" id="astro-time-unknown"> I don't know the birth time</label>
@@ -97,6 +97,16 @@
         <textarea id="message-input" name="message" rows="1" maxlength="4000" placeholder="Type a message…"></textarea>
         <div class="composer-bottom"><span id="char-count">0 / 4000</span><div class="composer-actions"><button id="voice-input" class="icon-button" type="button" aria-label="Dictate message" title="Dictate message">🎙</button><button id="speak-toggle" class="icon-button" type="button" aria-pressed="false" title="Toggle spoken replies" aria-label="Toggle spoken replies">🔊</button><button id="send-button" class="send-button" type="submit">Send <span aria-hidden="true">↗</span></button></div></div>
       </form>
+      <dialog id="chaos-radar" class="chaos-radar" aria-labelledby="chaos-radar-title">
+        <header><div><p class="eyebrow">READ-ONLY SIGNALS</p><h2 id="chaos-radar-title">Miss Chaos Radar</h2></div><button id="chaos-radar-close" type="button" aria-label="Close Radar">×</button></header>
+        <nav aria-label="Radar modes">
+          <button type="button" data-radar-mode="moon" aria-pressed="true">☾ Moon</button>
+          <button type="button" data-radar-mode="shadow" aria-pressed="false">✦ Shadow</button>
+          <button type="button" disabled title="Arcade recommendations remain in Knightfall's Chaos Cartridge">🎮 Arcade · Knightfall</button>
+        </nav>
+        <p id="radar-status" role="status">Choose a Radar signal.</p>
+        <div id="radar-results" aria-live="polite"></div>
+      </dialog>
       <details class="mc-privacy-disclosure"><summary>Privacy &amp; AI information</summary><p class="privacy-note">Miss Chaos is a private owner-only assistant. Conversation data, uploaded files, and memory are restricted to the authenticated owner. Images are processed only when you explicitly send them. Review extracted text and generated notes before using them. AI can make mistakes. Never put passwords or secret keys into prompts. Owner authentication and server-side authorization protect this workspace. Uploaded files are stored in private object storage and are available only through authenticated owner routes.</p></details>
     </section>
   </main><script src="/cosmic-lexicon.js?v=20261111-handoff4" defer></script>
@@ -107,6 +117,7 @@
   <script src="/cosmic-timezone.js?v=20261111-cosmic1" defer></script>
   <script src="/miss-chaos-chat-format.js?v=20261217-nav1" defer></script>
   <script src="/miss-chaos.js?v=20261218-standalone1" defer></script>
+  <script src="/miss-chaos-radar.js" defer></script>
 <script>
 (()=>{const select=document.getElementById("mc-full-theme");const key="kf:miss-chaos-theme";const allowed=new Set(["obsidian","bubblegum-havoc","hellfire","egypt","mustafar","korriban","vader","hex","anarchy","chaos","blood","astral","inferno"]);const apply=value=>{const theme=allowed.has(value)?value:"obsidian";document.body.dataset.mcRealmTheme=theme;select.value=theme;return theme};let saved="obsidian";try{saved=localStorage.getItem(key)||saved}catch{}apply(saved);select.addEventListener("change",()=>{const theme=apply(select.value);try{localStorage.setItem(key,theme)}catch{}});window.addEventListener("storage",event=>{if(event.key===key)apply(event.newValue)})})();
 </script><nav aria-label="Miss Chaos creative workspaces" class="chaos-workspace-link"><a href="/chaos-code-studio.html">Open Chaos Code Studio</a></nav>

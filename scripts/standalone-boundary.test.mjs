@@ -37,10 +37,16 @@ test("standalone client uses the owner-only same-origin API", () => {
   assert.doesNotMatch(client, /https?:\/\/api\.ash-fall\.com/i);
 });
 
-test("standalone UI does not expose unfinished image or legacy Radar integrations", () => {
-  assert.doesNotMatch(shell + chatShell, /chaos-reference-photo|chaos-chat-image-picker|chaos-radar-open|miss-chaos-radar\.js/);
-  assert.doesNotMatch(client, /chaos-chat-image-picker|\/api\/chaos\/forge\/analyze/);
+test("standalone UI exposes private file and same-origin Moon/Shadow Radar workflows", () => {
+  assert.match(chatShell, /id="owner-file-upload"/);
+  assert.match(client, /\/api\/chaos\/files/);
+  assert.match(chatShell, /id="chaos-radar-open"/);
+  assert.match(chatShell, /src="\/miss-chaos-radar\.js"/);
+  assert.match(radar, /\/api\/chaos\/radar\?kind=/);
+  assert.match(chatShell, /data-radar-mode="moon"/);
+  assert.match(chatShell, /data-radar-mode="shadow"/);
   assert.doesNotMatch(radar, /api\.ash-fall\.com|https?:\/\//i);
+  assert.doesNotMatch(client, /chaos-chat-image-picker|\/api\/chaos\/forge\/analyze/);
 });
 
 test("reply formatter only creates internal navigation for standalone pages", () => {

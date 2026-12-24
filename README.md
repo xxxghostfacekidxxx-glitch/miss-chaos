@@ -23,7 +23,7 @@ Never commit credentials, tokens, secret values, environment files, private conv
 
 ## Release and verification
 
-- Current repository `main` checkpoint: `7f9019a3d70afa5ec195a9156826cb9a41ecae64`.
+- Last fully verified application-source/CI checkpoint: `7f9019a3d70afa5ec195a9156826cb9a41ecae64` (subsequent commits in this repository update documentation only).
 - GitHub Actions migration checks passed: run [51511377256](https://github.com/xxxghostfacekidxxx-glitch/miss-chaos/actions/runs/51511377256).
 - GitHub Actions quality gates passed: run [51511377240](https://github.com/xxxghostfacekidxxx-glitch/miss-chaos/actions/runs/51511377240).
 - The standalone release at application commit `e097f3f435f6019732dcabeaa0c2a39ae25cf63c` passed the Cloudflare Workers Build pipeline: dependency audit, ESLint, 86 core tests, 6 Textract tests, TypeScript, Vite production build, and deployment.

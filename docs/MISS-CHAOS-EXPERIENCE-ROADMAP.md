@@ -1,6 +1,6 @@
 # Miss Chaos standalone experience roadmap
 
-Updated: 2026-12-18
+Updated: 2026-12-23
 
 ## Product boundary
 
@@ -16,7 +16,7 @@ Miss Chaos is an independent, owner-only AI platform. One human owner uses the p
 - Migration of the owner's 10 conversations, 50 messages, and two saved memories.
 - Migration of Moonology and Shadow Work source modules; no old owner journal entries existed.
 - Private R2 bucket created for future owner uploads.
-- Knightfall remains live as the separate primary platform; the standalone Miss Chaos application has not been deployed.
+- Knightfall remains live as the separate primary platform. The standalone Miss Chaos Worker is deployed behind its dedicated owner-only Access application; current-main source changes still require green CI and browser acceptance before release.
 
 ## Feature work
 
@@ -24,19 +24,20 @@ Miss Chaos is an independent, owner-only AI platform. One human owner uses the p
 - D1-backed conversation history and saved memory.
 - Single-owner identity and no shared account model.
 - Daily inference request cap and audit trail.
-- Next: robust stream handling, conversation search, memory review, and export/restore.
+- Latest source fix restores the last 12 bounded conversation turns to model context and makes conversation search include message bodies; both require current-main CI and deployment before they are live.
+- Next: robust streaming, memory review, and encrypted export/restore.
 
 ### Documents and OCR
-- Textract extraction, PDF.js, Tesseract.js, JSZip, and licensing workflow migrated.
-- Next: publish and verify the complete self-hosted OCR runtime assets and test on Android.
+- Textract extraction, PDF.js, Tesseract.js, JSZip, vendor assets, provenance, and licensing workflow migrated into the standalone application.
+- Next: complete real Android/browser OCR acceptance and verify upload handling.
 
 ### Coding and project tools
-- Code Studio, Crucible, code review helpers, model experiments, and standalone coding scripts migrated.
-- Next: complete dependency isolation, owner-only repository operations, sandbox execution, and explicit approval gates.
+- Code Studio, Crucible, code review helpers, model experiments, and standalone coding scripts are present in the standalone source.
+- Next: complete dependency isolation, owner-only repository operations, safe isolated execution, and explicit approval gates; verify each tool in an authenticated browser session.
 
 ### Visual tools
-- Visual Lab, local image helpers, image tracing, and supporting libraries migrated.
-- Next: browser/device verification and secure file persistence.
+- Visual Lab, local image helpers, image tracing, and supporting libraries are present in the standalone source.
+- Next: browser/device verification and an owner-gated R2 file API for persistent file storage.
 
 ### Moonology and reflection
 - Moon phase, astrology-inspired chart, Moon Journal, and Shadow Work modules migrated.
@@ -69,3 +70,13 @@ Miss Chaos is an independent, owner-only AI platform. One human owner uses the p
 - Removed the incomplete image-upload controls from the standalone shell because the current Worker intentionally rejects image analysis until a private vision endpoint is implemented. Text chat remains available.
 - Added automated boundary tests and a quality-gates workflow for lint, core tests, Textract tests, TypeScript/Vite build, and a non-publishing Wrangler dry run.
 - These changes do not deploy Miss Chaos or change Knightfall production. Cloudflare Access setup and owner-only release acceptance remain mandatory.
+
+
+## Live release checkpoint — 2026-12-23
+
+- The standalone Worker is deployed at `miss-chaos.ash-fall.com` behind the single-owner Access application. The currently deployed version predates the latest unverified `main` commits.
+- D1 counts were rechecked: 10 conversations, 50 messages, 2 memories; both journal tables are empty. The private R2 bucket exists and contains zero objects.
+- The latest Actions quality-gates attempt failed before any GitHub-hosted runner was allocated (`runner_id: 0`, no steps/logs). This is not a test assertion result. Do not deploy the newer source until current-main CI runs successfully.
+- Image analysis and Radar remain intentionally disabled until private same-origin endpoints and regression tests exist. Persistent R2 file upload is not yet implemented.
+- The Knightfall redirect and owner-only legacy Access paths remain in place as a rollback/integration boundary. Knightfall production remains untouched.
+- Owner browser login, negative anonymous/non-owner checks, end-to-end feature acceptance, and backup/restore verification remain outstanding.

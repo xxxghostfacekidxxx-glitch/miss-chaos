@@ -1,3 +1,9 @@
+type SecurityStatement = {
+  bind(...values: unknown[]): SecurityStatement;
+  first<T = Record<string, unknown>>(): Promise<T | null>;
+  run(): Promise<unknown>;
+};
+type SecurityDatabase = { prepare(sql: string): SecurityStatement };
 export function normalizeSecurityEvent(input?: Record<string, unknown>): {
   eventType: string;
   outcome: string;
@@ -12,5 +18,5 @@ export function normalizeSecurityEvent(input?: Record<string, unknown>): {
   createdAt: string;
 };
 export function digestSecurityEvent(event: Record<string, unknown>, previousDigest?: string | null): Promise<string>;
-export function appendSecurityEvent(db: any, input: Record<string, unknown>): Promise<{ digest: string; createdAt: string }>;
+export function appendSecurityEvent(db: SecurityDatabase, input: Record<string, unknown>): Promise<{ digest: string; createdAt: string }>;
 export function securityRequestMetadata(request: Request, actorSubject?: string): Record<string, unknown>;

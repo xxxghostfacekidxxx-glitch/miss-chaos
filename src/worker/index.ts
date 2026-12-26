@@ -75,7 +75,12 @@ app.use("*", async (context, next) => {
       const now = new Date().toISOString();
       await dbFor(context).prepare("INSERT INTO security_monitor_state(key,value,updated_at) VALUES('last_successful_write',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at")
         .bind(now, now).run();
-    } catch {
+    } catch (error) {
+      console.error("security_event_write_failed", {
+        eventType: "auth.denied",
+        requestId: context.req.header("cf-ray") || context.req.header("x-request-id") || null,
+        errorType: error instanceof Error ? error.name : "unknown"
+      });
       // Authentication remains fail-closed even if the audit database is unavailable.
     }
     return denied;
@@ -93,8 +98,13 @@ app.use("*", async (context, next) => {
     await appendSecurityEvent(dbFor(context), { ...metadata, details: { status: context.res.status } });
     await dbFor(context).prepare("INSERT INTO security_monitor_state(key,value,updated_at) VALUES('last_successful_write',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at")
       .bind(new Date().toISOString(), new Date().toISOString()).run();
-  } catch {
-    // Fail open for application availability, but the monitor overview reports a stale heartbeat.
+  } catch (error) {
+    console.error("security_event_write_failed", {
+      eventType: "http.request",
+      requestId: context.req.header("cf-ray") || context.req.header("x-request-id") || null,
+      errorType: error instanceof Error ? error.name : "unknown"
+    });
+    // Preserve application availability; Cloudflare observability records the telemetry failure.
   }
 });
 

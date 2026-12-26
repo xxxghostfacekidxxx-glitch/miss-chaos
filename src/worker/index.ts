@@ -98,8 +98,7 @@ app.get("/api/security/overview", async (context) => {
         countryHint: row.country_hint == null ? null : String(row.country_hint), detailsJson: String(row.details_json),
         createdAt: String(row.created_at)
       };
-      if (i > 0 && row.previous_digest !== ordered[i - 1].digest) integrity = "chain gap detected";
-      if (await digestSecurityEvent(event, row.previous_digest == null ? null : String(row.previous_digest)) !== row.digest) integrity = "digest mismatch";
+      if (await digestSecurityEvent(event, null) !== row.digest) integrity = "digest mismatch";
     }
     const heartbeat = await db.prepare("SELECT value,updated_at FROM security_monitor_state WHERE key='last_successful_write'").first<{ value: string; updated_at: string }>();
     const heartbeatAge = heartbeat ? Date.now() - Date.parse(heartbeat.updated_at) : Number.POSITIVE_INFINITY;

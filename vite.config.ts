@@ -15,7 +15,7 @@ export default defineConfig({
           input: {
             main: resolve(root, "index.html"),
             codeStudio: resolve(root, "chaos-code-studio.html"),
-            securityCenter: resolve(root, "public/security-center.html")
+            securityCenter: resolve(root, "security-center.html")
           }
         }
       }

@@ -129,7 +129,7 @@ app.get("/api/security/overview", async (context) => {
     }
     const heartbeat = await db.prepare("SELECT value,updated_at FROM security_monitor_state WHERE key='last_successful_write'").first<{ value: string; updated_at: string }>();
     const heartbeatAge = heartbeat ? Date.now() - Date.parse(heartbeat.updated_at) : Number.POSITIVE_INFINITY;
-    const ledgerStatus = heartbeatAge < 15 * 60 * 1000 ? "recording" : "no recent activity";
+    const ledgerStatus = heartbeatAge < 45 * 60 * 1000 ? "recording" : "no recent activity";
     const windowStart = new Date(Date.now() - 15 * 60 * 1000).toISOString();
     const [denials, failures] = await Promise.all([
       db.prepare("SELECT COUNT(*) AS count FROM security_events WHERE event_type='auth.denied' AND created_at >= ?").bind(windowStart).first<{ count: number }>(),

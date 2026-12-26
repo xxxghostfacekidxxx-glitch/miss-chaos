@@ -19,6 +19,7 @@ type Statement = {
 type D1 = { prepare(sql: string): Statement; batch(statements: Statement[]): Promise<unknown> };
 type AI = { run(model: string, options: unknown): Promise<{ response?: string; answer?: string; caption?: string }> };
 type R2Bucket = {
+  list(options?: { limit?: number }): Promise<unknown>;
   get(key: string): Promise<{ body: ReadableStream; size: number; httpMetadata?: { contentType?: string }; httpEtag?: string } | null>;
   put(key: string, value: ArrayBuffer, options?: { httpMetadata?: { contentType?: string; contentDisposition?: string; cacheControl?: string }; customMetadata?: Record<string, string> }): Promise<unknown>;
   delete(key: string): Promise<void>;

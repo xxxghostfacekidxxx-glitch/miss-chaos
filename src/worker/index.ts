@@ -129,9 +129,15 @@ app.get("/api/security/overview", async (context) => {
     const heartbeat = await db.prepare("SELECT value,updated_at FROM security_monitor_state WHERE key='last_successful_write'").first<{ value: string; updated_at: string }>();
     const heartbeatAge = heartbeat ? Date.now() - Date.parse(heartbeat.updated_at) : Number.POSITIVE_INFINITY;
     const ledgerStatus = heartbeatAge < 15 * 60 * 1000 ? "recording" : "no recent activity";
+    const windowStart = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+    const [denials, failures] = await Promise.all([
+      db.prepare("SELECT COUNT(*) AS count FROM security_events WHERE event_type='auth.denied' AND created_at >= ?").bind(windowStart).first<{ count: number }>(),
+      db.prepare("SELECT COUNT(*) AS count FROM security_events WHERE outcome='failure' AND created_at >= ?").bind(windowStart).first<{ count: number }>()
+    ]);
     return context.json({
       service: { status: "owner-authenticated" },
       ledger: { status: ledgerStatus, latest_at: events[0]?.created_at || null, integrity },
+      signals: { authentication_denials_15m: Number(denials?.count || 0), api_failures_15m: Number(failures?.count || 0) },
       events: events.map((row) => ({
         id: row.id, event_type: row.event_type, outcome: row.outcome, actor_subject: row.actor_subject,
         request_id: row.request_id, method: row.method, path: row.path, source_ip: row.source_ip,

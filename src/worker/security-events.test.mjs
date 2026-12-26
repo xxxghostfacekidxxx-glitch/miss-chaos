@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeSecurityEvent, digestSecurityEvent, appendSecurityEvent } from "./security-events.mjs";
+import { normalizeSecurityEvent, digestSecurityEvent, appendSecurityEvent, parseSecurityExportPagination } from "./security-events.mjs";
 
 test("security event normalization strips query strings and sensitive detail keys", () => {
   const event = normalizeSecurityEvent({
@@ -39,4 +39,16 @@ test("ledger appends a digest without reading or linking to prior events", async
   assert.equal(calls.length, 1);
   assert.equal(calls[0].values[5], "/api/health");
   assert.equal(calls[0].values[10], null);
+});
+
+test("security export pagination accepts valid numeric cursors and bounded page sizes", () => {
+  assert.deepEqual(parseSecurityExportPagination(undefined, undefined), { after: 0, limit: 1000 });
+  assert.deepEqual(parseSecurityExportPagination("42", "250"), { after: 42, limit: 250 });
+  assert.deepEqual(parseSecurityExportPagination("0", "1"), { after: 0, limit: 1 });
+  assert.equal(parseSecurityExportPagination("-1", "10"), null);
+  assert.equal(parseSecurityExportPagination("1.5", "10"), null);
+  assert.equal(parseSecurityExportPagination("abc", "10"), null);
+  assert.equal(parseSecurityExportPagination("1", "0"), null);
+  assert.equal(parseSecurityExportPagination("1", "1001"), null);
+  assert.equal(parseSecurityExportPagination("9007199254740992", "10"), null);
 });

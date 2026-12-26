@@ -31,6 +31,9 @@ This document is the current access-control authority for the standalone Miss Ch
 - Security events are append-only at the database layer and each event receives a SHA-256 integrity digest. The dashboard verifies the recent event digests and reports a stale heartbeat when successful writes stop. Digests help detect accidental or partial alteration; they are not a substitute for independent backups or Cloudflare platform logs.
 - Logging failures must not expose private data or silently report healthy status. Owner approval remains required for destructive repairs, credential changes, permission changes, and deployments.
 
+- The owner-only Security Center shows recent authentication denials and API failures over a rolling 15-minute window. Failed owner-token validation is recorded as an authentication-denial event when the private D1 ledger is available; Cloudflare Access denials at the edge occur before the Worker and must be reviewed through Cloudflare's own security/event logs.
+- Telemetry write failures are reported to Cloudflare Worker observability with only the event category, request ID, and error class; exception messages, request bodies, and credentials are not logged.
+
 ## Data boundaries
 - Separate owner memory, project files, uploaded documents, research corpus, and model checkpoints by explicit data class.
 - Private archives and personal conversations are not training data by default.

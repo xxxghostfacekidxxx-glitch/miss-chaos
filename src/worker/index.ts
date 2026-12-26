@@ -1,7 +1,7 @@
 import { Hono, type Context } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { requireOwner } from "./owner-access.mjs";
-import { appendSecurityEvent, digestSecurityEvent, securityRequestMetadata } from "./security-events.mjs";
+import { appendSecurityEvent, digestSecurityEvent, parseSecurityExportPagination, securityRequestMetadata } from "./security-events.mjs";
 import { createChaosInference } from "../../backend/chaos-independent-runtime.mjs";
 import { buildConversationListQuery, normalizeConversationHistory } from "../../backend/conversation-context.mjs";
 import { MAX_OWNER_FILE_BYTES, normalizeOwnerUpload, ownerFileObjectKey, isAnalyzableOwnerImage, MAX_OWNER_IMAGE_ANALYSIS_BYTES } from "../../backend/owner-files.mjs";
@@ -169,14 +169,9 @@ app.get("/api/security/overview", async (context) => {
 });
 
 app.get("/api/security/export", async (context) => {
-  const afterRaw = context.req.query("after") || "0";
-  const limitRaw = context.req.query("limit") || "1000";
-  if (!/^\d+$/.test(afterRaw) || !/^\d+$/.test(limitRaw)) return jsonError(context, "Invalid export cursor.", 400);
-  const after = Number(afterRaw);
-  const limit = Number(limitRaw);
-  if (!Number.isSafeInteger(after) || after < 0 || !Number.isSafeInteger(limit) || limit < 1 || limit > 1000) {
-    return jsonError(context, "Export page must contain between 1 and 1000 events.", 400);
-  }
+  const pagination = parseSecurityExportPagination(context.req.query("after"), context.req.query("limit"));
+  if (!pagination) return jsonError(context, "Invalid export cursor or page size. Use a non-negative cursor and a page size from 1 to 1000.", 400);
+  const { after, limit } = pagination;
   try {
     const result = await dbFor(context).prepare(
       "SELECT id,event_type,outcome,actor_subject,request_id,method,path,source_ip,user_agent,country_hint,details_json,previous_digest,digest,created_at FROM security_events WHERE id > ? ORDER BY id ASC LIMIT ?"

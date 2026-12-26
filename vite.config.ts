@@ -14,7 +14,8 @@ export default defineConfig({
         rollupOptions: {
           input: {
             main: resolve(root, "index.html"),
-            codeStudio: resolve(root, "chaos-code-studio.html")
+            codeStudio: resolve(root, "chaos-code-studio.html"),
+            securityCenter: resolve(root, "public/security-center.html")
           }
         }
       }

@@ -50,7 +50,6 @@ type Bindings = {
 };
 
 type AppContext = Context<{ Bindings: Bindings }>;
-type SecurityScheduledController = { scheduledTime: number; cron: string; noRetry(): void };
 const app = new Hono<{ Bindings: Bindings }>();
 const categories = new Set(["personal", "preference", "project", "other"]);
 const validId = (value: string) => /^[a-f0-9-]{36}$/i.test(value);
@@ -664,21 +663,4 @@ app.all("*", async (context) => {
 });
 
 app.onError((_error, context) => jsonError(context, "Internal application error.", 500));
-export default {
-  fetch: app.fetch.bind(app),
-  async scheduled(controller: SecurityScheduledController, env: Bindings) {
-    if (!env.CHAOS_DB) throw new Error("Security heartbeat database binding unavailable");
-    const now = new Date(controller.scheduledTime).toISOString();
-    await appendSecurityEvent(env.CHAOS_DB, {
-      eventType: "monitor.heartbeat",
-      outcome: "success",
-      actorSubject: "system",
-      method: "CRON",
-      path: "/internal/security-heartbeat",
-      details: { monitor: "scheduled" },
-      createdAt: now
-    });
-    await env.CHAOS_DB.prepare("INSERT INTO security_monitor_state(key,value,updated_at) VALUES('last_successful_write',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at")
-      .bind(now, now).run();
-  }
-};
+export default app;

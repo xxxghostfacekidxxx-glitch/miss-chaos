@@ -4,6 +4,14 @@ const MAX_DETAILS = 1200;
 
 const hex = (buffer) => Array.from(new Uint8Array(buffer), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
+export function parseSecurityExportPagination(afterRaw = "0", limitRaw = "1000") {
+  if (!/^\\d+$/.test(afterRaw) || !/^\\d+$/.test(limitRaw)) return null;
+  const after = Number(afterRaw);
+  const limit = Number(limitRaw);
+  if (!Number.isSafeInteger(after) || after < 0 || !Number.isSafeInteger(limit) || limit < 1 || limit > 1000) return null;
+  return { after, limit };
+}
+
 export function normalizeSecurityEvent(input = {}) {
   const method = String(input.method || "GET").toUpperCase().slice(0, 12);
   const rawPath = String(input.path || "/").split("?")[0].slice(0, MAX_PATH);

@@ -20,3 +20,5 @@ jobs:
       - run: npm run test:miss-chaos:core
       - run: npm run test:textract
       - run: npm run build
+      - name: Apply all D1 migrations to an isolated local database
+        run: npx wrangler d1 migrations apply miss-chaos-private --local

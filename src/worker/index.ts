@@ -135,10 +135,16 @@ app.get("/api/security/overview", async (context) => {
       db.prepare("SELECT COUNT(*) AS count FROM security_events WHERE event_type='auth.denied' AND created_at >= ?").bind(windowStart).first<{ count: number }>(),
       db.prepare("SELECT COUNT(*) AS count FROM security_events WHERE outcome='failure' AND created_at >= ?").bind(windowStart).first<{ count: number }>()
     ]);
+    const authenticationDenials = Number(denials?.count || 0);
+    const apiFailures = Number(failures?.count || 0);
+    const alerts = [];
+    if (authenticationDenials >= 5) alerts.push({ severity: "warning", code: "repeated-auth-denials", message: "Five or more authentication denials were recorded in the last 15 minutes." });
+    if (apiFailures >= 10) alerts.push({ severity: "warning", code: "elevated-api-failures", message: "Ten or more API failures were recorded in the last 15 minutes." });
+    if (integrity !== "verified") alerts.push({ severity: "critical", code: "ledger-integrity", message: "One or more recent security-event digests do not verify." });
     return context.json({
       service: { status: "owner-authenticated" },
       ledger: { status: ledgerStatus, latest_at: events[0]?.created_at || null, integrity },
-      signals: { authentication_denials_15m: Number(denials?.count || 0), api_failures_15m: Number(failures?.count || 0) },
+      signals: { authentication_denials_15m: authenticationDenials, api_failures_15m: apiFailures, alerts },
       events: events.map((row) => ({
         id: row.id, event_type: row.event_type, outcome: row.outcome, actor_subject: row.actor_subject,
         request_id: row.request_id, method: row.method, path: row.path, source_ip: row.source_ip,

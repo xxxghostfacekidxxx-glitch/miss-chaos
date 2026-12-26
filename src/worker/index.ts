@@ -107,7 +107,11 @@ app.get("/api/security/overview", async (context) => {
     return context.json({
       service: { status: "owner-authenticated" },
       ledger: { status: ledgerStatus, latest_at: events[0]?.created_at || null, integrity },
-      events: events.map(({ details_json, previous_digest, digest, ...event }) => event)
+      events: events.map((row) => ({
+        id: row.id, event_type: row.event_type, outcome: row.outcome, actor_subject: row.actor_subject,
+        request_id: row.request_id, method: row.method, path: row.path, source_ip: row.source_ip,
+        user_agent: row.user_agent, country_hint: row.country_hint, created_at: row.created_at
+      }))
     }, 200, { "cache-control": "no-store" });
   } catch {
     return jsonError(context, "Security ledger is unavailable. Apply migration 0004 before using the Security Center.", 503);

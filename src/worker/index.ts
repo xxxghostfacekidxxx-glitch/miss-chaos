@@ -102,7 +102,7 @@ app.get("/api/security/overview", async (context) => {
     }
     const heartbeat = await db.prepare("SELECT value,updated_at FROM security_monitor_state WHERE key='last_successful_write'").first<{ value: string; updated_at: string }>();
     const heartbeatAge = heartbeat ? Date.now() - Date.parse(heartbeat.updated_at) : Number.POSITIVE_INFINITY;
-    const ledgerStatus = heartbeatAge < 15 * 60 * 1000 ? "recording" : "stale or not initialized";
+    const ledgerStatus = heartbeatAge < 15 * 60 * 1000 ? "recording" : "no recent activity";
     return context.json({
       service: { status: "owner-authenticated" },
       ledger: { status: ledgerStatus, latest_at: events[0]?.created_at || null, integrity },

@@ -28,7 +28,7 @@ This document is the current access-control authority for the standalone Miss Ch
 - The owner-only Security Center reads only Miss Chaos's own D1 security ledger; it does not connect to Knightfall's database or Eye of Horus records.
 - The ledger records authenticated API request metadata: timestamp, method, path without query string, outcome, Cloudflare request ID, source IP, user-agent, and approximate IP-derived country hint.
 - Do not collect browser GPS, hidden geolocation, device fingerprints, cookies, passwords, bearer tokens, request bodies, or private conversation text for security telemetry.
-- Security events are append-only at the database layer and SHA-256 hash-chained. The dashboard checks the recent chain segment and reports a stale heartbeat when successful writes stop. This is tamper-evidence, not a substitute for independent backups or Cloudflare platform logs.
+- Security events are append-only at the database layer and each event receives a SHA-256 integrity digest. The dashboard verifies the recent event digests and reports a stale heartbeat when successful writes stop. Digests help detect accidental or partial alteration; they are not a substitute for independent backups or Cloudflare platform logs.
 - Logging failures must not expose private data or silently report healthy status. Owner approval remains required for destructive repairs, credential changes, permission changes, and deployments.
 
 ## Data boundaries

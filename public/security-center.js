@@ -33,13 +33,14 @@
     try {
       const all = [];
       let after = 0;
-      for (let page = 0; page < 100; page++) {
+      for (let page = 0; page <= 100; page++) {
         const response = await fetch("/api/security/export?after=" + after + "&limit=1000", {
           credentials: "same-origin", cache: "no-store", headers: { "Accept": "application/json" }
         });
         if (!response.ok) throw new Error("Ledger export failed (" + response.status + ").");
         const data = await response.json();
         if (!Array.isArray(data.events)) throw new Error("The ledger export returned an invalid page.");
+        if (page === 100 && data.events.length) throw new Error("Export exceeded the 100,000-event safety limit.");
         all.push(...data.events);
         if (!data.has_more || !data.events.length) {
           const archive = {
@@ -65,7 +66,7 @@
         if (!Number.isSafeInteger(after) || after <= 0) throw new Error("The ledger export cursor was invalid.");
         button.textContent = "Exporting " + all.length + " events…";
       }
-      throw new Error("Export reached the 100,000-event safety limit.");
+      throw new Error("Export could not reach a complete final page.");
     } catch (error) {
       $("error").textContent = error.message || "Unable to export the security ledger.";
       button.textContent = "Export ledger archive";

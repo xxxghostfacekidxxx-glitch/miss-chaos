@@ -168,6 +168,32 @@ app.get("/api/security/overview", async (context) => {
   }
 });
 
+app.get("/api/security/export", async (context) => {
+  const afterRaw = context.req.query("after") || "0";
+  const limitRaw = context.req.query("limit") || "1000";
+  if (!/^\\d+$/.test(afterRaw) || !/^\\d+$/.test(limitRaw)) return jsonError(context, "Invalid export cursor.", 400);
+  const after = Number(afterRaw);
+  const limit = Number(limitRaw);
+  if (!Number.isSafeInteger(after) || after < 0 || !Number.isSafeInteger(limit) || limit < 1 || limit > 1000) {
+    return jsonError(context, "Export page must contain between 1 and 1000 events.", 400);
+  }
+  try {
+    const result = await dbFor(context).prepare(
+      "SELECT id,event_type,outcome,actor_subject,request_id,method,path,source_ip,user_agent,country_hint,details_json,previous_digest,digest,created_at FROM security_events WHERE id > ? ORDER BY id ASC LIMIT ?"
+    ).bind(after, limit).all<Record<string, unknown>>();
+    const events = result.results || [];
+    return context.json({
+      format: "miss-chaos-security-ledger-v1",
+      exported_at: new Date().toISOString(),
+      next_after: events.length ? Number(events[events.length - 1].id) : after,
+      has_more: events.length === limit,
+      events
+    }, 200, { "cache-control": "no-store", "content-disposition": "attachment; filename=miss-chaos-security-ledger.json" });
+  } catch {
+    return jsonError(context, "Security ledger export is unavailable.", 503);
+  }
+});
+
 app.get("/api/health", (context) => context.json({
   service: "miss-chaos",
   status: "private",

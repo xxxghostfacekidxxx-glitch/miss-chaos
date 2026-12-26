@@ -46,9 +46,8 @@ export async function digestSecurityEvent(event, previousDigest = null) {
 
 export async function appendSecurityEvent(db, input) {
   const event = normalizeSecurityEvent(input);
-  const previous = await db.prepare("SELECT digest FROM security_events ORDER BY id DESC LIMIT 1").first();
-  const previousDigest = previous?.digest || null;
-  const digest = await digestSecurityEvent(event, previousDigest);
+  const previousDigest = null;
+  const digest = await digestSecurityEvent(event, null);
   await db.prepare(
     "INSERT INTO security_events(event_type,outcome,actor_subject,request_id,method,path,source_ip,user_agent,country_hint,details_json,previous_digest,digest,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)"
   ).bind(event.eventType,event.outcome,event.actorSubject,event.requestId,event.method,event.path,event.sourceIp,event.userAgent,event.countryHint,event.detailsJson,previousDigest,digest,event.createdAt).run();

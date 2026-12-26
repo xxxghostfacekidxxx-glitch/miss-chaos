@@ -113,9 +113,15 @@ app.get("/api/security/overview", async (context) => {
   try {
     const db = dbFor(context);
     await db.prepare("SELECT 1 AS ok").first<{ ok: number }>();
-    const storageStatus = context.env.CHAOS_FILES
-      ? (await context.env.CHAOS_FILES.list({ limit: 1 }), "healthy")
-      : "unavailable";
+    let storageStatus = "unavailable";
+    if (context.env.CHAOS_FILES) {
+      try {
+        await context.env.CHAOS_FILES.list({ limit: 1 });
+        storageStatus = "healthy";
+      } catch {
+        storageStatus = "unavailable";
+      }
+    }
     const rows = await db.prepare("SELECT id,event_type,outcome,actor_subject,request_id,method,path,source_ip,user_agent,country_hint,details_json,previous_digest,digest,created_at FROM security_events ORDER BY id DESC LIMIT 100").all<Record<string, unknown>>();
     const events = rows.results || [];
     const ordered = [...events].reverse();

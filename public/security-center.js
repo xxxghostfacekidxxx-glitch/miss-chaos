@@ -10,6 +10,8 @@
       if (!response.ok) throw new Error(response.status === 401 || response.status === 403 ? "Owner authentication is required." : "Security overview is unavailable (" + response.status + ").");
       const data = await response.json();
       $("service-status").textContent = data.service.status;
+      $("database-status").textContent = data.dependencies?.database || "Unknown";
+      $("storage-status").textContent = data.dependencies?.private_storage || "Unknown";
       $("ledger-status").textContent = data.ledger.status;
       $("latest-event").textContent = data.ledger.latest_at ? new Date(data.ledger.latest_at).toLocaleString() : "No events yet";
       $("integrity-status").textContent = data.ledger.integrity;

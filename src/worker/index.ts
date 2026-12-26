@@ -1,6 +1,7 @@
 import { Hono, type Context } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { requireOwner } from "./owner-access.mjs";
+import { appendSecurityEvent, digestSecurityEvent, securityRequestMetadata } from "./security-events.mjs";
 import { createChaosInference } from "../../backend/chaos-independent-runtime.mjs";
 import { buildConversationListQuery, normalizeConversationHistory } from "../../backend/conversation-context.mjs";
 import { MAX_OWNER_FILE_BYTES, normalizeOwnerUpload, ownerFileObjectKey, isAnalyzableOwnerImage, MAX_OWNER_IMAGE_ANALYSIS_BYTES } from "../../backend/owner-files.mjs";
@@ -64,6 +65,53 @@ app.use("*", async (context, next) => {
   const denied = await requireOwner(context.req.raw, context.env);
   if (denied) return denied;
   await next();
+});
+
+app.use("*", async (context, next) => {
+  await next();
+  const path = context.req.path;
+  if (!path.startsWith("/api/") && path !== "/security-center.html") return;
+  try {
+    const metadata = securityRequestMetadata(context.req.raw, "owner");
+    metadata.outcome = context.res.status >= 400 ? (context.res.status === 401 || context.res.status === 403 ? "denied" : "failure") : "success";
+    await appendSecurityEvent(dbFor(context), { ...metadata, details: { status: context.res.status } });
+    await dbFor(context).prepare("INSERT INTO security_monitor_state(key,value,updated_at) VALUES('last_successful_write',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at")
+      .bind(new Date().toISOString(), new Date().toISOString()).run();
+  } catch {
+    // Fail open for application availability, but the monitor overview reports a stale heartbeat.
+  }
+});
+
+app.get("/api/security/overview", async (context) => {
+  try {
+    const db = dbFor(context);
+    const rows = await db.prepare("SELECT id,event_type,outcome,actor_subject,request_id,method,path,source_ip,user_agent,country_hint,details_json,previous_digest,digest,created_at FROM security_events ORDER BY id DESC LIMIT 100").all<Record<string, unknown>>();
+    const events = rows.results || [];
+    const ordered = [...events].reverse();
+    let integrity = "verified";
+    for (let i = 0; i < ordered.length; i++) {
+      const row = ordered[i];
+      const event = {
+        eventType: String(row.event_type), outcome: String(row.outcome), actorSubject: String(row.actor_subject),
+        requestId: row.request_id == null ? null : String(row.request_id), method: String(row.method), path: String(row.path),
+        sourceIp: row.source_ip == null ? null : String(row.source_ip), userAgent: row.user_agent == null ? null : String(row.user_agent),
+        countryHint: row.country_hint == null ? null : String(row.country_hint), detailsJson: String(row.details_json),
+        createdAt: String(row.created_at)
+      };
+      if (i > 0 && row.previous_digest !== ordered[i - 1].digest) integrity = "chain gap detected";
+      if (await digestSecurityEvent(event, row.previous_digest == null ? null : String(row.previous_digest)) !== row.digest) integrity = "digest mismatch";
+    }
+    const heartbeat = await db.prepare("SELECT value,updated_at FROM security_monitor_state WHERE key='last_successful_write'").first<{ value: string; updated_at: string }>();
+    const heartbeatAge = heartbeat ? Date.now() - Date.parse(heartbeat.updated_at) : Number.POSITIVE_INFINITY;
+    const ledgerStatus = heartbeatAge < 15 * 60 * 1000 ? "recording" : "stale or not initialized";
+    return context.json({
+      service: { status: "owner-authenticated" },
+      ledger: { status: ledgerStatus, latest_at: events[0]?.created_at || null, integrity },
+      events: events.map(({ details_json, previous_digest, digest, ...event }) => event)
+    }, 200, { "cache-control": "no-store" });
+  } catch {
+    return jsonError(context, "Security ledger is unavailable. Apply migration 0004 before using the Security Center.", 503);
+  }
 });
 
 app.get("/api/health", (context) => context.json({

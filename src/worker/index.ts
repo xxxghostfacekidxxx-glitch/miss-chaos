@@ -112,6 +112,10 @@ app.use("*", async (context, next) => {
 app.get("/api/security/overview", async (context) => {
   try {
     const db = dbFor(context);
+    await db.prepare("SELECT 1 AS ok").first<{ ok: number }>();
+    const storageStatus = context.env.CHAOS_FILES
+      ? (await context.env.CHAOS_FILES.list({ limit: 1 }), "healthy")
+      : "unavailable";
     const rows = await db.prepare("SELECT id,event_type,outcome,actor_subject,request_id,method,path,source_ip,user_agent,country_hint,details_json,previous_digest,digest,created_at FROM security_events ORDER BY id DESC LIMIT 100").all<Record<string, unknown>>();
     const events = rows.results || [];
     const ordered = [...events].reverse();
@@ -143,6 +147,7 @@ app.get("/api/security/overview", async (context) => {
     if (integrity !== "verified") alerts.push({ severity: "critical", code: "ledger-integrity", message: "One or more recent security-event digests do not verify." });
     return context.json({
       service: { status: "owner-authenticated" },
+      dependencies: { database: "healthy", private_storage: storageStatus },
       ledger: { status: ledgerStatus, latest_at: events[0]?.created_at || null, integrity },
       signals: { authentication_denials_15m: authenticationDenials, api_failures_15m: apiFailures, alerts },
       events: events.map((row) => ({

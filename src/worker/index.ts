@@ -63,7 +63,23 @@ const dbFor = (context: AppContext): D1 => {
 // The owner gate runs before all APIs and all static assets. Missing configuration denies access.
 app.use("*", async (context, next) => {
   const denied = await requireOwner(context.req.raw, context.env);
-  if (denied) return denied;
+  if (denied) {
+    try {
+      const metadata = securityRequestMetadata(context.req.raw, "unauthenticated");
+      await appendSecurityEvent(dbFor(context), {
+        ...metadata,
+        eventType: "auth.denied",
+        outcome: "denied",
+        details: { status: denied.status }
+      });
+      const now = new Date().toISOString();
+      await dbFor(context).prepare("INSERT INTO security_monitor_state(key,value,updated_at) VALUES('last_successful_write',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at")
+        .bind(now, now).run();
+    } catch {
+      // Authentication remains fail-closed even if the audit database is unavailable.
+    }
+    return denied;
+  }
   await next();
 });
 

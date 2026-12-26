@@ -171,7 +171,7 @@ app.get("/api/security/overview", async (context) => {
 app.get("/api/security/export", async (context) => {
   const afterRaw = context.req.query("after") || "0";
   const limitRaw = context.req.query("limit") || "1000";
-  if (!/^\\d+$/.test(afterRaw) || !/^\\d+$/.test(limitRaw)) return jsonError(context, "Invalid export cursor.", 400);
+  if (!/^\d+$/.test(afterRaw) || !/^\d+$/.test(limitRaw)) return jsonError(context, "Invalid export cursor.", 400);
   const after = Number(afterRaw);
   const limit = Number(limitRaw);
   if (!Number.isSafeInteger(after) || after < 0 || !Number.isSafeInteger(limit) || limit < 1 || limit > 1000) {

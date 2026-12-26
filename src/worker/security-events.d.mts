@@ -20,3 +20,5 @@ export function normalizeSecurityEvent(input?: Record<string, unknown>): {
 export function digestSecurityEvent(event: Record<string, unknown>, previousDigest?: string | null): Promise<string>;
 export function appendSecurityEvent(db: SecurityDatabase, input: Record<string, unknown>): Promise<{ digest: string; createdAt: string }>;
 export function securityRequestMetadata(request: Request, actorSubject?: string): Record<string, unknown>;
+
+export function parseSecurityExportPagination(afterRaw?: string, limitRaw?: string): { after: number; limit: number } | null;

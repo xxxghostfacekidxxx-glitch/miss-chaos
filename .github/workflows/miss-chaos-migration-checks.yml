@@ -22,3 +22,21 @@ jobs:
       - run: npm run build
       - name: Apply all D1 migrations to an isolated local database
         run: npx wrangler d1 migrations apply miss-chaos-private --local
+      - name: Verify security ledger rejects updates and deletes
+        shell: bash
+        run: |
+          npx wrangler d1 execute miss-chaos-private --local --command "INSERT INTO security_events(event_type,outcome,method,path,digest,created_at) VALUES('ci.smoke','info','TEST','/ci/security-migration','0000000000000000000000000000000000000000000000000000000000000000','2026-12-26T00:00:00.000Z')"
+          if output=$(npx wrangler d1 execute miss-chaos-private --local --command "UPDATE security_events SET outcome='failure' WHERE event_type='ci.smoke'" 2>&1); then
+            echo "Security ledger unexpectedly allowed an UPDATE"
+            exit 1
+          elif [[ "$output" != *"security event ledger is append-only"* ]]; then
+            echo "$output"
+            exit 1
+          fi
+          if output=$(npx wrangler d1 execute miss-chaos-private --local --command "DELETE FROM security_events WHERE event_type='ci.smoke'" 2>&1); then
+            echo "Security ledger unexpectedly allowed a DELETE"
+            exit 1
+          elif [[ "$output" != *"security event ledger is append-only"* ]]; then
+            echo "$output"
+            exit 1
+          fi

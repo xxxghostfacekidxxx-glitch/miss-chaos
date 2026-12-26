@@ -8,7 +8,7 @@ Generated from package-lock.json. Package license expressions are reproduced fro
 - astronomy-engine@2.1.19 — MIT — no separate license text file in installed package; package metadata recorded
 - bmp-js@0.1.0 — MIT — npm-dependencies/bmp-js/LICENSE
 - core-util-is@1.0.3 — MIT — npm-dependencies/core-util-is/LICENSE
-- hono@4.11.1 — MIT — npm-dependencies/hono/LICENSE
+- hono@4.13.27 — MIT — npm-dependencies/hono/LICENSE
 - idb-keyval@6.3.0 — Apache-2.0 — npm-dependencies/idb-keyval/LICENCE
 - immediate@3.0.6 — MIT — npm-dependencies/immediate/LICENSE.txt
 - inherits@2.0.4 — ISC — npm-dependencies/inherits/LICENSE

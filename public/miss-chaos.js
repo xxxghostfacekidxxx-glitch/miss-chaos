@@ -826,7 +826,8 @@
         typing.remove();
       if(!streamedArticle)addMessage("assistant",result.reply,"Miss Chaos · "+(moodNames[result.mood]||"Default"));
       else {const follow=nearBottom();renderReplyText(streamedArticle.querySelector(".message-content"),result.reply);if(follow)scrollToBottom();else syncJump();}
-      statusEl.textContent = "Connected · Miss Chaos is listening";
+      const usedTools=Array.isArray(result.metadata?.toolsUsed)?result.metadata.toolsUsed:[];
+      statusEl.textContent = usedTools.length ? "Connected · used " + usedTools.join(", ") : "Connected · Miss Chaos is listening";
       if (speakReplies && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(result.reply);
